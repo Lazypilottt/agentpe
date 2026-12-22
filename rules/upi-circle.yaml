@@ -1,0 +1,181 @@
+# yaml-language-server: $schema=./schema/rulebook.schema.json
+block: upi-circle
+title: 'UPI Circle delegated payments'
+experimental: false
+rules:
+  - id: circle.max_delegations
+    description: 'Most active delegations one primary user can hold.'
+    value: { amount: 5, unit: count }
+    scope: [person, device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'A primary user can delegate to up to 5 secondary users and a secondary user can accept delegation from only one primary user'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: '§4'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf
+    open_question: OQ-3
+  - id: circle.secondary.single_primary
+    description: 'A secondary profile can hold an active delegation from only one primary user.'
+    value: { amount: 1, unit: count }
+    scope: [person, device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'A primary user can delegate to up to 5 secondary users and a secondary user can accept delegation from only one primary user'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: '§4'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf
+  - id: circle.full.per_txn_cap
+    description: 'Per-transaction cap for a person holding full delegation.'
+    value: { amount: 500000, unit: paise }
+    scope: [person, full]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'For full delegation, Members shall ensure a maximum monthly limit of ₹15,000/- per delegation and maximum per transaction limit of ₹5000'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: '§7'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf
+  - id: circle.full.monthly_cap
+    description: 'Monthly cap per delegation for a person holding full delegation.'
+    value: { amount: 1500000, unit: paise }
+    scope: [person, full]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'For full delegation, Members shall ensure a maximum monthly limit of ₹15,000/- per delegation and maximum per transaction limit of ₹5000'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: '§7'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf
+    open_question: OQ-1
+  - id: circle.software.per_txn_cap
+    description: 'Per-transaction cap for device, software and AI profiles.'
+    value: { amount: 500000, unit: paise }
+    scope: [device, software, ai, full]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'Members shall ensure a maximum monthly limit of INR 15,000 per delegation and maximum per transaction limit of INR 5000 for IoT device app/software'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'General §7'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+  - id: circle.software.monthly_cap
+    description: 'Monthly cap per delegation for device, software and AI profiles.'
+    value: { amount: 1500000, unit: paise }
+    scope: [device, software, ai, full]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'Members shall ensure a maximum monthly limit of INR 15,000 per delegation and maximum per transaction limit of INR 5000 for IoT device app/software'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'General §7'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+    open_question: OQ-1
+  - id: circle.cooling.period
+    description: 'Length of the cooling period after a delegation is linked.'
+    value: { amount: 24, unit: hours }
+    scope: [person, device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'Members shall ensure that during the cooling period – first 24 hours, a daily transaction limit of ₹5000 shall be prescribed after successful linking of primary and their secondary user for both full and partial delegation'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: '§9'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf
+  - id: circle.cooling.cap
+    description: 'Total a delegation can spend during its cooling period.'
+    value: { amount: 500000, unit: paise }
+    scope: [person, device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'Members shall ensure 24 hours cooling period with cumulative transaction limit of INR 5,000/-'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'General §8'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+    open_question: OQ-2
+  - id: circle.software.p2m_only
+    description: 'Device, software and AI profiles can pay merchants only.'
+    value: { flag: true, unit: boolean }
+    scope: [device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'Only domestic P2M transactions shall be permitted'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'General §5'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+    open_question: OQ-4
+  - id: circle.software.explicit_user_action
+    description: 'Debits by device, software and AI profiles must start from an explicit user action.'
+    value: { flag: true, unit: boolean }
+    scope: [device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'It may be noted that debit transactions using IoT shall be only initiated by explicit user action.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'Introduction'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+    open_question: OQ-5
+  - id: circle.software.inactivity_revoke
+    description: 'A device, software or AI delegation is revoked automatically after this long without use.'
+    value: { amount: 6, unit: months }
+    scope: [device, software, ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: 'shall auto-revoke the authorization for the IoT device app/ software if delegation is inactive for a period of 6 months or in case of any security concerns with the device such as device tampering etc.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'General §8'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+    open_question: OQ-6
+  - id: circle.ai.closed_user_group
+    description: 'AI profiles are open only to users in a closed user group.'
+    value: { flag: true, unit: boolean }
+    scope: [ai]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+    quote: "a UPI user can link and delegate payments to their IoTs Devices & Software profiles like Smart glasses, watch, TV, AI Profiles (initially for limited users in CUG), etc. under the 'Full Delegation' framework"
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-201B/2025-26, 8 Oct 2025'
+      clause: 'Introduction'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf
+  - id: circle.partial.primary_pin_each_request
+    description: 'Under partial delegation the primary user completes every payment with their PIN.'
+    value: { flag: true, unit: boolean }
+    scope: [partial]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+    quote: 'Partial Delegation – Primary user authorizes initiation of payment requests from secondary users, Primary user shall complete UPI transaction with UPI PIN'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC No.201/2024-25, 13 Aug 2024'
+      clause: 'Introduction'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf

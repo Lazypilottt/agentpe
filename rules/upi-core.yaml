@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=./schema/rulebook.schema.json
+block: upi-core
+title: 'Ordinary UPI payments'
+experimental: false
+rules:
+  - id: upi.per_txn_cap
+    description: 'Most a single ordinary pay, collect or partial-delegation payment can move.'
+    value: { amount: 10000000, unit: paise }
+    scope: [pay, collect, circle_partial]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025'
+    quote: 'At present, the transaction amount for UPI, covering both Person to Person (P2P) and Person to Merchant payments (P2M), is capped at ₹1 lakh except for specific use cases of P2M payments which have higher limits'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025'
+      clause: 'Item 5'
+      url: https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60178
+    open_question: OQ-12

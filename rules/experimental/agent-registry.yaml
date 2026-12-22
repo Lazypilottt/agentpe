@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schema/rulebook.schema.json
+block: agent-registry
+title: 'Reported agent registry (experimental)'
+experimental: true
+notice: 'experimental, modelled from press reports; not an NPCI specification'
+rules:
+  - id: registry.agent.registration_required
+    description: 'An agent must be registered by a payment app before it can pay.'
+    value: { flag: true, unit: boolean }
+    scope: [agent]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+    quote: 'The proposed protocol is being designed to create a trusted, common, interoperable infrastructure through which AI agents can be registered, verified, and authorised to transact across the UPI ecosystem without changing the underlying rails of the payments system.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+      clause: 'Press report'
+      url: https://www.business-standard.com/finance/news/india-may-allow-agentic-ai-led-upi-transactions-under-new-npci-protocol-126070801343_1.html
+    open_question: OQ-11
+  - id: registry.debit.verify_each
+    description: "The agent's registration is checked on every debit."
+    value: { flag: true, unit: boolean }
+    scope: [debit]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+    quote: 'The proposed protocol is being designed to create a trusted, common, interoperable infrastructure through which AI agents can be registered, verified, and authorised to transact across the UPI ecosystem without changing the underlying rails of the payments system.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+      clause: 'Press report'
+      url: https://www.business-standard.com/finance/news/india-may-allow-agentic-ai-led-upi-transactions-under-new-npci-protocol-126070801343_1.html
+    open_question: OQ-11
+  - id: registry.binding.required
+    description: 'An agent can pay for a user only through a binding that user approved, within the limits the user set.'
+    value: { flag: true, unit: boolean }
+    scope: [binding]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+    quote: 'The proposed protocol is being designed to create a trusted, common, interoperable infrastructure through which AI agents can be registered, verified, and authorised to transact across the UPI ecosystem without changing the underlying rails of the payments system.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'Business Standard, 9 Jul 2026 (press report, no NPCI document exists)'
+      clause: 'Press report'
+      url: https://www.business-standard.com/finance/news/india-may-allow-agentic-ai-led-upi-transactions-under-new-npci-protocol-126070801343_1.html
+    open_question: OQ-11

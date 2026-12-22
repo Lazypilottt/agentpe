@@ -1,0 +1,138 @@
+{
+  "retrieved": "2026-12-22",
+  "policy": "No copies are stored. NPCI and RBI pages do not state a licence that allows it, so only links and short quotes are kept.",
+  "documents": [
+    {
+      "id": "201",
+      "title": "NPCI/UPI/OC No.201/2024-25, 13 Aug 2024",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf",
+      "date": "13 Aug 2024",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "201b",
+      "title": "NPCI/UPI/OC-201B/2025-26, 8 Oct 2025",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf",
+      "date": "8 Oct 2025",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "200",
+      "title": "NPCI/UPI/OC.No200/2024-25, 31 Jul 2024",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf",
+      "date": "31 Jul 2024",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "228",
+      "title": "NPCI/UPI/OC-228/2025-26, 8 Oct 2025",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf",
+      "date": "8 Oct 2025",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "151",
+      "title": "NPCI/UPI/OC No.151/2022-23, 23 Jun 2022",
+      "url": "https://www.npci.org.in/uploads/OC_151_UPI_AUTOPAY_AFA_limit_enhancement_and_compliance_69994c07fd.pdf",
+      "date": "23 Jun 2022",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "223",
+      "title": "NPCI/UPI/OC-223/2025-26, 7 Oct 2025",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf",
+      "date": "7 Oct 2025",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "md",
+      "title": "RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374",
+      "date": "21 Apr 2026",
+      "publisher": "RBI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "sdrp",
+      "title": "RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025",
+      "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60178",
+      "date": "9 Apr 2025",
+      "publisher": "RBI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "rp",
+      "title": "NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026",
+      "url": "https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf",
+      "date": "18 Sep 2026",
+      "publisher": "NPCI",
+      "kind": "primary",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "bs",
+      "title": "Business Standard, 9 Jul 2026 (press report, no NPCI document exists)",
+      "url": "https://www.business-standard.com/finance/news/india-may-allow-agentic-ai-led-upi-transactions-under-new-npci-protocol-126070801343_1.html",
+      "date": "9 Jul 2026",
+      "publisher": "Business Standard",
+      "kind": "press",
+      "sha256": null,
+      "status": "not_opened",
+      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+    },
+    {
+      "id": "rails-notes",
+      "title": "India rails: delegated payments (upi-agent-conformance research notes)",
+      "url": "https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md",
+      "date": null,
+      "publisher": "GitHub, NithishaVenkatesh",
+      "kind": "secondary",
+      "sha256": "3c05c12c1e25fb02b1a4fb7b27e8ce19a5eb1af4caaf4699e7bc618483fd75ab",
+      "status": "read",
+      "note": "Reproduces the circulars' wording with clause numbers. Link and quotes only."
+    },
+    {
+      "id": "bacp-rails",
+      "title": "BACP payment rails specification",
+      "url": "https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md",
+      "date": null,
+      "publisher": "GitHub, bacp-dev",
+      "kind": "secondary",
+      "sha256": "255750c3c1512d935f66e1db4702eff84659384e6fe8eb3ac107e4063dea6df3",
+      "status": "read",
+      "note": "Summarises NPCI pages up to 18 Oct 2026. Link and quotes only."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=./schema/rulebook.schema.json
+block: autopay
+title: 'UPI AutoPay recurring mandates'
+experimental: false
+rules:
+  - id: autopay.afa_free_limit
+    description: 'Largest recurring debit that needs no additional factor of authentication.'
+    value: { amount: 1500000, unit: paise }
+    scope: [execution]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+    quote: 'All recurring transactions may be authorised without AFA up to ₹15,000/- per transaction. Transactions above this amount shall be subject to AFA.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+      clause: 'AFA thresholds (a)'
+      url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374
+  - id: autopay.afa_free_limit_special
+    description: 'Largest recurring debit without additional authentication for insurance premiums, mutual fund subscriptions and credit card bills.'
+    value: { amount: 10000000, unit: paise }
+    scope: [execution, insurance, mutual_funds, credit_card_bill]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+    quote: 'Payment of insurance premiums, subscription to mutual funds, and credit card bill payments may be made without AFA up to ₹1,00,000/- per transaction.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+      clause: 'AFA thresholds (b)'
+      url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374
+  - id: autopay.payer_operations_require_pin
+    description: "Creating, pausing, resuming and revoking a mandate from the payer's side needs the PIN."
+    value: { flag: true, unit: boolean }
+    scope: [mandate]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-223/2025-26, 7 Oct 2025'
+    quote: 'All payer-initiated UPI Autopay operations, as per existing guidelines, shall require UPI PIN.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'NPCI/UPI/OC-223/2025-26, 7 Oct 2025'
+      clause: 'Payer-initiated operations'
+      url: https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf
+    open_question: OQ-9
+  - id: autopay.pre_debit_notice
+    description: 'The user is told about a recurring debit at least this long before it happens.'
+    value: { amount: 24, unit: hours }
+    scope: [execution]
+    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
+    source_title: 'upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+    quote: 'An issuer shall send a pre-transaction notification to the customer, at least 24 hours prior to the actual charge / debit.'
+    retrieved: '2026-12-22'
+    confidence: secondary
+    primary_ref:
+      document: 'RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026'
+      clause: 'Para 6(a)'
+      url: https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374

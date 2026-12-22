@@ -1,0 +1,10 @@
+packages:
+  - tools/*
+  - bridges/*
+  - agents/*
+  - store
+  - dashboard
+  - testpack
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

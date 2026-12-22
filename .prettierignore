@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+switch/
+ios/
+docs/rules.md
+docs/demo-runs/
+docs/test-pack-results/
+**/dist/
+**/.next/
+**/reports/
