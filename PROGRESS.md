@@ -268,6 +268,7 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Built:** a **Demo agent** workflow that runs the recorded goals and the test pack on GitHub with a key kept there, pictures of the iPhone app from every CI run, and drafts of the launch posts.
 - **Files:** `.github/workflows/agent.yml`, `.github/workflows/ci.yml`, `docs/launch-posts.md`, the screens in `ios/AgentPeBank/`.
 - **Fixed in the iPhone app**, all found by looking at the pictures: the "Live" label was cut to one letter, the first letters on the sign-in screen were clipped, the drag handle covered the "not affiliated" notice on the PIN sheet, **Stop** was blue like any other button, and icons stood away from their words.
+- **Dark mode:** the simulator ignores a switch to dark mode while a test runs, so CI sets the mode first and runs the UI test twice, once in light and once in dark mode. The pictures showed white words on a pale blue **Approve** button, with a contrast of 2.4 to 1. It is now 5.8 to 1.
 - **Tests:** the workflow's commands were rehearsed against a stand-in for the Claude API, which showed that the key does not end up in the results. Without a key, the workflow stops and says what to add.
 - **Not run:** the workflow with a real key.
 

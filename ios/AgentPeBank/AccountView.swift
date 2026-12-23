@@ -125,6 +125,7 @@ private struct AskRow: View {
           }
         }
         .buttonStyle(.borderedProminent)
+        .tint(.accentFill)
       }
       .disabled(isBusy)
     }

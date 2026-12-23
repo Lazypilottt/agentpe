@@ -5,6 +5,8 @@ extension Color {
   static let sand = Color(light: 0xF0DFB4, dark: 0x4A3D1C)
   static let page = Color(light: 0xF4F5F6, dark: 0x121314)
   static let accentInk = Color(light: 0x1B64BE, dark: 0x6AABF1)
+  /// Behind white words, so it stays dark in both modes.
+  static let accentFill = Color(light: 0x1B64BE, dark: 0x1B64BE)
   static let meter = Color(light: 0x257DE0, dark: 0x338CED)
   static let good = Color(light: 0x0AAC23, dark: 0x0AAC23)
   static let waiting = Color(light: 0xFBB315, dark: 0xFBB315)
