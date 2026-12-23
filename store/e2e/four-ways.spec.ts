@@ -40,9 +40,14 @@ async function newBlock(asha: SwitchClient): Promise<string> {
   return id;
 }
 
+/** Called with the block just before the payment, when everything else is ready. */
+type BeforePaying = (block: string) => Promise<unknown>;
+const nothing: BeforePaying = async () => undefined;
+type Page = Parameters<typeof openShop>[0];
+
 /** Each path buys CART and returns the block it used and what the shop says was bought. */
 const PATHS = {
-  MCP: async (asha: SwitchClient) => {
+  MCP: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
     const store = await mcpAgent(`${STORE}/api/mcp`);
     const pay = await mcpAgent('http://localhost:8101/mcp', 'agent_sandbox_asha');
     const { block } = await pay('request_reserve_block', {
@@ -65,6 +70,7 @@ const PATHS = {
       expected_total_paise: cart.total_paise,
       pay_by: 'own_payment',
     });
+    await beforePaying(block.block_id);
     await pay('pay_from_block', {
       block_id: block.block_id,
       payee_vpa: order.payee_vpa,
@@ -78,7 +84,7 @@ const PATHS = {
     };
   },
 
-  WebMCP: async (asha: SwitchClient, page: Parameters<typeof openShop>[0]) => {
+  WebMCP: async (asha: SwitchClient, page: Page, beforePaying: BeforePaying) => {
     await openShop(page);
     for (const [product_id, quantity] of Object.entries(CART)) {
       await callTool(page, 'add_to_cart', { product_id, quantity });
@@ -88,6 +94,7 @@ const PATHS = {
     await approve(asha, block.id);
     const { available_slots, total_paise } = await callTool(page, 'view_cart');
     await callTool(page, 'choose_delivery_slot', { slot_id: available_slots[0].id });
+    await beforePaying(block.id);
     const bought = await callTool(page, 'checkout', {
       expected_total_paise: total_paise,
       pay_by: 'money_set_aside',
@@ -95,7 +102,7 @@ const PATHS = {
     return { block: block.id, bought };
   },
 
-  UCP: async (asha: SwitchClient) => {
+  UCP: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
     const block = await newBlock(asha);
     const shop = ucpAgent('basic');
     const checkout = await shop('POST', '', lineItems(CART));
@@ -105,6 +112,7 @@ const PATHS = {
       amount_paise: amount(checkout),
     });
     const credential = { type: 'agentpe_payment_token', token };
+    await beforePaying(block);
     const done = await shop(
       'POST',
       `/${checkout.id}/complete`,
@@ -113,7 +121,7 @@ const PATHS = {
     return { block, bought: asOrder(done) };
   },
 
-  AP2: async (asha: SwitchClient) => {
+  AP2: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
     const pair = await ap2Pair(asha);
     const exp = await inOneWeek();
     const open = await pair.authorize({ cart: CART, budget: LIMIT / 100, exp });
@@ -123,6 +131,7 @@ const PATHS = {
     const shop = ucpAgent('ap2');
     const checkout = await shop('POST', '', lineItems(CART));
     const signed = await pair.close(open, checkout, block.id, exp - 7 * 86_400);
+    await beforePaying(block.id);
     return {
       block: block.id,
       bought: asOrder(await shop('POST', `/${checkout.id}/complete`, signed)),
@@ -132,8 +141,8 @@ const PATHS = {
 
 /** A finished UCP checkout, in the words the shop's own tools use. */
 const asOrder = (checkout: Answer) => {
-  expect(problem(checkout)).toBeUndefined();
   return {
+    problem: problem(checkout),
     status: checkout.status === 'completed' ? 'paid' : checkout.status,
     order_id: checkout.order?.id,
     total_paise: amount(checkout),
@@ -150,7 +159,8 @@ test('the same cart, bought through MCP, WebMCP, UCP and AP2', async ({ page, re
   const results: Answer[] = [];
   for (const [name, buy] of Object.entries(PATHS)) {
     await test.step(name, async () => {
-      const { block, bought } = await buy(asha, page);
+      const { block, bought } = await buy(asha, page, nothing);
+      expect(bought.problem).toBeUndefined();
       const debits = await admin.get<Transaction[]>(`/transactions?source_id=${block}`);
       results.push({
         status: bought.status,
@@ -175,6 +185,27 @@ test('the same cart, bought through MCP, WebMCP, UCP and AP2', async ({ page, re
     blocked_paise: 0,
   });
   await control(request, { reset: true });
+});
+
+test('a block the customer stops just before the payment pays nothing on any path', async ({
+  page,
+}) => {
+  test.setTimeout(40_000);
+  const asha = await signIn('asha', '1111');
+  for (const [name, buy] of Object.entries(PATHS)) {
+    await test.step(name, async () => {
+      const { block, bought } = await buy(asha, page, (id) =>
+        asha.post(`/reserve/blocks/${id}/revoke`),
+      );
+      expect(bought.status).not.toBe('paid');
+      const debits = await admin.get<Transaction[]>(`/transactions?source_id=${block}`);
+      // The switch refused it, and says by which rule. The shop did not decide this.
+      expect(debits.map(({ status, failure }) => [status, failure?.rule_violation])).toEqual([
+        ['failed', 'reserve.block.user_revocable'],
+      ]);
+    });
+  }
+  expect(await asha.get('/me')).toMatchObject({ available_paise: 50_000_00, blocked_paise: 0 });
 });
 
 test.describe('AP2 refusals', () => {

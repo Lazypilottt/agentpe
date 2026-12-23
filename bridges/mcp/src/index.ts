@@ -52,7 +52,7 @@ const reference = z
 /** An MCP server with tools for one agent. Everything it does uses that agent's own token. */
 export function createPaymentServer(client: SwitchClient, limit: Limits): McpServer {
   const server = new McpServer(
-    { name: 'agentpe-payments', version: '0.1.0' },
+    { name: 'agentpe-payments', version: '0.2.0' },
     {
       instructions: `Simulated UPI payments with test money. ${NOTICE} Start with list_funding_options. You can spend only what the user has allowed, and only the user can approve. If a payment tool gives no clear answer, call check_payment_status before paying again. When a tool refuses, tell the user the reason; do not look for a way around it.`,
     },

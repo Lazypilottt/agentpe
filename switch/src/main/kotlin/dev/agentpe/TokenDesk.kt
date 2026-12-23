@@ -22,6 +22,7 @@ class TokenDesk(
     private val payments: Payments,
     private val reserve: ReservePay,
     private val circle: Circle,
+    private val agents: AgentRegistry,
 ) {
     fun create(agent: Principal.Agent, sourceId: String, payeeVpa: String, amount: Long): PaymentTokenView = store.tx {
         if (amount <= 0) badRequest("The amount must be more than zero.")
@@ -50,6 +51,7 @@ class TokenDesk(
     fun redeem(merchantId: String, token: String, amount: Long, clientRef: String?, note: String?): CircleResult = store.tx {
         val row = PaymentTokens.selectAll().where { PaymentTokens.tokenHash eq sha256Hex(token) }.lockRows().firstOrNull()
         if (row == null || row[PaymentTokens.merchantId] != merchantId) notFound("payment token")
+        if (!agents.isActive(row[PaymentTokens.agentId])) conflict("agent_revoked", "The user has removed the agent that made this payment token.")
         if (row[PaymentTokens.used]) conflict("token_used", "This payment token was already used.")
         if (row[PaymentTokens.expiresAt] <= clock.now()) conflict("token_expired", "This payment token has expired.")
         if (row[PaymentTokens.amount] != amount) conflict("token_amount", "This payment token is for ${rupees(row[PaymentTokens.amount])}, not ${rupees(amount)}.")

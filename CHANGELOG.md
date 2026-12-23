@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+Agents can shop and pay.
 
 - Payment tools for agents over MCP (Streamable HTTP and stdio).
 - A demo grocery shop with WebMCP and MCP tools, and an adversarial mode for testing agents.
 - Shops can ask a customer to set money aside.
 - The store sells over UCP, and accepts AP2 mandates that the user signs in advance.
-- Payment tokens: an agent can let a shop take one exact payment.
+- Payment tokens: an agent can let a shop take one exact payment. Removing the agent cancels its tokens.
 - A demo shopping agent with a budget it cannot pass and no second payment after an unclear answer.
 - Refund requests: a user or agent asks, the shop decides.
 

@@ -23,7 +23,7 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val circle = Circle(store, clock, rules, events, auth, payments, agents, actions)
     val autopay = AutoPay(store, clock, rules, events, auth, webhooks, payments)
     val refunds = Refunds(store, clock, events, webhooks, payments)
-    val tokens = TokenDesk(store, clock, payments, reserve, circle)
+    val tokens = TokenDesk(store, clock, payments, reserve, circle, agents)
     val scheduler = Scheduler(clock, listOf(payments, reserve, circle, autopay))
     val people = People(store, clock, ledger)
     private val seed = Seed(people, agents, config)

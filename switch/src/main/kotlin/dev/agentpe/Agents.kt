@@ -21,6 +21,10 @@ class AgentRegistry(private val store: Db, private val clock: SimClock) {
         Agents.selectAll().where { (Agents.tokenHash eq tokenHash) and Agents.revokedAt.isNull() }.firstOrNull()
             ?.let { Principal.Agent(it[Agents.id], it[Agents.userId]) }
 
+    fun isActive(id: String): Boolean = store.tx {
+        !Agents.selectAll().where { (Agents.id eq id) and Agents.revokedAt.isNull() }.empty()
+    }
+
     fun add(userId: String, name: String, token: String = newSecret("agent_"), id: String = Ids.new("agt")): NewAgentView = store.tx {
         if (name.isBlank() || name.length > 60) badRequest("Give the agent a name of up to 60 characters.")
         Agents.insert {

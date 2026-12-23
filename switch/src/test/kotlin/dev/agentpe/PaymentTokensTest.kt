@@ -31,6 +31,14 @@ class PaymentTokensTest : SandboxSpec({
         redeem(token).transaction!!.failure!!.ruleViolation shouldBe "reserve.block.user_revocable"
     }
 
+    test("a token stops working when the user removes the agent that made it") {
+        val id = block()
+        val token = token(id)
+        s.agents.revoke(ASHA, agent.id)
+        shouldThrow<ApiException> { redeem(token) }.failure.code shouldBe "agent_revoked"
+        s.reserve.view(id).remainingPaise shouldBe 1_000_00
+    }
+
     test("a token runs out after 15 minutes") {
         val token = token(block())
         s.scheduler.advanceTo(s.clock.now().plus(Duration.ofMinutes(15)))

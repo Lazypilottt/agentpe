@@ -4,7 +4,7 @@
 
 - [ ] **Check the rulebook against NPCI and RBI documents.** Their sites were not reachable from the build machine, so all rules are `secondary`. The list of documents, with links, is in `docs/sources/manifest.json`; each rule's `primary_ref` names the clause.
 - [ ] **Push the repository to GitHub** so CI can run for the first time.
-- [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts, then commit the folder. The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
+- [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 
 ## Task log
 
@@ -145,6 +145,16 @@
   - The agent runs its own loop with the SDK's tool runner, because its tools are MCP servers on your machine.
   - If a safety check declines a request, the API retries it on a fallback model.
 - **Not done:** no run with a real model yet. That needs a key, so the acceptance test of three completed goals is open (see **Needs you**).
+
+### Task 12. v0.2 review
+
+1. **Checks:** all pass, including the test that buys one cart through MCP, WebMCP, UCP and AP2. The demo runs are open until there is a key.
+2. **Bridges:** every call in `bridges/`, `store/` and `agents/` that can move money goes to one of the switch's own payment routes, with an agent or merchant token. None uses the admin token. The switch checks the rules in the same transaction as the debit.
+   - **Found and fixed:** a payment token still worked after the user removed the agent that made it. It is now refused with `agent_revoked`, and tested.
+   - **New test:** the user stops the block just before the payment, on all four paths. Each time the switch refuses with `reserve.block.user_revocable` and no money moves.
+3. **Release:** version 0.2.0 and changelog. **Not tagged yet**, because the review includes the demo runs. The command is under **Needs you**.
+
+Not built yet: chaos mode, the test pack, the experimental registry, the iOS app and hosting.
 
 ## Ideas
 
