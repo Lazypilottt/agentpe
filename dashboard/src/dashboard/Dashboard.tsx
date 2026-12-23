@@ -1,3 +1,4 @@
+import { ExperimentalNotice, Registry } from '../experimental/Registry.tsx';
 import { LiveProvider, useSwitch } from '../live.tsx';
 import { Link } from '../router.tsx';
 import { ClockControls } from './ClockControls.tsx';
@@ -11,12 +12,14 @@ const PAGES = [
   { path: '/permissions', name: 'Permissions', page: Permissions },
   { path: '/ledger', name: 'Ledger', page: Ledger },
   { path: '/rules', name: 'Rulebook', page: Rules },
+  { path: '/registry', name: 'Agent registry', page: Registry },
 ];
 
 export function Dashboard({ path }: { path: string }) {
   const current = PAGES.find((page) => page.path === path) ?? PAGES[0]!;
   return (
     <LiveProvider>
+      <ExperimentalNotice />
       <header className="top">
         <strong className="brand">AgentPe sandbox</strong>
         <nav aria-label="Dashboard">

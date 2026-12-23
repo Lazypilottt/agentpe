@@ -1,6 +1,7 @@
 import type { Failure, PaymentResult, SwitchEvent } from './types.ts';
 
 export * from './types.ts';
+export * from './experimental.ts';
 
 /** A refusal from the switch, with the rule that caused it when there is one. */
 export class SwitchError extends Error {

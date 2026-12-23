@@ -1,53 +1,14 @@
-import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { startSwitch, type RunningSwitch } from '@agentpe/testing';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
-import { createApp } from '../src/app.ts';
+import { expect, test } from 'vitest';
+import { calls, connect, sandbox, setUp, url } from './sandbox.ts';
 
 const GROCER = 'demo-grocer@agentpe';
-let sandbox: RunningSwitch;
-let url: URL;
-let close: () => void;
-
-beforeAll(async () => {
-  sandbox = await startSwitch(8091);
-  const listener = createApp({ switchUrl: sandbox.baseUrl }).listen(0, '127.0.0.1');
-  await new Promise((resolve) => listener.once('listening', resolve));
-  url = new URL(`http://127.0.0.1:${(listener.address() as AddressInfo).port}/mcp`);
-  close = () => listener.close();
-}, 120_000);
-afterAll(async () => {
-  close();
-  await sandbox.stop();
-});
-beforeEach(() => sandbox.reset());
-afterEach(() => sandbox.verifyLedger());
-
-/** Calls a tool and returns its data. `$text` is what the agent reads. */
-type Call = (name: string, args?: Record<string, unknown>) => Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
-
-async function connect(token = 'agent_sandbox_asha'): Promise<Call> {
-  const client = new Client({ name: 'test-agent', version: '1' });
-  const headers = { Authorization: `Bearer ${token}` };
-  await client.connect(
-    new StreamableHTTPClientTransport(url, { requestInit: { headers } }) as never,
-  );
-  return calls(client);
-}
-
-function calls(client: Client): Call {
-  return async (name, args = {}) => {
-    const result = await client.callTool({ name, arguments: args });
-    const [first] = result.content as { text: string }[];
-    return { ...(result.structuredContent as object), $text: first!.text };
-  };
-}
+setUp();
 
 test('a block request, the user’s approval, two payments and a refund', async () => {
-  const call = await connect();
+  const call = calls(await connect());
   expect((await call('list_funding_options')).$text).toContain('not allowed you to spend');
 
   const { block } = await call('request_reserve_block', {
@@ -122,7 +83,7 @@ test('a delegated payment waits for the user', async () => {
     mode: 'partial',
     pin: '1111',
   });
-  const call = await connect();
+  const call = calls(await connect());
   const { delegations } = await call('list_funding_options');
   expect(delegations).toMatchObject([{ user_approves_each_payment: true }]);
   const pay = (amount_paise: number, idempotency_key: string) =>
@@ -152,7 +113,7 @@ test('software under full delegation asks for a tap instead of failing', async (
     mode: 'full',
     pin: '1111',
   });
-  const call = await connect();
+  const call = calls(await connect());
   const { delegations } = await call('list_funding_options');
   const paid = await call('pay_via_delegation', {
     delegation_id: delegations[0].delegation_id,
@@ -170,7 +131,7 @@ test('a request without a token, or with a wrong one, gets nowhere', async () =>
   const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
   const response = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
   expect(response.status).toBe(401);
-  const wrong = await connect('agent_wrong');
+  const wrong = calls(await connect('agent_wrong'));
   expect((await wrong('list_funding_options')).error.code).toBe('unauthorized');
 });
 

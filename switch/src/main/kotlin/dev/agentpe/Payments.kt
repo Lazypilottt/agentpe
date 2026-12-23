@@ -40,6 +40,7 @@ data class TransactionView(
     val failure: Failure?,
     val createdAt: String,
     val updatedAt: String,
+    val liability: String? = null,
 )
 
 @Serializable
@@ -100,6 +101,18 @@ interface PaymentStep {
     object None : PaymentStep {
         override fun accepted() = false
         override fun finished() = Unit
+    }
+}
+
+/** Rules on top of the usual ones, and who bears a loss. The experimental agent registry uses it. */
+interface PaymentOverlay {
+    /** Runs in the payment's database transaction, after the accounts are locked. */
+    fun check(txnId: String, order: PaymentOrder): Failure?
+    val liability: String?
+
+    object None : PaymentOverlay {
+        override fun check(txnId: String, order: PaymentOrder) = null
+        override val liability = null
     }
 }
 
@@ -172,7 +185,7 @@ class Payments(
 
         val step = faults.begin(id, order)
         val funds = if (order.source.fromBlocked) balance.blocked else balance.available
-        val failure = check()
+        val failure = overlay.check(id, order) ?: check()
             ?: Failure("bank_unavailable", "The payer's bank is not responding.").takeUnless { bankUp(order.payer.bankId) }
             ?: Failure("insufficient_funds", "The account has ${rupees(funds)} available.").takeIf { funds < order.amount }
         if (failure != null) {
@@ -193,6 +206,8 @@ class Payments(
 
     /** What can go wrong with a payment. Chaos mode replaces it. */
     var faults = PaymentFaults { _, _ -> PaymentStep.None }
+
+    var overlay: PaymentOverlay = PaymentOverlay.None
 
     private fun debitLegs(payer: String, amount: Long, fromBlocked: Boolean) = listOf(
         Leg(payer, -amount, if (fromBlocked) Bucket.BLOCKED else Bucket.AVAILABLE),
@@ -433,6 +448,7 @@ class Payments(
         failure = row[Transactions.failureCode]?.let { Failure(it, row[Transactions.failureMessage].orEmpty(), row[Transactions.failureRule]) },
         createdAt = row[Transactions.createdAt].toString(),
         updatedAt = row[Transactions.updatedAt].toString(),
+        liability = overlay.liability,
     )
 
     private fun collectView(row: ResultRow) = CollectView(

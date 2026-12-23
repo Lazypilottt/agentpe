@@ -1,5 +1,6 @@
 import { SwitchClient } from '@agentpe/client';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { registryIsOn } from './experimental.ts';
 import { createPaymentServer, readLimits } from './index.ts';
 
 const token = process.env.AGENTPE_AGENT_TOKEN;
@@ -12,4 +13,6 @@ const client = new SwitchClient({
   token,
   timeoutMs: 10_000,
 });
-await createPaymentServer(client, await readLimits(client)).connect(new StdioServerTransport());
+// Turning the experimental registry on or off later needs a restart of this server.
+const [limits, registry] = await Promise.all([readLimits(client), registryIsOn(client)]);
+await createPaymentServer(client, limits, { registry }).connect(new StdioServerTransport());

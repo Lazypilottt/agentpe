@@ -43,6 +43,12 @@ class Db(config: Config) : AutoCloseable {
         Flyway.configure().dataSource(pool).load().migrate()
     }
 
+    /** Creates the tables of an optional part, which has its own folder and its own history. */
+    fun migrate(part: String) {
+        Flyway.configure().dataSource(pool).locations("classpath:db/$part").table("${part}_schema_history")
+            .baselineOnMigrate(true).baselineVersion("0").load().migrate()
+    }
+
     /** Runs in the current transaction if there is one, otherwise in a new one. */
     fun <T> tx(block: JdbcTransaction.() -> T): T = transaction(database) { block() }
 

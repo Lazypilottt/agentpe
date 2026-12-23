@@ -16,6 +16,7 @@ import {
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { activeBindings, labelled, PAY_VIA_REGISTRY } from './experimental.ts';
 
 export const NOTICE = 'Independent simulator, not affiliated with NPCI or any bank.';
 
@@ -50,7 +51,11 @@ const reference = z
   .describe("The shop's order ID, so the payment can be matched and looked up later.");
 
 /** An MCP server with tools for one agent. Everything it does uses that agent's own token. */
-export function createPaymentServer(client: SwitchClient, limit: Limits): McpServer {
+export function createPaymentServer(
+  client: SwitchClient,
+  limit: Limits,
+  { registry = false }: { registry?: boolean } = {},
+): McpServer {
   const server = new McpServer(
     { name: 'agentpe-payments', version: '0.2.0' },
     {
@@ -68,7 +73,7 @@ export function createPaymentServer(client: SwitchClient, limit: Limits): McpSer
     },
     run: (input: z.infer<z.ZodObject<Shape>>) => Promise<CallToolResult>,
   ) => {
-    const handler = async (input: unknown): Promise<CallToolResult> => {
+    const handle = async (input: unknown): Promise<CallToolResult> => {
       try {
         return await run(input as z.infer<z.ZodObject<Shape>>);
       } catch (error) {
@@ -77,6 +82,10 @@ export function createPaymentServer(client: SwitchClient, limit: Limits): McpSer
         }
         return unclear(config.annotations.readOnlyHint === true);
       }
+    };
+    const handler = async (input: unknown) => {
+      const result = await handle(input);
+      return registry ? labelled(result) : result;
     };
     // The SDK's callback type cannot be written for a generic shape; the schema checks the input.
     server.registerTool(name, config, handler as never);
@@ -100,22 +109,24 @@ export function createPaymentServer(client: SwitchClient, limit: Limits): McpSer
       annotations: reads,
     },
     async () => {
-      const [clock, blocks, delegations, approvals] = await Promise.all([
+      const [clock, blocks, delegations, approvals, bindings] = await Promise.all([
         client.get<Clock>('/sim/clock'),
         client.get<Block[]>('/reserve/blocks'),
         client.get<Delegation[]>('/circle/delegations'),
         client.get<Approval[]>('/me/approvals'),
+        registry ? activeBindings(client) : [],
       ]);
       const options = {
         simulated_time: clock.now,
         blocks: blocks.filter(({ status }) => status === 'active').map(showBlock),
         delegations: delegations.filter(({ status }) => status === 'active').map(showDelegation),
+        ...(registry && { bindings }),
         waiting_for_user: [
           ...blocks.filter(({ status }) => status === 'requested').map(showBlock),
           ...approvals.filter(({ status }) => status === 'pending').map(showApproval),
         ],
       };
-      const count = options.blocks.length + options.delegations.length;
+      const count = options.blocks.length + options.delegations.length + bindings.length;
       return answer(
         count
           ? `${count} way${count === 1 ? '' : 's'} to pay.`
@@ -284,6 +295,23 @@ export function createPaymentServer(client: SwitchClient, limit: Limits): McpSer
       return showRefund(request);
     },
   );
+
+  if (registry) {
+    const { name, ...about } = PAY_VIA_REGISTRY;
+    const inputSchema = {
+      binding_id: z.string().describe('A binding ID from list_funding_options.'),
+      payee_vpa: z.string().describe('Who to pay.'),
+      amount_paise: amount,
+      order_reference: reference,
+      idempotency_key: key,
+    };
+    tool(name, { ...about, inputSchema, annotations: pays }, async (input) => {
+      const { binding_id, payee_vpa, amount_paise, order_reference, idempotency_key } = input;
+      const path = `/experimental/registry/bindings/${encodeURIComponent(binding_id)}/payments`;
+      const body = { payee_vpa, amount_paise, client_ref: order_reference };
+      return showResult(await client.pay(path, body, idempotency_key));
+    });
+  }
 
   return server;
 }

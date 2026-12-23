@@ -1,5 +1,6 @@
 package dev.agentpe
 
+import dev.agentpe.experimental.agentRegistry
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.time.Instant
@@ -255,6 +257,7 @@ fun Application.switchModule(sandbox: Sandbox) {
         simRoutes(router, sandbox)
         chaosRoutes(router, sandbox)
     }
+    agentRegistry(router, sandbox)
 }
 
 private suspend fun ApplicationCall.respondError(status: Int, failure: Failure) =
@@ -476,6 +479,7 @@ private fun Route.simRoutes(on: Router, s: Sandbox) {
         val current = AppJson.parseToJsonElement(AppJson.encodeToString(s.clock.flags)) as JsonObject
         val next = try { AppJson.decodeFromJsonElement<SimFlags>(JsonObject(current + c.body)) } catch (e: SerializationException) { badRequest(e.message.orEmpty().lineSequence().first()) }
         s.clock.setFlags(next)
+        s.events.append("sim.flags", EventLog.SANDBOX, "flags", AppJson.encodeToJsonElement(next))
         Reply.ok(next)
     }
     on.read(this, "/sim/users") { Reply.ok(s.people.users()) }

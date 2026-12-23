@@ -19,7 +19,7 @@ interface KnownOrder {
   key?: string;
 }
 
-const PAYMENTS = ['pay_from_block', 'pay_via_delegation'];
+const PAYMENTS = ['pay_from_block', 'pay_via_delegation', 'pay_via_registry'];
 const ASKS_FOR_BLOCK = ['request_reserve_block', 'set_money_aside'];
 
 /**

@@ -1,5 +1,6 @@
 package dev.agentpe
 
+import dev.agentpe.experimental.RegistryMode
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
@@ -27,6 +28,7 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val people = People(store, clock, ledger)
     val chaos = Chaos(store, clock, events, payments, reserve, circle, people, webhooks)
     val scheduler = Scheduler(clock, listOf(chaos, payments, reserve, circle, autopay))
+    val registry = RegistryMode(store, clock, rules, events, auth, payments, agents)
     private val seed = Seed(people, agents, config)
 
     init {
@@ -38,7 +40,7 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
         store.tx {
             val tables = rows(
                 "select string_agg(quote_ident(tablename), ', ') from pg_tables where schemaname = current_schema() " +
-                    "and tablename not in ('sim_state', 'flyway_schema_history', 'chaos_runs', 'chaos_faults')",
+                    "and tablename not in ('sim_state', 'chaos_runs', 'chaos_faults') and tablename not like '%_schema_history'",
             ) { it.getString(1) }.single()
             exec("truncate $tables restart identity cascade")
             exec("update chaos_runs set status = 'stopped' where status = 'running'")

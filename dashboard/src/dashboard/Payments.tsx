@@ -77,6 +77,12 @@ function Details({ id }: { id: string }) {
       </p>
       {txn.failure && <Refusal failure={txn.failure} />}
       <dl>
+        {txn.liability && (
+          <>
+            <dt>Liability</dt>
+            <dd>{words(txn.liability)}</dd>
+          </>
+        )}
         <dt>Payment ID</dt>
         <dd>
           <code>{txn.id}</code>

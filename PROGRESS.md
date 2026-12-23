@@ -184,6 +184,18 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Found by tests:** evidence was collected before the switch had sent its last notices, so a double charge could be missed.
 - **Limitations:** the demo agent has no results yet, because that needs a key. UCP and AP2 payments are not scored. The agent must run on the same machine.
 
+### Task 15. Experimental agent registry
+
+- **Built:** a mode, off by default, with agent registration by a payment app, user bindings with limits, a check on every agent payment whichever way it pays, an audit trail and a liability field. The dashboard has a page for it and the bank app a section. Every screen, API response and tool answer carries the notice while it is on. `./agentpe compare` runs one agent under three rule sets and writes a report.
+- **Files:** `switch/src/main/kotlin/dev/agentpe/experimental/`, `db/experimental/`, `dashboard/src/experimental/`, `bridges/mcp/src/experimental.ts`, `testpack/src/experimental/`, `docs/experimental-registry.md`.
+- **Try it:** `./agentpe compare --out reports` with the sandbox running, or **Agent registry** on the dashboard.
+- **Result:** [docs/baselines/rule-sets.md](docs/baselines/rule-sets.md). Reserve Pay lets the agent pay without asking, but only one shop. UPI Circle reaches any shop, but the user approves each payment. The registry as modelled has only the user's own limits.
+- **Rules covered:** the three `registry.*` rules. All 31 rules now have tests.
+- **Tests:** 16 in the switch, two in the browser, one with the payment tools, one of the whole comparison.
+- **Removable:** checked by deleting it from a copy as `docs/experimental-registry.md` describes. The copy built, its 108 switch tests passed and its TypeScript type-checked. A test keeps other switch code from depending on it.
+- **Choices:** the liability field says "undetermined" and there are no built-in amounts, because no source gives any (OQ-11, OQ-18).
+- **Limitations:** chaos mode does not stop bindings, and payment tokens cannot be made from one. The admin token plays the payment app.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.

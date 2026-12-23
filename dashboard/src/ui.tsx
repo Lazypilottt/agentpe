@@ -12,6 +12,7 @@ const TONES: Record<string, Tone> = {
   late_success: 'good',
   active: 'good',
   approved: 'good',
+  allowed: 'good',
   executed: 'good',
   created: 'waiting',
   pending: 'waiting',
@@ -22,6 +23,7 @@ const TONES: Record<string, Tone> = {
   reversed: 'back',
   failed: 'bad',
   declined: 'bad',
+  refused: 'bad',
 };
 
 /** A status always has an icon and a word, so colour is never the only signal. */

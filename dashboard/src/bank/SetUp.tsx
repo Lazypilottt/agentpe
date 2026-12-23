@@ -111,7 +111,7 @@ export function SetUp() {
   );
 }
 
-function paise(form: FormData, name: string): number {
+export function paise(form: FormData, name: string): number {
   const amount = toPaise(String(form.get(name)));
   if (amount === null) throw new BadAmount();
   return amount;
@@ -119,7 +119,7 @@ function paise(form: FormData, name: string): number {
 
 class BadAmount extends Error {}
 
-function SetUpForm(props: {
+export function SetUpForm(props: {
   title: string;
   button: string;
   children: ReactNode;
@@ -161,7 +161,7 @@ function SetUpForm(props: {
   );
 }
 
-function Amount({ name, label }: { name: string; label: string }) {
+export function Amount({ name, label }: { name: string; label: string }) {
   return (
     <label>
       {label} (₹)
@@ -170,7 +170,7 @@ function Amount({ name, label }: { name: string; label: string }) {
   );
 }
 
-function Choice(props: {
+export function Choice(props: {
   name: string;
   label: string;
   options: { value: string; name: string }[];

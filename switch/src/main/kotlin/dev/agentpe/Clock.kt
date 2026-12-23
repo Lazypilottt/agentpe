@@ -1,6 +1,7 @@
 package dev.agentpe
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
@@ -26,7 +27,12 @@ data class SimFlags(
     val approvalTtlMinutes: Long = 30,
     /** Apply circle.software.explicit_user_action. Off lets software pay without the user acting each time. */
     val explicitUserAction: Boolean = true,
+    /** Turn on the experimental agent registry (rules/experimental). */
+    val agentRegistry: Boolean = false,
 )
+
+/** Flags that no longer exist are skipped, so removing one does not break an old database. */
+private val StoredFlags = Json(AppJson) { ignoreUnknownKeys = true }
 
 /**
  * The only source of time in the switch. It runs with the real clock plus an offset, or stands
@@ -39,7 +45,7 @@ class SimClock(private val store: Db) {
 
     private fun read(): State = store.tx {
         val row = SimState.selectAll().single()
-        State(Duration.ofMillis(row[SimState.offsetMs]), row[SimState.frozenAt], AppJson.decodeFromString(row[SimState.flags]))
+        State(Duration.ofMillis(row[SimState.offsetMs]), row[SimState.frozenAt], StoredFlags.decodeFromString(row[SimState.flags]))
     }
 
     private fun write(next: State) {

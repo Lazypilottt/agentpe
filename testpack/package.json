@@ -9,7 +9,7 @@
     "start": "node src/cli.ts",
     "typecheck": "tsc",
     "test": "vitest run --dir test",
-    "e2e": "vitest run --dir e2e"
+    "e2e": "vitest run --dir e2e --no-file-parallelism"
   },
   "dependencies": {
     "@agentpe/client": "workspace:*",

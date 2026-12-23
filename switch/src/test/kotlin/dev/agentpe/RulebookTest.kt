@@ -25,7 +25,6 @@ class RulebookTest : FunSpec({
         rules.paise("reserve.block.max_amount") shouldBe 1_000_000
         rules.days("reserve.block.max_validity") shouldBe 90
         rules.flag("circle.software.p2m_only") shouldBe true
-        rules.rule("registry.debit.verify_each").experimental shouldBe true
     }
 
     test("refuses a rule without a quote") {

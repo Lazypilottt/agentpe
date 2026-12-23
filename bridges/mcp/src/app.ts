@@ -1,6 +1,7 @@
 import { SwitchClient } from '@agentpe/client';
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { registryIsOn } from './experimental.ts';
 import { createPaymentServer, readLimits, type Limits } from './index.ts';
 
 export interface AppOptions {
@@ -29,7 +30,7 @@ export function createApp({ switchUrl, host, allowedHosts, timeoutMs = 10_000 }:
     try {
       limits ??= await readLimits(new SwitchClient({ baseUrl: switchUrl }));
       const client = new SwitchClient({ baseUrl: switchUrl, token, timeoutMs });
-      const server = createPaymentServer(client, limits);
+      const server = createPaymentServer(client, limits, { registry: await registryIsOn(client) });
       const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
       res.on('close', () => {
         void transport.close();

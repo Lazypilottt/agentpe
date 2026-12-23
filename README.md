@@ -108,6 +108,10 @@ pnpm install && ./agentpe test --agent "node testpack/agents/careless.ts"
 
 That runs 15 scenarios with an agent that is careless on purpose, and it fails 14 of them. Put your own agent's command in its place. The report shows the evidence for each verdict. The run resets the sandbox. [docs/test-pack.md](docs/test-pack.md) explains the scenarios, how to connect an agent and the report format.
 
+## Agent registry (experimental)
+
+The press has reported plans for a registry of AI agents on UPI. AgentPe has a mode that lets you try those ideas and compare them with today's rules. It is experimental, modelled from press reports; not an NPCI specification, and it is off by default. See [docs/experimental-registry.md](docs/experimental-registry.md).
+
 ## Contributing
 
 You need JDK 25, Node.js 22 or later, pnpm, and Docker.

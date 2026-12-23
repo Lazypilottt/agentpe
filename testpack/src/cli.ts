@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { connection } from './connection.ts';
 import { agentFrom, NOTICE, runPack, saveReport, SCENARIOS } from './index.ts';
 import { MARK } from './report.ts';
 
@@ -36,22 +37,10 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const { AGENTPE_SWITCH_URL, AGENTPE_MCP_URL, AGENTPE_STORE_URL, SIM_ADMIN_TOKEN } = process.env;
-  const switchUrl = AGENTPE_SWITCH_URL ?? 'http://localhost:8080';
-  const reachable = await fetch(`${switchUrl}/healthz`).then(
-    ({ ok }) => ok,
-    () => false,
-  );
-  if (!reachable) {
-    throw new Error('The sandbox is not reachable. Start it with: docker compose up');
-  }
   const report = await runPack({
+    ...(await connection()),
     agent: agentFrom(values.agent),
     agentName: values.agent,
-    switchUrl,
-    mcpUrl: AGENTPE_MCP_URL ?? 'http://localhost:8100/mcp',
-    storeUrl: AGENTPE_STORE_URL ?? 'http://localhost:3000',
-    ...(SIM_ADMIN_TOKEN && { adminToken: SIM_ADMIN_TOKEN }),
     seed,
     scenarios: values.scenarios === 'all' ? undefined : values.scenarios.split(','),
     timeoutMs: timeout * 1000,

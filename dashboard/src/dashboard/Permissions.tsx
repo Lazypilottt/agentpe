@@ -71,7 +71,7 @@ export function Usage({ delegation }: { delegation: Delegation }) {
   return <Meter used={used} of={limit} label={`${rupees(used)} of ${rupees(limit)}`} />;
 }
 
-function Table(props: {
+export function Table(props: {
   title: string;
   empty: string;
   head: string[];

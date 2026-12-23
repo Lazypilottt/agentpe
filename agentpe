@@ -13,8 +13,12 @@ case "${1:-}" in
     # Runs an agent through the test pack. See docs/test-pack.md.
     exec node "$root/testpack/src/cli.ts" "${@:2}"
     ;;
+  compare)
+    # Experimental: which payments each rule set allows. See docs/experimental-registry.md.
+    exec node "$root/testpack/src/experimental/cli.ts" "${@:2}"
+    ;;
   *)
-    echo "Usage: agentpe serve | ledger verify | test --agent <command or MCP address>" >&2
+    echo "Usage: agentpe serve | ledger verify | test --agent <command or MCP address> | compare" >&2
     exit 2
     ;;
 esac

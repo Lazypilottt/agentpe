@@ -28,6 +28,8 @@ export interface Transaction {
   failure?: Failure;
   created_at: string;
   updated_at: string;
+  /** Who bears a loss. Only while the experimental agent registry is on. */
+  liability?: string;
 }
 
 export interface PaymentResult {

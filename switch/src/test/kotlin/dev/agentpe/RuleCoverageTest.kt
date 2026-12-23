@@ -12,8 +12,7 @@ class RuleCoverageTest : FunSpec({
     fun source(dir: String): String = Files.walk(Path.of(dir)).use { files ->
         files.filter { it.extension == "kt" }.toList().joinToString("\n") { it.readText() }
     }
-    // The experimental registry is not built yet.
-    val ids = testRules.rules.values.filterNot { it.experimental }.map { it.id }
+    val ids = testRules.rules.keys
 
     test("every rule is cited in the switch") {
         val code = source("src/main/kotlin")

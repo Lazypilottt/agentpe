@@ -9,6 +9,7 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -50,10 +51,13 @@ class EventLog(private val store: Db, private val clock: SimClock) {
         Unit
     }
 
-    /** Events after [after], oldest first. Waits for older transactions that are still open. */
+    /**
+     * Events after [after], oldest first. A user gets their own and those of the whole sandbox.
+     * Waits for older transactions that are still open.
+     */
     fun after(after: Long, userId: String? = null, limit: Int = 200): List<EventView> = store.tx {
         Events.selectAll().where { (Events.id greater after) and Settled }
-            .apply { if (userId != null) andWhere { Events.userId eq userId } }
+            .apply { if (userId != null) andWhere { (Events.userId eq userId) or (Events.entityType eq SANDBOX) } }
             .orderBy(Events.id, SortOrder.ASC).limit(limit).map(::view)
     }
 
@@ -75,6 +79,11 @@ class EventLog(private val store: Db, private val clock: SimClock) {
         row[Events.id], row[Events.at].toString(), row[Events.type], row[Events.entityType], row[Events.entityId],
         row[Events.txnId], row[Events.userId], row[Events.merchantId], AppJson.parseToJsonElement(row[Events.data]),
     )
+
+    companion object {
+        /** The entity type of changes that concern everyone, such as a flag. */
+        const val SANDBOX = "sandbox"
+    }
 
     private object Settled : Op<Boolean>() {
         override fun toQueryBuilder(queryBuilder: QueryBuilder) {

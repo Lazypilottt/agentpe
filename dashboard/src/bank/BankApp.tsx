@@ -1,6 +1,7 @@
 import type { Failure, User } from '@agentpe/client';
 import { useCallback, useState, type FormEvent } from 'react';
 import { Connection } from '../dashboard/Dashboard.tsx';
+import { BoundAgents, ExperimentalNotice } from '../experimental/Registry.tsx';
 import { rupees } from '../format.ts';
 import { LiveProvider, switchClient, useLive } from '../live.tsx';
 import { Link } from '../router.tsx';
@@ -34,9 +35,17 @@ export function BankApp() {
   }, []);
   const signOut = useCallback(() => change(null), [change]);
 
-  if (!session) return <SignIn onSignedIn={change} />;
+  if (!session) {
+    return (
+      <LiveProvider>
+        <ExperimentalNotice />
+        <SignIn onSignedIn={change} />
+      </LiveProvider>
+    );
+  }
   return (
     <LiveProvider token={session.token} onSignedOut={signOut}>
+      <ExperimentalNotice />
       <header className="top">
         <strong className="brand">Test bank app</strong>
         <nav aria-label="Bank app">
@@ -51,6 +60,7 @@ export function BankApp() {
         <Account />
         <Waiting session={session} />
         <Granted />
+        <BoundAgents />
         <SetUp />
         <Activity />
       </main>

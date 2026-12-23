@@ -34,7 +34,7 @@ test('approve a block an agent asked for, watch it being spent, then stop it', a
 
   await allowed.getByRole('button', { name: 'Stop' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
-  await expect(allowed).toContainText('Nobody can take money');
+  await expect(allowed).toContainText('No money is set aside');
   await expect(page.getByRole('region', { name: 'Account' })).toContainText('₹49,550');
   const refused = await sandbox.grocer.pay(`/reserve/blocks/${block.id}/debits`, {
     amount_paise: 1,
@@ -124,7 +124,7 @@ test('set up, pause and stop AutoPay, and see a rule explain a refusal', async (
   await allowed.getByRole('button', { name: 'Stop' }).click();
   await page.getByRole('dialog').getByLabel('Test PIN').fill('1111');
   await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
-  await expect(allowed).toContainText('Nobody can take money');
+  await expect(allowed).toContainText('No money is set aside');
 });
 
 test('a reset signs the bank app out instead of leaving it broken', async ({ page }) => {

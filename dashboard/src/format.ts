@@ -49,6 +49,7 @@ const KINDS: Record<string, string> = {
   circle_full: 'Delegated payment',
   circle_partial: 'Delegated, approved with PIN',
   autopay_debit: 'AutoPay debit',
+  registry_debit: 'Payment by a registered agent',
 };
 export const formatKind = (kind: string) => KINDS[kind] ?? words(kind);
 

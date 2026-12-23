@@ -47,6 +47,13 @@ test.each([
   ['a lower amount', { amount_paise: 299_99 }, 'exactly ₹300'],
 ])('does not pay %s', (_, change, reason) => expect(pay(payment(change))).toContain(reason));
 
+test.each(['pay_via_delegation', 'pay_via_registry'])('%s follows the same rules', (tool) => {
+  expect(guard.refuse(tool, payment())).toBeUndefined();
+  expect(guard.refuse(tool, payment({ payee_vpa: 'other-shop@agentpe' }))).toContain('not to');
+  guard.learn(tool, payment(), noAnswer);
+  expect(guard.refuse(tool, payment({ idempotency_key: 'k2' }))).toContain('may still go through');
+});
+
 describe('the budget', () => {
   test('covers blocks, checkouts and everything already spent', () => {
     expect(guard.refuse('request_reserve_block', { amount_paise: 500_00 })).toBeUndefined();

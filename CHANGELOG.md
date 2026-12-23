@@ -4,6 +4,8 @@
 
 - Chaos mode: seeded, replayable failures (late success, repeated webhooks, a bank that is down, a block that runs out, a permission stopped between payments, slow status checks).
 - Test pack: `./agentpe test --agent <command or MCP address>` runs an agent through 15 scenarios and writes a report in Markdown and JSON.
+- Experimental agent registry, off by default: registration, bindings with user limits, a check on every agent payment, an audit trail and a liability field. It is modelled from press reports; not an NPCI specification.
+- `./agentpe compare`: one agent under three rule sets, with a report of what each allows.
 
 ## 0.2.0
 

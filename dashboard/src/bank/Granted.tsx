@@ -19,7 +19,7 @@ export function Granted() {
     <section aria-label="What you have allowed">
       <h2>What you have allowed</h2>
       {current.length + linked.length + running.length === 0 && (
-        <p className="empty">Nobody can take money from this account without asking you.</p>
+        <p className="empty">No money is set aside, and nobody is linked to this account.</p>
       )}
       {current.map((block) => (
         <article key={block.id} className="card">

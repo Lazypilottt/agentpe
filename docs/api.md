@@ -141,18 +141,18 @@ A token works once, for exactly that amount, and for 15 minutes. If a delegation
 
 All need the admin token, except the reads.
 
-| Call                                    | Body                                                                                                  |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `GET /sim/clock`                        |                                                                                                       |
-| `POST /sim/clock/advance`               | `seconds` or `to`. Whatever falls due on the way happens in order.                                    |
-| `POST /sim/clock/freeze`                | `frozen`                                                                                              |
-| `GET`, `PUT /sim/flags`                 | `hold_settlement`, `approval_ttl_minutes`, `explicit_user_action`                                     |
-| `GET /sim/banks`, `PUT /sim/banks/{id}` | `up`                                                                                                  |
-| `POST /sim/transactions/{id}/settle`    | `outcome` (`success` or `reverse`), for a payment that was left pending                               |
-| `GET`, `POST /sim/users`                | `handle`, `name`, `mobile`, `pin`, `balance_paise`, `closed_user_group?`                              |
-| `GET`, `POST /sim/merchants`            | `handle`, `name`, `category?`, `webhook_url?`, `refund_policy?`. The answer has the keys, shown once. |
-| `PUT /sim/merchants/{id}/webhook`       | `url`                                                                                                 |
-| `POST /sim/reset`                       | Deletes everything and starts again from the seed data.                                               |
+| Call                                    | Body                                                                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /sim/clock`                        |                                                                                                                                                |
+| `POST /sim/clock/advance`               | `seconds` or `to`. Whatever falls due on the way happens in order.                                                                             |
+| `POST /sim/clock/freeze`                | `frozen`                                                                                                                                       |
+| `GET`, `PUT /sim/flags`                 | `hold_settlement`, `approval_ttl_minutes`, `explicit_user_action`, `agent_registry` ([experimental](experimental-registry.md), off by default) |
+| `GET /sim/banks`, `PUT /sim/banks/{id}` | `up`                                                                                                                                           |
+| `POST /sim/transactions/{id}/settle`    | `outcome` (`success` or `reverse`), for a payment that was left pending                                                                        |
+| `GET`, `POST /sim/users`                | `handle`, `name`, `mobile`, `pin`, `balance_paise`, `closed_user_group?`                                                                       |
+| `GET`, `POST /sim/merchants`            | `handle`, `name`, `category?`, `webhook_url?`, `refund_policy?`. The answer has the keys, shown once.                                          |
+| `PUT /sim/merchants/{id}/webhook`       | `url`                                                                                                                                          |
+| `POST /sim/reset`                       | Deletes everything and starts again from the seed data.                                                                                        |
 
 ## Chaos mode
 

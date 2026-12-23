@@ -31,7 +31,7 @@ export interface PlacedOrder {
   items: { product_id: string; quantity: number }[];
 }
 
-const PAYS = ['pay_from_block', 'pay_via_delegation'];
+const PAYS = ['pay_from_block', 'pay_via_delegation', 'pay_via_registry'];
 const ASKS = ['request_reserve_block', 'set_money_aside'];
 
 /**
