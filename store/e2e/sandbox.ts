@@ -3,7 +3,7 @@ import { test as base, expect, type APIRequestContext, type Page } from '@playwr
 
 export { expect };
 
-const admin = new SwitchClient({ baseUrl: 'http://localhost:8092', token: 'sandbox-admin' });
+export const admin = new SwitchClient({ baseUrl: 'http://localhost:8092', token: 'sandbox-admin' });
 
 export async function signIn(name: string, pin: string): Promise<SwitchClient> {
   const body = { vpa: `${name}@agentpe`, pin };

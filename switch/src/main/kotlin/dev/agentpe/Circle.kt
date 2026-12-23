@@ -60,7 +60,7 @@ data class ApprovalView(
 )
 
 /** Either a payment that was made, or a request the user has to answer first. */
-class CircleResult(val transaction: TransactionView?, val approval: ApprovalView?)
+class CircleResult(val transaction: TransactionView? = null, val approval: ApprovalView? = null)
 
 /** UPI Circle: a primary user lets a person, device, software or AI profile pay from their account. */
 class Circle(
@@ -340,6 +340,12 @@ class Circle(
 
     fun approval(id: String): ApprovalView = store.tx {
         approvalView(Approvals.selectAll().where { Approvals.id eq id }.firstOrNull() ?: notFound("approval request"))
+    }
+
+    /** Pays, or asks the user first when this delegation needs them for each payment. */
+    fun payOrAsk(id: String, who: Principal, payeeVpa: String, amount: Long, clientRef: String?, note: String?): CircleResult = store.tx {
+        if (needsAction(row(id))) CircleResult(approval = requestAction(id, who, payeeVpa, amount, clientRef, note))
+        else pay(id, who, payeeVpa, amount, null, clientRef, note)
     }
 
     /** Requests the primary user can answer, or only those made by one profile. */

@@ -13,7 +13,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import java.time.Duration
 
 @Serializable
-data class DeviceKeyView(val id: String)
+data class DeviceKeyView(val id: String, val userId: String, val jwk: String)
 
 /** What the user agreed to when they acted: this payee, up to this amount, through this delegation. */
 data class ActionScope(val userId: String, val delegationId: String, val payeeVpa: String, val amount: Long)
@@ -37,7 +37,13 @@ class UserActions(private val store: Db, private val clock: SimClock) {
             it[jwk] = key.toPublicJWK().toJSONString()
             it[createdAt] = clock.now()
         }
-        DeviceKeyView(id)
+        view(id)
+    }
+
+    /** The public key, for checking what a user signed with their bank app, such as an AP2 mandate. */
+    fun view(id: String): DeviceKeyView = store.tx {
+        val row = DeviceKeys.selectAll().where { DeviceKeys.id eq id }.firstOrNull() ?: notFound("device key")
+        DeviceKeyView(id, row[DeviceKeys.userId], row[DeviceKeys.jwk])
     }
 
     /** Checks a token and uses it up. Returns why it was refused, or null if it is good. */

@@ -45,6 +45,7 @@ services:
     build: { context: ., dockerfile: store/Dockerfile }
     environment:
       AGENTPE_SWITCH_URL: http://switch:8080
+      AP2_URL: http://ap2:8110
       SIM_ADMIN_TOKEN: ${SIM_ADMIN_TOKEN:-sandbox-admin}
     ports: ['3000:3000']
     depends_on:
@@ -56,6 +57,14 @@ services:
       AGENTPE_SWITCH_URL: http://switch:8080
       ALLOWED_HOSTS: localhost,127.0.0.1
     ports: ['8100:8100']
+    depends_on:
+      switch: { condition: service_healthy }
+
+  ap2:
+    build: { context: ., dockerfile: bridges/ap2/Dockerfile }
+    environment:
+      AGENTPE_SWITCH_URL: http://switch:8080
+    ports: ['8110:8110']
     depends_on:
       switch: { condition: service_healthy }
 

@@ -149,6 +149,12 @@ data class AmountBody(val amountPaise: Long)
 @Serializable
 data class RefundRequestBody(val txnId: String, val amountPaise: Long? = null, val reason: String? = null)
 
+@Serializable
+data class PaymentTokenBody(val sourceId: String, val payeeVpa: String, val amountPaise: Long)
+
+@Serializable
+data class RedeemBody(val token: String, val amountPaise: Long, val clientRef: String? = null, val note: String? = null)
+
 /** The answer to a payment request, named after UPI's response message. */
 @Serializable
 data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
@@ -158,6 +164,8 @@ fun paymentReply(txn: TransactionView, msg: String = "RespPay"): Reply = when (t
     "failed", "reversed" -> Reply.ok(RespPay(msg, "FAILURE", txn, txn.failure), 422)
     else -> Reply.ok(RespPay(msg, "PENDING", txn), 202)
 }
+
+private fun circleReply(result: CircleResult) = result.transaction?.let { paymentReply(it) } ?: approvalReply(result.approval!!)
 
 /** One API call: who made it and what they sent. */
 class Call(val who: Principal?, val body: JsonObject, private val call: ApplicationCall) {
@@ -236,6 +244,7 @@ fun Application.switchModule(sandbox: Sandbox) {
         circleRoutes(router, sandbox)
         autopayRoutes(router, sandbox)
         refundRoutes(router, sandbox)
+        tokenRoutes(router, sandbox)
         simRoutes(router, sandbox)
     }
 }
@@ -254,6 +263,7 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
         Reply.ok(SignInView(token, s.people.user(userId)))
     }
     on.read(this, "/me") { c -> Reply.ok(s.people.user(c.user())) }
+    on.read(this, "/me/merchant") { c -> val id = c.merchant(); Reply.ok(s.people.merchants().first { it.id == id }) }
     on.read(this, "/me/transactions") { c -> Reply.ok(s.payments.list(c.limit(), c.query("client_ref"), c.owner())) }
     on.read(this, "/me/collects") { c -> Reply.ok(s.payments.collectsFor(c.user())) }
 
@@ -283,7 +293,7 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
         Reply.ok(paymentReply(txn, "RespChkTxn").body)
     }
 
-    on.read(this, "/transactions") { c -> Reply.ok(s.payments.list(c.limit(), clientRef = c.query("client_ref"))) }
+    on.read(this, "/transactions") { c -> Reply.ok(s.payments.list(c.limit(), clientRef = c.query("client_ref"), sourceId = c.query("source_id"))) }
     on.read(this, "/transactions/{id}") { c -> Reply.ok(s.payments.view(c.path("id"))) }
     on.read(this, "/transactions/{id}/events") { c -> Reply.ok(s.events.forTransaction(c.path("id"))) }
     on.read(this, "/transactions/{id}/journals") { c -> Reply.ok(s.ledger.journals(txnId = c.path("id"))) }
@@ -350,6 +360,7 @@ private fun Route.reserveRoutes(on: Router, s: Sandbox) {
 
 private fun Route.circleRoutes(on: Router, s: Sandbox) {
     on.write(this, "/me/device-keys") { c -> val b = c.read<DeviceKeyBody>(); Reply.ok(s.actions.addKey(c.user(), b.x, b.y), 201) }
+    on.read(this, "/device-keys/{id}") { c -> Reply.ok(s.actions.view(c.path("id"))) }
     on.read(this, "/me/delegations") { c -> Reply.ok(s.circle.list(primaryId = c.user())) }
     on.read(this, "/me/approvals") { c -> Reply.ok(s.circle.approvalsFor(c.owner(), (c.who as? Principal.Agent)?.id)) }
 
@@ -366,8 +377,7 @@ private fun Route.circleRoutes(on: Router, s: Sandbox) {
     on.write(this, "/circle/delegations/{id}/revoke") { c -> Reply.ok(s.circle.revoke(c.user(), c.path("id"))) }
     on.write(this, "/circle/delegations/{id}/payments") { c ->
         val b = c.read<CirclePayBody>()
-        val result = s.circle.pay(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.userActionToken, b.clientRef, b.note)
-        result.transaction?.let(::paymentReply) ?: approvalReply(result.approval!!)
+        circleReply(s.circle.pay(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.userActionToken, b.clientRef, b.note))
     }
     on.write(this, "/circle/delegations/{id}/action-requests") { c ->
         val b = c.read<CirclePayBody>()
@@ -399,6 +409,17 @@ private fun Route.autopayRoutes(on: Router, s: Sandbox) {
     on.write(this, "/autopay/mandates/{id}/revoke") { c -> Reply.ok(s.autopay.revoke(c.user(), c.path("id"), c.read<PinBody>().pin)) }
     on.write(this, "/autopay/mandates/{id}/next-amount") { c -> Reply.ok(s.autopay.setNextAmount(c.merchant(), c.path("id"), c.read<AmountBody>().amountPaise)) }
     on.write(this, "/autopay/debits/{id}/approve") { c -> Reply.ok(s.autopay.approveDebit(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+}
+
+private fun Route.tokenRoutes(on: Router, s: Sandbox) {
+    on.write(this, "/payment-tokens") { c ->
+        val b = c.read<PaymentTokenBody>()
+        Reply.ok(s.tokens.create(c.agent(), b.sourceId, b.payeeVpa, b.amountPaise), 201)
+    }
+    on.write(this, "/payment-tokens/redeem") { c ->
+        val b = c.read<RedeemBody>()
+        circleReply(s.tokens.redeem(c.merchant(), b.token, b.amountPaise, b.clientRef, b.note))
+    }
 }
 
 private fun Route.refundRoutes(on: Router, s: Sandbox) {

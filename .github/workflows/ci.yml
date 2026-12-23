@@ -79,5 +79,7 @@ jobs:
       - run: docker compose up --build --wait
       - run: curl -fs http://localhost:5173/api/healthz
       - run: curl -fs http://localhost:3000/api/state
+      - run: curl -fs http://localhost:3000/.well-known/ucp
       - run: curl -fs http://localhost:8100/healthz
+      - run: curl -fs http://localhost:8110/healthz
       - run: docker compose exec -T switch bin/agentpe-switch ledger verify

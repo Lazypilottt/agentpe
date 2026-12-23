@@ -1,0 +1,1175 @@
+[
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/capability.json",
+    "title": "UCP Capability",
+    "$defs": {
+      "base": {
+        "allOf": [
+          { "$ref": "ucp.json#/$defs/entity" },
+          {
+            "type": "object",
+            "properties": {
+              "extends": {
+                "oneOf": [
+                  { "$ref": "common/types/reverse_domain_name.json" },
+                  {
+                    "type": "array",
+                    "items": { "$ref": "common/types/reverse_domain_name.json" },
+                    "minItems": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "platform_schema": {
+        "title": "Capability (Platform Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }, { "required": ["spec", "schema"] }]
+      },
+      "business_schema": {
+        "title": "Capability (Business Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }, { "required": ["schema"] }]
+      },
+      "response_schema": {
+        "title": "Capability (Response Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/payment_ap2_mandate.json",
+    "name": "dev.ucp.common.payment.ap2_mandate",
+    "title": "Payment AP2 Mandate Extension",
+    "$defs": {
+      "merchant_authorization": {
+        "title": "Merchant Authorization",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+      },
+      "checkout_mandate": {
+        "title": "Checkout Mandate",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*\\.[A-Za-z0-9_-]+(~[A-Za-z0-9_-]+)*$"
+      },
+      "ap2_with_merchant_authorization": {
+        "type": "object",
+        "properties": { "merchant_authorization": { "$ref": "#/$defs/merchant_authorization" } }
+      },
+      "ap2_with_checkout_mandate": {
+        "type": "object",
+        "properties": { "checkout_mandate": { "$ref": "#/$defs/checkout_mandate" } }
+      },
+      "dev.ucp.shopping.checkout": {
+        "title": "Checkout with AP2 Mandate",
+        "allOf": [
+          { "$ref": "../shopping/checkout.json" },
+          {
+            "type": "object",
+            "properties": {
+              "ap2": {
+                "allOf": [
+                  { "$ref": "#/$defs/ap2_with_merchant_authorization" },
+                  { "$ref": "#/$defs/ap2_with_checkout_mandate" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "error_code": {
+        "title": "AP2 Error Code",
+        "type": "string",
+        "enum": [
+          "mandate_required",
+          "agent_missing_key",
+          "mandate_invalid_signature",
+          "mandate_expired",
+          "mandate_scope_mismatch",
+          "merchant_authorization_invalid",
+          "merchant_authorization_missing"
+        ]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/actions.json",
+    "title": "Actions",
+    "$defs": {
+      "instance": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "config": { "type": "object", "additionalProperties": true }
+        }
+      }
+    },
+    "type": "object",
+    "propertyNames": { "$ref": "reverse_domain_name.json" },
+    "additionalProperties": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/instance" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/amount.json",
+    "title": "Amount",
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 9007199254740991
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/available_payment_instrument.json",
+    "title": "Available Payment Instrument",
+    "type": "object",
+    "required": ["type"],
+    "properties": {
+      "type": { "type": "string" },
+      "constraints": { "$ref": "constraint_expression.json" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/constraint_expression.json",
+    "title": "Constraint Expression",
+    "type": "object",
+    "properties": {
+      "required": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string" }
+      },
+      "properties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "oneOf": [{ "$ref": "#" }, { "$ref": "#/$defs/value_constraint" }]
+        }
+      },
+      "anyOf": { "type": "array", "minItems": 1, "items": { "$ref": "#", "minProperties": 1 } }
+    },
+    "additionalProperties": false,
+    "$defs": {
+      "value_constraint": {
+        "type": "object",
+        "anyOf": [{ "required": ["enum"] }, { "required": ["const"] }],
+        "properties": {
+          "enum": { "type": "array", "minItems": 1, "uniqueItems": true },
+          "const": {}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/context.json",
+    "title": "Context",
+    "type": "object",
+    "additionalProperties": true,
+    "allOf": [
+      { "$ref": "locality.json" },
+      {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "location": { "type": "string" },
+          "intent": { "type": "string" },
+          "language": { "type": "string" },
+          "currency": { "type": "string" },
+          "eligibility": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "reverse_domain_name.json" }
+          },
+          "payment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["handler"],
+              "properties": {
+                "handler": { "$ref": "reverse_domain_name.json" },
+                "types": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/description.json",
+    "title": "Description",
+    "type": "object",
+    "properties": {
+      "plain": { "type": "string" },
+      "html": { "type": "string" },
+      "markdown": { "type": "string" }
+    },
+    "minProperties": 1
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/error_code.json",
+    "title": "Error Code",
+    "type": "string"
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/error_response.json",
+    "title": "Error Response",
+    "type": "object",
+    "required": ["ucp", "messages"],
+    "additionalProperties": false,
+    "properties": {
+      "ucp": { "$ref": "../../ucp.json#/$defs/error" },
+      "messages": { "type": "array", "items": { "$ref": "message.json" }, "minItems": 1 },
+      "continue_url": { "type": "string", "format": "uri" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/info_code.json",
+    "title": "Info Code",
+    "type": "string"
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/link.json",
+    "title": "Link",
+    "type": "object",
+    "required": ["type", "url"],
+    "properties": {
+      "type": { "type": "string" },
+      "url": { "type": "string", "format": "uri" },
+      "title": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/locality.json",
+    "title": "Locality",
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "address_country": { "type": "string" },
+      "address_region": { "type": "string" },
+      "postal_code": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/measure.json",
+    "title": "Measure",
+    "allOf": [
+      { "$ref": "unit.json" },
+      {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "value": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+        }
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/message.json",
+    "title": "Message",
+    "type": "object",
+    "oneOf": [
+      { "$ref": "message_error.json" },
+      { "$ref": "message_warning.json" },
+      { "$ref": "message_info.json" }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/message_error.json",
+    "title": "Message Error",
+    "type": "object",
+    "required": ["type", "code", "content", "severity"],
+    "properties": {
+      "type": { "type": "string", "const": "error" },
+      "code": { "$ref": "error_code.json" },
+      "path": { "type": "string" },
+      "content_type": { "type": "string", "enum": ["plain", "markdown"], "default": "plain" },
+      "content": { "type": "string" },
+      "severity": {
+        "type": "string",
+        "enum": ["recoverable", "requires_buyer_input", "requires_buyer_review", "unrecoverable"]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/message_info.json",
+    "title": "Message Info",
+    "type": "object",
+    "required": ["type", "content"],
+    "properties": {
+      "type": { "type": "string", "const": "info" },
+      "path": { "type": "string" },
+      "code": { "$ref": "info_code.json" },
+      "content_type": { "type": "string", "enum": ["plain", "markdown"], "default": "plain" },
+      "content": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/message_warning.json",
+    "title": "Message Warning",
+    "type": "object",
+    "required": ["type", "code", "content"],
+    "properties": {
+      "type": { "type": "string", "const": "warning" },
+      "path": { "type": "string" },
+      "code": { "$ref": "warning_code.json" },
+      "content": { "type": "string" },
+      "content_type": { "type": "string", "enum": ["plain", "markdown"], "default": "plain" },
+      "presentation": { "type": "string", "default": "notice" },
+      "image_url": { "type": "string", "format": "uri" },
+      "url": { "type": "string", "format": "uri" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/payment.json",
+    "title": "Payment",
+    "type": "object",
+    "properties": {
+      "instruments": {
+        "type": "array",
+        "items": { "$ref": "payment_instrument.json#/$defs/selected_payment_instrument" }
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/payment_credential.json",
+    "title": "Payment Credential",
+    "type": "object",
+    "required": ["type"],
+    "properties": { "type": { "type": "string" } },
+    "additionalProperties": true
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/payment_instrument.json",
+    "title": "Payment Instrument",
+    "type": "object",
+    "required": ["id", "handler_id", "type"],
+    "properties": {
+      "id": { "type": "string" },
+      "handler_id": { "type": "string" },
+      "type": { "type": "string" },
+      "billing_address": { "$ref": "postal_address.json" },
+      "credential": { "$ref": "payment_credential.json" },
+      "display": { "type": "object" }
+    },
+    "additionalProperties": true,
+    "$defs": {
+      "selected_payment_instrument": {
+        "title": "Selected Payment Instrument",
+        "allOf": [
+          { "$ref": "#" },
+          { "type": "object", "properties": { "selected": { "type": "boolean" } } }
+        ]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/policy.json",
+    "title": "Policy",
+    "type": "object",
+    "required": ["type", "description"],
+    "additionalProperties": true,
+    "properties": {
+      "type": { "$ref": "reverse_domain_name.json" },
+      "description": { "$ref": "description.json" },
+      "applies_to": { "type": "array", "items": { "type": "string" } },
+      "url": { "type": "string", "format": "uri" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/postal_address.json",
+    "title": "Postal Address",
+    "type": "object",
+    "properties": {
+      "extended_address": { "type": "string" },
+      "street_address": { "type": "string" },
+      "address_locality": { "type": "string" },
+      "address_region": { "type": "string" },
+      "address_country": { "type": "string" },
+      "postal_code": { "type": "string" },
+      "first_name": { "type": "string" },
+      "last_name": { "type": "string" },
+      "phone_number": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/quantity_unit.json",
+    "title": "Quantity Unit",
+    "allOf": [
+      { "$ref": "unit.json" },
+      {
+        "type": "object",
+        "properties": { "increment": { "type": "integer", "minimum": 1, "default": 1 } }
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/request_constraints.json",
+    "title": "Request Constraints",
+    "type": "object",
+    "properties": {
+      "path": { "type": "string" },
+      "required": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": { "type": "string" }
+      },
+      "properties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "oneOf": [
+            { "$ref": "constraint_expression.json" },
+            { "$ref": "constraint_expression.json#/$defs/value_constraint" }
+          ]
+        }
+      },
+      "anyOf": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "constraint_expression.json", "minProperties": 1 }
+      }
+    },
+    "additionalProperties": false
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/reverse_domain_name.json",
+    "title": "Reverse Domain Name",
+    "type": "string",
+    "pattern": "^[a-z](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9_-]*[a-z0-9_])?)+$"
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/signals.json",
+    "title": "Signals",
+    "type": "object",
+    "propertyNames": { "$ref": "reverse_domain_name.json" },
+    "properties": {
+      "dev.ucp.buyer_ip": { "type": "string" },
+      "dev.ucp.user_agent": { "type": "string" }
+    },
+    "additionalProperties": true
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/signed_amount.json",
+    "title": "Signed Amount",
+    "type": "integer",
+    "minimum": -9007199254740991,
+    "maximum": 9007199254740991
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/total.json",
+    "title": "Total",
+    "type": "object",
+    "required": ["type", "amount"],
+    "properties": {
+      "type": { "type": "string" },
+      "display_text": { "type": "string" },
+      "amount": { "$ref": "signed_amount.json" }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": { "type": { "enum": ["discount", "items_discount"] } },
+          "required": ["type"]
+        },
+        "then": { "properties": { "amount": { "exclusiveMaximum": 0 } } }
+      },
+      {
+        "if": {
+          "properties": { "type": { "enum": ["subtotal", "fulfillment", "tax", "fee"] } },
+          "required": ["type"]
+        },
+        "then": { "properties": { "amount": { "minimum": 0 } } }
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/totals.json",
+    "title": "Totals",
+    "type": "array",
+    "items": {
+      "allOf": [
+        { "$ref": "total.json" },
+        {
+          "type": "object",
+          "properties": {
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["display_text", "amount"],
+                "properties": {
+                  "display_text": { "type": "string" },
+                  "amount": { "$ref": "signed_amount.json" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "subtotal",
+                    "items_discount",
+                    "discount",
+                    "fulfillment",
+                    "tax",
+                    "fee",
+                    "total"
+                  ]
+                }
+              }
+            },
+            "required": ["type"]
+          },
+          "then": { "required": ["display_text"] }
+        }
+      ]
+    },
+    "allOf": [
+      {
+        "contains": { "properties": { "type": { "const": "subtotal" } }, "required": ["type"] },
+        "minContains": 1,
+        "maxContains": 1
+      },
+      {
+        "contains": { "properties": { "type": { "const": "total" } }, "required": ["type"] },
+        "minContains": 1,
+        "maxContains": 1
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/unit.json",
+    "title": "Unit",
+    "type": "object",
+    "required": ["unit", "display_text"],
+    "properties": {
+      "unit": { "type": "string" },
+      "scale": { "type": "integer", "minimum": 0, "maximum": 15, "default": 0 },
+      "display_text": { "type": "string" }
+    },
+    "allOf": [
+      {
+        "if": { "properties": { "unit": { "const": "C62" } }, "required": ["unit"] },
+        "then": { "properties": { "scale": { "const": 0 } } }
+      }
+    ]
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/common/types/warning_code.json",
+    "title": "Warning Code",
+    "type": "string"
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/payment_handler.json",
+    "title": "Payment Handler",
+    "$defs": {
+      "base": {
+        "allOf": [
+          { "$ref": "ucp.json#/$defs/entity" },
+          { "type": "object", "required": ["id"] },
+          {
+            "type": "object",
+            "properties": {
+              "available_instruments": {
+                "type": "array",
+                "items": { "$ref": "common/types/available_payment_instrument.json" },
+                "minItems": 1
+              }
+            }
+          }
+        ]
+      },
+      "platform_schema": {
+        "title": "Payment Handler (Platform Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }, { "required": ["spec", "schema"] }]
+      },
+      "business_schema": {
+        "title": "Payment Handler (Business Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }]
+      },
+      "response_schema": {
+        "title": "Payment Handler (Response Schema)",
+        "allOf": [{ "$ref": "#/$defs/base" }]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/profile.json",
+    "title": "UCP Profile Document",
+    "allOf": [{ "$ref": "#/$defs/base" }],
+    "$defs": {
+      "jwk_public_key": {
+        "type": "object",
+        "required": ["kid", "kty"],
+        "properties": {
+          "kid": { "type": "string" },
+          "kty": { "type": "string" },
+          "crv": { "type": "string" },
+          "x": { "type": "string" },
+          "y": { "type": "string" },
+          "alg": { "type": "string" },
+          "use": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "title": "EC keys carry crv, x, y",
+            "if": { "properties": { "kty": { "const": "EC" } }, "required": ["kty"] },
+            "then": { "required": ["crv", "x", "y"] }
+          },
+          {
+            "title": "OKP keys carry crv, x",
+            "if": { "properties": { "kty": { "const": "OKP" } }, "required": ["kty"] },
+            "then": { "required": ["crv", "x"] }
+          },
+          {
+            "title": "P-256 pairs with ES256",
+            "if": { "properties": { "crv": { "const": "P-256" } }, "required": ["crv"] },
+            "then": { "properties": { "alg": { "const": "ES256" } } }
+          },
+          {
+            "title": "P-384 pairs with ES384",
+            "if": { "properties": { "crv": { "const": "P-384" } }, "required": ["crv"] },
+            "then": { "properties": { "alg": { "const": "ES384" } } }
+          },
+          {
+            "title": "Ed25519 pairs with EdDSA",
+            "if": { "properties": { "crv": { "const": "Ed25519" } }, "required": ["crv"] },
+            "then": { "properties": { "alg": { "const": "EdDSA" } } }
+          }
+        ],
+        "not": {
+          "anyOf": [
+            { "required": ["d"] },
+            { "required": ["p"] },
+            { "required": ["q"] },
+            { "required": ["dp"] },
+            { "required": ["dq"] },
+            { "required": ["qi"] },
+            { "required": ["oth"] },
+            { "required": ["k"] }
+          ]
+        },
+        "additionalProperties": true
+      },
+      "base": {
+        "type": "object",
+        "required": ["ucp"],
+        "properties": {
+          "ucp": { "$ref": "ucp.json#/$defs/base" },
+          "keys": { "type": "array", "items": { "$ref": "#/$defs/jwk_public_key" } }
+        },
+        "additionalProperties": true
+      },
+      "business_schema": {
+        "title": "UCP Business Profile Document",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "type": "object",
+            "properties": { "ucp": { "$ref": "ucp.json#/$defs/business_schema" } }
+          }
+        ]
+      },
+      "platform_schema": {
+        "title": "UCP Platform Profile Document",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "type": "object",
+            "properties": { "ucp": { "$ref": "ucp.json#/$defs/platform_schema" } }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/service.json",
+    "title": "UCP Service",
+    "$defs": {
+      "base": {
+        "allOf": [
+          { "$ref": "ucp.json#/$defs/entity" },
+          {
+            "type": "object",
+            "required": ["transport"],
+            "properties": {
+              "transport": { "type": "string", "enum": ["rest", "mcp", "a2a", "embedded"] },
+              "endpoint": { "type": "string", "format": "uri" }
+            }
+          }
+        ]
+      },
+      "platform_schema": {
+        "title": "Service (Platform Schema)",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          { "required": ["spec"] },
+          {
+            "anyOf": [
+              { "properties": { "transport": { "const": "rest" } }, "required": ["schema"] },
+              { "properties": { "transport": { "const": "mcp" } }, "required": ["schema"] },
+              { "properties": { "transport": { "const": "a2a" } } },
+              { "properties": { "transport": { "const": "embedded" } }, "required": ["schema"] }
+            ]
+          }
+        ]
+      },
+      "business_schema": {
+        "title": "Service (Business Schema)",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "anyOf": [
+              { "properties": { "transport": { "const": "rest" } }, "required": ["endpoint"] },
+              { "properties": { "transport": { "const": "mcp" } }, "required": ["endpoint"] },
+              { "properties": { "transport": { "const": "a2a" } }, "required": ["endpoint"] },
+              {
+                "properties": {
+                  "transport": { "const": "embedded" },
+                  "config": { "$ref": "transports/embedded_config.json" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "response_schema": {
+        "title": "Service (Response Schema)",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "anyOf": [
+              { "properties": { "transport": { "const": "rest" } } },
+              { "properties": { "transport": { "const": "mcp" } } },
+              { "properties": { "transport": { "const": "a2a" } } },
+              {
+                "properties": {
+                  "transport": { "const": "embedded" },
+                  "config": { "$ref": "transports/embedded_config.json" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/checkout.json",
+    "name": "dev.ucp.shopping.checkout",
+    "title": "Checkout",
+    "type": "object",
+    "required": ["ucp", "id", "line_items", "status", "currency", "totals", "links"],
+    "additionalProperties": true,
+    "properties": {
+      "ucp": { "$ref": "../ucp.json#/$defs/response_checkout_schema" },
+      "id": { "type": "string" },
+      "line_items": { "type": "array", "items": { "$ref": "types/line_item.json" } },
+      "buyer": { "$ref": "types/buyer.json" },
+      "context": { "$ref": "../common/types/context.json" },
+      "signals": { "$ref": "../common/types/signals.json" },
+      "attribution": { "$ref": "types/attribution.json" },
+      "status": {
+        "type": "string",
+        "enum": [
+          "incomplete",
+          "requires_escalation",
+          "ready_for_complete",
+          "complete_in_progress",
+          "completed",
+          "canceled"
+        ]
+      },
+      "currency": { "type": "string" },
+      "totals": { "$ref": "../common/types/totals.json" },
+      "actions": { "$ref": "../common/types/actions.json" },
+      "messages": { "type": "array", "items": { "$ref": "../common/types/message.json" } },
+      "links": { "type": "array", "items": { "$ref": "../common/types/link.json" } },
+      "policies": { "type": "array", "items": { "$ref": "../common/types/policy.json" } },
+      "expires_at": { "type": "string", "format": "date-time" },
+      "continue_url": { "type": "string", "format": "uri" },
+      "payment": { "$ref": "../common/types/payment.json" },
+      "order": { "$ref": "types/order_confirmation.json" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/attribution.json",
+    "title": "Attribution",
+    "type": "object",
+    "additionalProperties": { "type": "string" }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/buyer.json",
+    "title": "Buyer",
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "first_name": { "type": "string" },
+      "last_name": { "type": "string" },
+      "email": { "type": "string" },
+      "phone_number": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/item.json",
+    "title": "Item",
+    "type": "object",
+    "required": ["id", "title", "price"],
+    "properties": {
+      "id": { "type": "string" },
+      "title": { "type": "string" },
+      "price": { "$ref": "../../common/types/amount.json" },
+      "quantity_unit": { "$ref": "../../common/types/quantity_unit.json" },
+      "unit_price": { "$ref": "unit_price.json" },
+      "image_url": { "type": "string", "format": "uri" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/line_item.json",
+    "title": "Line Item",
+    "type": "object",
+    "required": ["id", "item", "quantity", "totals"],
+    "properties": {
+      "id": { "type": "string" },
+      "item": { "$ref": "item.json" },
+      "quantity": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+      "totals": { "type": "array", "items": { "$ref": "../../common/types/total.json" } },
+      "parent_id": { "type": "string" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/order_confirmation.json",
+    "title": "Order Confirmation",
+    "type": "object",
+    "required": ["id", "permalink_url"],
+    "properties": {
+      "id": { "type": "string" },
+      "label": { "type": "string" },
+      "permalink_url": { "type": "string", "format": "uri" }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/shopping/types/unit_price.json",
+    "title": "Unit Price",
+    "type": "object",
+    "required": ["amount", "currency", "measure", "reference"],
+    "properties": {
+      "amount": { "$ref": "../../common/types/amount.json" },
+      "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+      "measure": {
+        "allOf": [
+          { "$ref": "../../common/types/measure.json" },
+          { "type": "object", "properties": { "value": { "minimum": 1 } } }
+        ]
+      },
+      "reference": {
+        "allOf": [
+          { "$ref": "../../common/types/measure.json" },
+          { "type": "object", "properties": { "value": { "minimum": 1 } } }
+        ]
+      }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/transports/embedded_config.json",
+    "title": "Embedded Transport Config",
+    "type": "object",
+    "properties": {
+      "delegate": { "type": "array", "items": { "type": "string" } },
+      "color_scheme": { "type": "array", "items": { "type": "string", "enum": ["light", "dark"] } }
+    }
+  },
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://ucp.dev/schemas/ucp.json",
+    "title": "UCP Metadata",
+    "$defs": {
+      "version": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "version_constraint": {
+        "type": "object",
+        "properties": {
+          "min": { "$ref": "#/$defs/version" },
+          "max": { "$ref": "#/$defs/version" }
+        },
+        "required": ["min"],
+        "additionalProperties": true
+      },
+      "requires": {
+        "type": "object",
+        "properties": {
+          "protocol": { "$ref": "#/$defs/version_constraint" },
+          "capabilities": {
+            "type": "object",
+            "propertyNames": { "$ref": "common/types/reverse_domain_name.json" },
+            "additionalProperties": { "$ref": "#/$defs/version_constraint" }
+          }
+        },
+        "additionalProperties": true
+      },
+      "map_order": {
+        "type": "object",
+        "additionalProperties": { "type": "array", "items": { "type": "string" } }
+      },
+      "members": {
+        "type": "object",
+        "properties": {
+          "map_order": { "$ref": "#/$defs/map_order" },
+          "request_constraints": { "$ref": "common/types/request_constraints.json" }
+        },
+        "additionalProperties": true
+      },
+      "entity": {
+        "type": "object",
+        "required": ["version"],
+        "properties": {
+          "version": { "$ref": "#/$defs/version" },
+          "spec": { "type": "string", "format": "uri" },
+          "schema": { "type": "string", "format": "uri" },
+          "id": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "base": {
+        "type": "object",
+        "required": ["version"],
+        "properties": {
+          "version": { "$ref": "#/$defs/version" },
+          "map_order": { "$ref": "#/$defs/map_order" },
+          "status": { "type": "string", "enum": ["success", "error"], "default": "success" },
+          "services": {
+            "type": "object",
+            "propertyNames": { "$ref": "common/types/reverse_domain_name.json" },
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "service.json#/$defs/base" }
+            }
+          },
+          "capabilities": {
+            "type": "object",
+            "propertyNames": { "$ref": "common/types/reverse_domain_name.json" },
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "capability.json#/$defs/base" }
+            }
+          },
+          "payment_handlers": {
+            "type": "object",
+            "propertyNames": { "$ref": "common/types/reverse_domain_name.json" },
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "payment_handler.json#/$defs/base" }
+            }
+          }
+        }
+      },
+      "success": {
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          { "properties": { "status": { "const": "success" } }, "required": ["status"] }
+        ]
+      },
+      "error": {
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          { "properties": { "status": { "const": "error" } }, "required": ["status"] }
+        ]
+      },
+      "platform_schema": {
+        "title": "UCP Platform Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "required": ["services", "payment_handlers"],
+            "properties": {
+              "services": {
+                "additionalProperties": {
+                  "items": { "$ref": "service.json#/$defs/platform_schema" }
+                }
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/platform_schema" }
+                }
+              },
+              "payment_handlers": {
+                "additionalProperties": {
+                  "items": { "$ref": "payment_handler.json#/$defs/platform_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "business_schema": {
+        "title": "UCP Business Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "required": ["services", "payment_handlers"],
+            "properties": {
+              "supported_versions": {
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/version" },
+                "additionalProperties": { "type": "string", "format": "uri" }
+              },
+              "services": {
+                "additionalProperties": {
+                  "items": { "$ref": "service.json#/$defs/business_schema" }
+                }
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/business_schema" }
+                }
+              },
+              "payment_handlers": {
+                "additionalProperties": {
+                  "items": { "$ref": "payment_handler.json#/$defs/business_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "response_checkout_schema": {
+        "title": "UCP Checkout Response Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "required": ["payment_handlers"],
+            "properties": {
+              "services": {
+                "additionalProperties": {
+                  "items": { "$ref": "service.json#/$defs/response_schema" }
+                }
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/response_schema" }
+                }
+              },
+              "payment_handlers": {
+                "additionalProperties": {
+                  "items": { "$ref": "payment_handler.json#/$defs/response_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "response_order_schema": {
+        "title": "UCP Order Response Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/response_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "response_cart_schema": {
+        "title": "UCP Cart Response Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/response_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "response_catalog_schema": {
+        "title": "UCP Catalog Response Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/response_schema" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "response_location_schema": {
+        "title": "UCP Location Response Schema",
+        "allOf": [
+          { "$ref": "#/$defs/base" },
+          {
+            "properties": {
+              "capabilities": {
+                "additionalProperties": {
+                  "items": { "$ref": "capability.json#/$defs/response_schema" }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

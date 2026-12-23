@@ -119,8 +119,26 @@
   - The shop asks the switch what was paid. Webhooks only tell it when to look, so repeated or forged ones do nothing.
 - **Limitations:** the shop lives in memory and starts afresh when it restarts.
 
+### Task 10. UCP payment handler and AP2 mapping
+
+- **Built:** the store publishes a UCP profile and a checkout, paid from a Reserve Pay block or a UPI Circle delegation. A small AP2 service turns a signed open payment mandate into a block request, and each closed mandate into one debit with a signed receipt. The switch can issue payment tokens, so an agent can let a shop take one exact payment.
+- **Files:** `bridges/ucp/`, `bridges/ap2/`, `store/src/ucp.ts`, `docs/checkout-protocols.md`, `docs/specs.md`. In the switch: `TokenDesk.kt` and migration V6.
+- **Try it:** the steps in `docs/checkout-protocols.md`, or `pnpm --filter @agentpe/store e2e`.
+- **Tests:** one test buys the same cart through MCP, WebMCP, UCP and AP2, and finds four equal debits. Others cover changed, swapped, missing, reused and late mandates, a cart beyond the list or the budget, and four AP2 payments at the same moment. UCP answers are checked against UCP's released schemas. A mandate written by the official AP2 SDK is read in the tests. That SDK also accepted ours, checked once by hand.
+- **Rules covered:** a mandate never replaces a rule. The switch still checks `reserve.debit.within_remaining`, `reserve.block.user_revocable`, `reserve.block.max_validity` and `circle.software.explicit_user_action`.
+- **Choices:**
+  - AP2 v0.2 no longer has intent and cart mandates. Their place is taken by open and closed mandates, so the bridge uses those.
+  - Signing a mandate does not replace the UPI PIN. The user still approves the block.
+  - The Python SDK reads an empty list of acceptable products as "anything". An agent can hide parts of a mandate, so here an empty list is refused.
+  - The shop looks up only agent profiles it was told about, so nobody can make it fetch addresses inside its network.
+- **Limitations:** UCP request signatures are not checked, and there is no step for choosing a delivery slot. The full list is in `docs/specs.md`. The bank app has no screen for signing mandates yet: the tests do that with a registered key.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.
+
+- A bank app screen where the user reads and signs an AP2 mandate.
+
+- A payment token tool on the MCP server, so an MCP agent can also finish a UCP checkout.

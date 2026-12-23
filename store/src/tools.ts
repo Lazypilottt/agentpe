@@ -249,6 +249,7 @@ function showOrder(order: Order, vpa: string) {
     money_set_aside: 'The payment is still being processed. Check again in a moment.',
     payment_request: 'Waiting for the customer to approve the request in their bank app.',
     own_payment: `Pay exactly ${rupees(total_paise)} to ${vpa} with order reference ${id}.`,
+    ucp: 'The payment is still being processed. Check again in a moment.',
   }[pay_by];
   return {
     order_id: id,

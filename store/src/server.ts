@@ -1,23 +1,44 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { SwitchClient } from '@agentpe/client';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { UcpShop } from '@agentpe/ucp';
+import type { JWK } from 'jose';
 import { Shop } from './shop.ts';
 import { CART_ID, TOOLS, runTool } from './tools.ts';
+import { createUcpShop } from './ucp.ts';
 
 export const NOTICE = 'Independent simulator, not affiliated with NPCI or any bank.';
 export const CART_COOKIE = 'demo_grocer_cart';
 
 /** Next.js bundles each route on its own, so the one shop lives on globalThis. */
+const shared = globalThis as { agentpeShop?: Shop; agentpeUcp?: Promise<UcpShop> };
+
+const merchantKey = () => process.env.STORE_MERCHANT_KEY ?? 'mk_sandbox_demo_grocer';
+const switchClient = () =>
+  new SwitchClient({
+    baseUrl: process.env.AGENTPE_SWITCH_URL ?? 'http://localhost:8080',
+    token: merchantKey(),
+    timeoutMs: 10_000,
+  });
+
 export function shop(): Shop {
-  const shared = globalThis as { agentpeShop?: Shop };
   return (shared.agentpeShop ??= new Shop({
-    client: new SwitchClient({
-      baseUrl: process.env.AGENTPE_SWITCH_URL ?? 'http://localhost:8080',
-      token: process.env.STORE_MERCHANT_KEY ?? 'mk_sandbox_demo_grocer',
-      timeoutMs: 10_000,
-    }),
+    client: switchClient(),
     vpa: process.env.STORE_VPA ?? 'demo-grocer@agentpe',
     adversarial: process.env.STORE_ADVERSARIAL === '1',
+  }));
+}
+
+/** The same shop for agents that speak UCP. AP2 mandates need the mandate service at AP2_URL. */
+export function ucp(): Promise<UcpShop> {
+  const { AP2_URL, STORE_SIGNING_JWK, UCP_PLATFORMS } = process.env;
+  return (shared.agentpeUcp ??= createUcpShop({
+    shop: shop(),
+    client: switchClient(),
+    website: (process.env.STORE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+    ...(AP2_URL && { ap2: { url: AP2_URL, merchantKey: merchantKey() } }),
+    ...(STORE_SIGNING_JWK && { key: JSON.parse(STORE_SIGNING_JWK) as JWK }),
+    ...(UCP_PLATFORMS && { platforms: UCP_PLATFORMS.split(',') }),
   }));
 }
 

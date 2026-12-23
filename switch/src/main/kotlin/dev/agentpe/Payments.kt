@@ -374,8 +374,9 @@ class Payments(
         view(Transactions.selectAll().where { Transactions.id eq txnId }.firstOrNull() ?: notFound("transaction"))
     }
 
-    fun list(limit: Int, clientRef: String? = null, userId: String? = null): List<TransactionView> = store.tx {
+    fun list(limit: Int, clientRef: String? = null, userId: String? = null, sourceId: String? = null): List<TransactionView> = store.tx {
         val query = Transactions.selectAll()
+        if (sourceId != null) query.andWhere { Transactions.sourceId eq sourceId }
         if (clientRef != null) query.andWhere { Transactions.clientRef eq clientRef }
         if (userId != null) {
             val account = partyOf("user", userId).accountId

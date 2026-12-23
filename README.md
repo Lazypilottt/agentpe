@@ -66,6 +66,10 @@ It listens on `http://127.0.0.1:8100/mcp` (Streamable HTTP). Send the agent's to
 }
 ```
 
+## Buy through UCP and AP2
+
+The demo store also sells through the Universal Commerce Protocol, and accepts AP2 mandates that the user signs in advance. Both use a Reserve Pay block the user approved. [docs/checkout-protocols.md](docs/checkout-protocols.md) walks through a purchase.
+
 ## Rules and sources
 
 Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level. The switch reads its limits from there and refuses to start if a file is invalid. What the sources leave unclear is in [`docs/open-questions.md`](docs/open-questions.md).
@@ -76,11 +80,12 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 - **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
 - **[`store/`](store)** is a demo grocery shop that agents use through WebMCP or MCP. See [docs/store.md](docs/store.md).
 - **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
+- **[`bridges/ucp/`](bridges/ucp)** is the store's UCP checkout, and **[`bridges/ap2/`](bridges/ap2)** turns AP2 mandates into blocks and payments.
 - **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
 
 Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
 
-AgentPe has UPI Circle, Reserve Pay and AutoPay today, payment tools over MCP, and a demo shop. UCP and AP2 come next in v0.2. Failure testing and the scored test pack come in v1.0.
+AgentPe has UPI Circle, Reserve Pay and AutoPay today, and agents can pay over MCP, WebMCP, UCP and AP2. Failure testing and the scored test pack come in v1.0.
 
 ## Test pack
 

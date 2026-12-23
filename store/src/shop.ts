@@ -39,7 +39,7 @@ export interface Cart {
   readonly orders: string[];
 }
 
-export type PayBy = 'money_set_aside' | 'payment_request' | 'own_payment';
+export type PayBy = 'money_set_aside' | 'payment_request' | 'own_payment' | 'ucp';
 
 export interface OrderLine {
   product_id: string;
@@ -152,18 +152,30 @@ export class Shop {
   }
 
   setQuantity(cart: Cart, productId: string, quantity: number) {
-    const product = this.#product(productId);
     if (quantity === 0) {
       cart.items.delete(productId);
       return;
     }
+    this.#checkQuantity(productId, quantity);
+    cart.items.set(productId, quantity);
+  }
+
+  /** Replaces everything in the cart, or changes nothing if one line cannot be bought. */
+  setItems(cart: Cart, lines: { id: string; quantity: number }[]) {
+    const items = new Map<string, number>();
+    for (const { id, quantity } of lines) items.set(id, (items.get(id) ?? 0) + quantity);
+    for (const [id, quantity] of items) this.#checkQuantity(id, quantity);
+    cart.items = items;
+  }
+
+  #checkQuantity(productId: string, quantity: number) {
+    const product = this.#product(productId);
     if (quantity > MAX_QUANTITY) {
       throw new ShopError('too_many', `You can order at most ${MAX_QUANTITY} of one product.`);
     }
     if (quantity > product.stock) {
       throw new ShopError('out_of_stock', `Only ${product.stock} of ${product.name} left.`);
     }
-    cart.items.set(productId, quantity);
   }
 
   applyCoupon(cart: Cart, code: string) {
@@ -243,10 +255,19 @@ export class Shop {
 
   /**
    * Turns the cart into an order and starts the payment. The buyer states the total they agreed
-   * to, so a price that changed in between is refused instead of charged.
+   * to, so a price that changed in between is refused instead of charged. [take] collects the
+   * money in another way; it throws a ShopError if the payment was refused.
    */
-  async checkout(cart: Cart, input: { expectedTotal: number; payBy: PayBy; payerVpa?: string }) {
-    const { expectedTotal, payBy, payerVpa } = input;
+  async checkout(
+    cart: Cart,
+    input: {
+      expectedTotal: number;
+      payBy: PayBy;
+      payerVpa?: string;
+      take?: (order: Order) => Promise<void>;
+    },
+  ) {
+    const { expectedTotal, payBy, payerVpa, take } = input;
     if (payBy === 'payment_request' && !payerVpa) {
       throw new ShopError('invalid_request', "Give the customer's payment address in payer_vpa.");
     }
@@ -260,7 +281,9 @@ export class Shop {
     const order = this.#placeOrder(cart, expectedTotal, payBy);
     if (payBy === 'own_payment') return order;
     try {
-      if (payBy === 'payment_request') {
+      if (take) {
+        await take(order);
+      } else if (payBy === 'payment_request') {
         const collect = await this.#ask(() =>
           this.#switch.post<Collect>(
             '/upi/ReqCollect',
@@ -323,7 +346,7 @@ export class Shop {
         const { status } = await this.#switch.get<Collect>(`/upi/collects/${order.collect_id}`);
         if (status === 'declined') this.#close(order, 'failed', 'The customer declined to pay.');
         if (status === 'expired') this.#close(order, 'expired', 'The payment request ran out.');
-      } else if (order.pay_by === 'money_set_aside' && payments[0]?.failure) {
+      } else if (order.pay_by !== 'own_payment' && payments[0]?.failure) {
         this.#close(order, 'failed', payments[0].failure.message);
       }
     }

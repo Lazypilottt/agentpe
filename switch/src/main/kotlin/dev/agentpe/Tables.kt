@@ -271,3 +271,15 @@ object RefundRequests : Table("refund_requests") {
     val refundTxnId = text("refund_txn_id").nullable()
     val createdAt = instant("created_at")
 }
+
+object PaymentTokens : Table("payment_tokens") {
+    val tokenHash = text("token_hash")
+    val agentId = text("agent_id")
+    val userId = text("user_id")
+    val sourceType = text("source_type")
+    val sourceId = text("source_id")
+    val merchantId = text("merchant_id")
+    val amount = long("amount")
+    val used = bool("used")
+    val expiresAt = instant("expires_at")
+}

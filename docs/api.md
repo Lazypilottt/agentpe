@@ -47,18 +47,18 @@ A refused payment is recorded, so the answer also has `result` and `transaction`
 
 ## Payments
 
-| Call                                   | Token            | Body                                                                       |
-| -------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
-| `POST /auth/sign-in`                   | none             | `vpa`, `pin`                                                               |
-| `POST /upi/ReqPay`                     | user             | `payee_vpa`, `amount_paise`, `pin`, `client_ref?`, `note?`                 |
-| `POST /upi/ReqCollect`                 | merchant or user | `payer_vpa`, `amount_paise`, `client_ref?`, `note?`, `expires_in_minutes?` |
-| `GET /upi/collects/{id}`               | any              |                                                                            |
-| `POST /upi/collects/{id}/approve`      | user             | `pin`                                                                      |
-| `POST /upi/collects/{id}/decline`      | user             |                                                                            |
-| `POST /upi/ReqRefund`                  | merchant         | `original_txn_id`, `amount_paise?` (everything left if missing), `note?`   |
-| `GET /upi/ReqChkTxn/{id}`              | any              |                                                                            |
-| `GET /transactions?client_ref=&limit=` | any              |                                                                            |
-| `GET /transactions/{id}`               | any              | Also `/events` and `/journals` under it.                                   |
+| Call                                              | Token            | Body                                                                       |
+| ------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `POST /auth/sign-in`                              | none             | `vpa`, `pin`                                                               |
+| `POST /upi/ReqPay`                                | user             | `payee_vpa`, `amount_paise`, `pin`, `client_ref?`, `note?`                 |
+| `POST /upi/ReqCollect`                            | merchant or user | `payer_vpa`, `amount_paise`, `client_ref?`, `note?`, `expires_in_minutes?` |
+| `GET /upi/collects/{id}`                          | any              |                                                                            |
+| `POST /upi/collects/{id}/approve`                 | user             | `pin`                                                                      |
+| `POST /upi/collects/{id}/decline`                 | user             |                                                                            |
+| `POST /upi/ReqRefund`                             | merchant         | `original_txn_id`, `amount_paise?` (everything left if missing), `note?`   |
+| `GET /upi/ReqChkTxn/{id}`                         | any              |                                                                            |
+| `GET /transactions?client_ref=&source_id=&limit=` | any              |                                                                            |
+| `GET /transactions/{id}`                          | any              | Also `/events` and `/journals` under it.                                   |
 
 ### Refund requests
 
@@ -101,10 +101,21 @@ A payment goes `created` → `pending` → `success`, `late_success` or `reverse
 
 Device, software and AI profiles can pay only after the user acts (`circle.software.explicit_user_action`). The proof is a JWT signed with ES256:
 
-- `kid` in the header is the ID returned by `POST /me/device-keys`, which registers the `x` and `y` of a P-256 public key. Only a signed-in user can register one.
+- `kid` in the header is the ID returned by `POST /me/device-keys`, which registers the `x` and `y` of a P-256 public key. Only a signed-in user can register one. Anyone can read it at `GET /device-keys/{id}`, to check what a user signed.
 - `aud` is `agentpe-switch`, `sub` is the user's ID, and `jti` is unique. Each token works once.
 - `iat` and `exp` are in simulated time, at most five minutes apart.
 - `delegation_id`, `payee_vpa` and `max_amount_paise` say what the user agreed to.
+
+### Payment tokens
+
+These belong to the sandbox, not to UPI. An agent can hand a shop the right to take one payment, without showing it the agent's own token. The switch checks every rule when the shop uses it.
+
+| Call                          | Who      | Body                                                             |
+| ----------------------------- | -------- | ---------------------------------------------------------------- |
+| `POST /payment-tokens`        | agent    | `source_id` (a block or delegation), `payee_vpa`, `amount_paise` |
+| `POST /payment-tokens/redeem` | merchant | `token`, `amount_paise`, `client_ref?`, `note?`                  |
+
+A token works once, for exactly that amount, and for 15 minutes. If a delegation needs the user to act first, using the token asks them, and the payment waits.
 
 ## AutoPay
 

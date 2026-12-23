@@ -4,6 +4,8 @@ import { defineConfig } from '@playwright/test';
 const DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'jdbc:postgresql://localhost:5432/agentpe_test';
 
+const SWITCH = 'http://localhost:8092';
+
 export default defineConfig({
   testDir: 'e2e',
   // One sandbox, one test at a time.
@@ -13,7 +15,7 @@ export default defineConfig({
   webServer: [
     {
       command: '../agentpe serve',
-      url: 'http://localhost:8092/healthz',
+      url: `${SWITCH}/healthz`,
       env: {
         PORT: '8092',
         DATABASE_URL,
@@ -24,7 +26,22 @@ export default defineConfig({
     {
       command: 'next start --port 3100',
       url: 'http://localhost:3100/api/sim',
-      env: { AGENTPE_SWITCH_URL: 'http://localhost:8092', NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        AGENTPE_SWITCH_URL: SWITCH,
+        AP2_URL: 'http://localhost:8111',
+        STORE_URL: 'http://localhost:3100',
+        NEXT_TELEMETRY_DISABLED: '1',
+      },
+    },
+    {
+      command: 'node ../bridges/ap2/src/http.ts',
+      url: 'http://localhost:8111/healthz',
+      env: { PORT: '8111', AGENTPE_SWITCH_URL: SWITCH },
+    },
+    {
+      command: 'node ../bridges/mcp/src/http.ts',
+      url: 'http://localhost:8101/healthz',
+      env: { PORT: '8101', AGENTPE_SWITCH_URL: SWITCH },
     },
   ],
 });

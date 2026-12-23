@@ -1,0 +1,23 @@
+{
+  "name": "@agentpe/ap2",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "start": "node src/http.ts",
+    "typecheck": "tsc",
+    "test": "vitest run --dir test",
+    "e2e": "vitest run --dir e2e"
+  },
+  "dependencies": {
+    "@agentpe/client": "workspace:*",
+    "@sd-jwt/core": "^0.25.2",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@agentpe/testing": "workspace:*"
+  }
+}
