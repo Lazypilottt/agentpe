@@ -6,9 +6,9 @@ Everything that could be built and tested without your accounts or a camera is d
 
 - [x] **Push the repository to GitHub.** Done: <https://github.com/Lazypilottt/agentpe>.
 - [ ] **Push the v0.1.0 tag.** The build machine may only push branches. In a clone: `git tag -a v0.1.0 -m "v0.1.0: rulebook and simulated rails" COMMIT && git push origin v0.1.0`, where COMMIT is the one named "Task 7: Web bank app, dashboard and the v0.1 review".
-- [ ] **Check the remaining rules against NPCI's circulars.** RBI's rules are checked. NPCI's site refuses automated downloads, so open the circulars in a browser: [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. 24 rules are waiting for this. The other 3 are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
+- [ ] **Check the remaining rules against NPCI's circulars.** NPCI's site refuses automated downloads, so open the documents in a browser. Six PDFs cover the 24 rules, and [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. The other 3 unchecked rules are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
 - [ ] **Run the demo agent with a real model (Tasks 11 and 14).** In the GitHub repository, add a secret called `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, **Demo agent**, and press **Run workflow**. It records the three goals, runs the test pack and attaches the results. This costs real money. Read the results, put `demo-runs` in `docs/` and `demo-agent` in `docs/baselines/`, and link the report under "Baselines" in `docs/test-pack.md`. The default model needs 30-day data retention on the API organization; the form can name another one. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review".
-- [ ] **Judge the look of the iPhone app (Task 16).** It builds, and its test passes in a simulator on GitHub's Mac, but nobody has looked at the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj` in Xcode and run it. Details are in `ios/README.md`.
+- [ ] **Judge the look of the iPhone app (Task 16).** CI keeps pictures of its screens: open a run under Actions, **CI**, and download `ios-screens`. The obvious flaws are fixed, so what is left is taste. To try it yourself, see `ios/README.md`.
 - [ ] **Put the public sandbox online (Task 17).** This needs your Fly.io, Neon and GitHub accounts and costs about $31 a month. [`docs/hosting.md`](docs/hosting.md) has the steps. Afterwards, add the address to the README and `docs/quick-start.md`.
 - [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
 - [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) has one section to fill in from the demo agent's report, and [`docs/launch-posts.md`](docs/launch-posts.md) has one line in each post. Change the words until they sound like you.
@@ -262,6 +262,14 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **First run:** the TypeScript checks, all end-to-end tests and the Docker stack passed. The switch's job stopped before its tests, because Maven Central answered "Too Many Requests", and passed on the next run.
 - **Fixed:** the iPhone app's code did not compile on a Mac. One long expression in `Bank.swift` took Apple's compiler too long, although the same code builds on Linux. It is now built in typed steps.
 - **iPhone app:** it now builds in Xcode, and its UI test passes on an iPhone 16e simulator with iOS 26.2. The test signs in, approves an agent's request and stops the agent while it shops.
+
+### After Task 18. Real screens and a real agent run
+
+- **Built:** a **Demo agent** workflow that runs the recorded goals and the test pack on GitHub with a key kept there, pictures of the iPhone app from every CI run, and drafts of the launch posts.
+- **Files:** `.github/workflows/agent.yml`, `.github/workflows/ci.yml`, `docs/launch-posts.md`, the screens in `ios/AgentPeBank/`.
+- **Fixed in the iPhone app**, all found by looking at the pictures: the "Live" label was cut to one letter, the first letters on the sign-in screen were clipped, the drag handle covered the "not affiliated" notice on the PIN sheet, **Stop** was blue like any other button, and icons stood away from their words.
+- **Tests:** the workflow's commands were rehearsed against a stand-in for the Claude API, which showed that the key does not end up in the results. Without a key, the workflow stops and says what to add.
+- **Not run:** the workflow with a real key.
 
 ## Ideas
 

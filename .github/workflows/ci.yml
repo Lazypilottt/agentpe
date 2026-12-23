@@ -95,12 +95,20 @@ jobs:
           curl -fs --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz
       - run: swift test
         working-directory: ios/BankKit
-      - name: UI test
+      - name: UI test, in light and in dark mode
         run: |
           phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
-          xcodebuild test -project ios/AgentPeBank.xcodeproj -scheme AgentPeBank -destination "id=$phone" -resultBundlePath ui.xcresult
-      - if: ${{ !cancelled() }}
-        run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screens
+          xcrun simctl bootstatus "$phone" -b
+          for look in light dark; do
+            xcrun simctl ui "$phone" appearance $look
+            xcodebuild test -project ios/AgentPeBank.xcodeproj -scheme AgentPeBank -destination "id=$phone" -resultBundlePath $look.xcresult
+          done
+      - name: Keep pictures of the screens
+        if: ${{ !cancelled() }}
+        run: |
+          for look in light dark; do
+            if [ -d $look.xcresult ]; then xcrun xcresulttool export attachments --path $look.xcresult --output-path screens/$look; fi
+          done
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with: { name: ios-screens, path: screens, if-no-files-found: ignore }
@@ -110,7 +118,7 @@ jobs:
           name: ios-failure
           path: |
             switch.log
-            ui.xcresult
+            *.xcresult
 
   docker:
     runs-on: ubuntu-latest
