@@ -93,6 +93,18 @@ data class NewMerchantBody(val handle: String, val name: String, val category: S
 @Serializable
 data class NewMerchantView(val merchant: MerchantView, val apiKey: String, val webhookSecret: String)
 
+@Serializable
+data class NewAgentBody(val name: String)
+
+@Serializable
+data class BlockBody(val merchantVpa: String, val amountPaise: Long, val validDays: Int, val pin: String, val note: String? = null)
+
+@Serializable
+data class BlockRequestBody(val merchantVpa: String, val amountPaise: Long, val validDays: Int, val note: String? = null)
+
+@Serializable
+data class DebitBody(val amountPaise: Long, val payeeVpa: String? = null, val clientRef: String? = null, val note: String? = null)
+
 /** The answer to a payment request, named after UPI's response message. */
 @Serializable
 data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
@@ -117,6 +129,7 @@ class Call(val who: Principal?, val body: JsonObject, private val call: Applicat
     }
 
     fun user(): String = (who as? Principal.User)?.id ?: denied("a person signed in to the bank app")
+    fun agent(): Principal.Agent = who as? Principal.Agent ?: denied("an agent token")
     fun merchant(): String = (who as? Principal.Merchant)?.id ?: denied("a merchant API key")
     fun admin() { if (who != Principal.Admin) denied("the sandbox admin token") }
 
@@ -173,6 +186,7 @@ fun Application.switchModule(sandbox: Sandbox) {
     val router = Router(sandbox)
     routing {
         coreRoutes(router, sandbox)
+        reserveRoutes(router, sandbox)
         simRoutes(router, sandbox)
     }
 }
@@ -251,6 +265,31 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
             if (quiet == 60) { send(ServerSentEvent(comments = "still here")); quiet = 0 }
             delay(250)
         }
+    }
+}
+
+private fun Route.reserveRoutes(on: Router, s: Sandbox) {
+    on.read(this, "/me/agents") { c -> Reply.ok(s.agents.forUser(c.user())) }
+    on.write(this, "/me/agents") { c -> Reply.ok(s.agents.add(c.user(), c.read<NewAgentBody>().name), 201) }
+    on.write(this, "/me/agents/{id}/revoke") { c -> Reply.ok(s.agents.revoke(c.user(), c.path("id"))) }
+
+    on.read(this, "/me/blocks") { c -> Reply.ok(s.reserve.list(c.user())) }
+    on.read(this, "/reserve/blocks") { c -> Reply.ok(s.reserve.list((c.who as? Principal.Agent)?.userId, c.limit())) }
+    on.read(this, "/reserve/blocks/{id}") { c -> Reply.ok(s.reserve.view(c.path("id"))) }
+    on.write(this, "/reserve/blocks") { c ->
+        val b = c.read<BlockBody>()
+        Reply.ok(s.reserve.create(c.user(), b.merchantVpa, b.amountPaise, b.validDays, b.pin, b.note), 201)
+    }
+    on.write(this, "/reserve/block-requests") { c ->
+        val b = c.read<BlockRequestBody>()
+        Reply.ok(s.reserve.request(c.agent(), b.merchantVpa, b.amountPaise, b.validDays, b.note), 201)
+    }
+    on.write(this, "/reserve/blocks/{id}/approve") { c -> Reply.ok(s.reserve.approve(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+    on.write(this, "/reserve/blocks/{id}/decline") { c -> Reply.ok(s.reserve.decline(c.user(), c.path("id"))) }
+    on.write(this, "/reserve/blocks/{id}/revoke") { c -> Reply.ok(s.reserve.revoke(c.user(), c.path("id"))) }
+    on.write(this, "/reserve/blocks/{id}/debits") { c ->
+        val b = c.read<DebitBody>()
+        paymentReply(s.reserve.debit(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.clientRef, b.note))
     }
 }
 

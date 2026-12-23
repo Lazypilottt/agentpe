@@ -154,3 +154,31 @@ object WebhookDeliveries : Table("webhook_deliveries") {
     val wallNextAt = instant("wall_next_at")
     override val primaryKey = PrimaryKey(id)
 }
+
+object Agents : Table("agents") {
+    val id = text("id")
+    val userId = text("user_id")
+    val name = text("name")
+    val tokenHash = text("token_hash")
+    val createdAt = instant("created_at")
+    val revokedAt = instant("revoked_at").nullable()
+}
+
+object Blocks : Table("blocks") {
+    val id = text("id")
+    val status = state<BlockStatus>("status")
+    val userId = text("user_id")
+    val mobile = text("mobile")
+    val payerVpa = text("payer_vpa")
+    val merchantId = text("merchant_id")
+    val merchantVpa = text("merchant_vpa")
+    val amount = long("amount")
+    val validDays = integer("valid_days")
+    val requestedBy = text("requested_by")
+    val actorId = text("actor_id")
+    val note = text("note").nullable()
+    val createdAt = instant("created_at")
+    val approvedAt = instant("approved_at").nullable()
+    val expiresAt = instant("expires_at")
+    val endedAt = instant("ended_at").nullable()
+}

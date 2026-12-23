@@ -22,6 +22,9 @@ sealed interface Principal {
     /** A person signed in to the bank app. The only caller that may use a PIN. */
     data class User(val id: String) : Principal { override val key = "user:$id" }
 
+    /** Software acting for a user. It can ask and spend within limits but never approve. */
+    data class Agent(val id: String, val userId: String) : Principal { override val key = "agent:$id" }
+
     data class Merchant(val id: String) : Principal { override val key = "merchant:$id" }
 }
 

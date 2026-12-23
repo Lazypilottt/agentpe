@@ -31,3 +31,14 @@ val CollectMachine = StateMachine(
     "A collect request",
     mapOf(CollectStatus.PENDING to setOf(CollectStatus.APPROVED, CollectStatus.DECLINED, CollectStatus.EXPIRED)),
 )
+
+/** `requested` is a block an agent asked for that the user has not approved. It holds no money. */
+enum class BlockStatus { REQUESTED, ACTIVE, DECLINED, LAPSED, EXHAUSTED, EXPIRED, REVOKED }
+
+val BlockMachine = StateMachine(
+    "A block",
+    mapOf(
+        BlockStatus.REQUESTED to setOf(BlockStatus.ACTIVE, BlockStatus.DECLINED, BlockStatus.LAPSED),
+        BlockStatus.ACTIVE to setOf(BlockStatus.EXHAUSTED, BlockStatus.EXPIRED, BlockStatus.REVOKED),
+    ),
+)

@@ -17,9 +17,11 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val webhooks = Webhooks(store, clock)
     val idempotency = Idempotency(store)
     val payments = Payments(store, clock, rules, ledger, events, auth, webhooks)
-    val scheduler = Scheduler(clock, listOf(payments))
+    val agents = AgentRegistry(store, clock).also { auth.resolvers += it::resolve }
+    val reserve = ReservePay(store, clock, rules, ledger, events, auth, webhooks, payments, agents)
+    val scheduler = Scheduler(clock, listOf(payments, reserve))
     val people = People(store, clock, ledger)
-    private val seed = Seed(people, config)
+    private val seed = Seed(people, agents, config)
 
     init {
         if (store.tx { Users.selectAll().empty() }) seed.run()
@@ -170,7 +172,7 @@ class People(private val store: Db, private val clock: SimClock, private val led
 }
 
 /** Obviously made-up test data. */
-class Seed(private val people: People, private val config: Config) {
+class Seed(private val people: People, private val agents: AgentRegistry, private val config: Config) {
     fun run() {
         people.addBank(People.BANKS[0], "Banyan Test Bank")
         people.addBank(People.BANKS[1], "Monsoon Test Bank")
@@ -183,5 +185,6 @@ class Seed(private val people: People, private val config: Config) {
         people.addMerchant("demo-grocer", "Demo Grocer", "groceries", config.grocerApiKey, config.grocerWebhookSecret, config.grocerWebhookUrl, balance = 1_000_00)
         people.addMerchant("other-shop", "Other Test Shop", "general", "mk_sandbox_other_shop", "whsec_sandbox_other_shop")
         people.addMerchant("test-insurer", "Test Insurer", "insurance", "mk_sandbox_test_insurer", "whsec_sandbox_test_insurer")
+        agents.add("usr_asha", "Asha's helper", config.demoAgentToken, "agt_asha-helper")
     }
 }

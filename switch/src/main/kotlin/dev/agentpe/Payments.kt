@@ -192,10 +192,16 @@ class Payments(
             txnId = txnId,
         )
         change(txnId, if (late) TxnStatus.LATE_SUCCESS else TxnStatus.SUCCESS)
+        finished(row)
     }
 
     /** For each source type, whether money from a reversed payment goes back to the blocked bucket. */
     val returnsToBlocked = mutableMapOf<String, (sourceId: String) -> Boolean>()
+
+    /** For each source type, what to do once a payment has settled or been reversed. */
+    val onFinished = mutableMapOf<String, (sourceId: String, txnId: String) -> Unit>()
+
+    private fun finished(row: ResultRow) = onFinished[row[Transactions.sourceType]]?.invoke(row[Transactions.sourceId], row[Transactions.id])
 
     fun reverse(txnId: String, reason: Failure) = store.tx {
         val row = locked(txnId)
@@ -207,6 +213,7 @@ class Payments(
             txnId = txnId,
         )
         change(txnId, TxnStatus.REVERSED, reason)
+        finished(row)
     }
 
     /** Finishes a payment that was left pending. */

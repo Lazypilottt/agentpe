@@ -22,6 +22,8 @@ fun Instant.istMonthStart(): Instant = YearMonth.from(atZone(IST)).atDay(1).star
 data class SimFlags(
     /** Leave accepted payments pending until `/sim/transactions/{id}/settle`. */
     val holdSettlement: Boolean = false,
+    /** How long a request waits for the user's approval. */
+    val approvalTtlMinutes: Long = 30,
 )
 
 /**

@@ -42,6 +42,15 @@
   - A replay returns the first answer, including refusals.
 - **Found by tests:** two payments at the same moment could deadlock through foreign-key locks. Accounts are now locked first, in a fixed order.
 
+### Task 4. Reserve Pay blocks
+
+- **Built:** blocks created with the PIN or requested by an agent and approved by the user; debits without a PIN; expiry, revocation and release; agent tokens that can ask and spend but never approve.
+- **Files:** `switch/src/main/kotlin/dev/agentpe/ReservePay.kt`, `Agents.kt`, `V2__reserve_pay.sql`.
+- **Tests:** 41 passing. Every cap has a boundary test. The property test runs random blocks, debits, revocations, clock moves and bank failures.
+- **Rules covered:** all ten `reserve.*` rules.
+- **Choices:** what is left in a block is worked out from its debits, not stored. `ledger verify` also checks that blocked money equals what active blocks hold.
+- **Defaults used:** OQ-8 (a debit in progress finishes after a revocation), OQ-14, OQ-16.
+
 ## Ideas
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.
