@@ -2,6 +2,10 @@
 
 > Independent simulator, not affiliated with NPCI or any bank.
 
+**You probably do not need this.** The button in the [README](../README.md#quick-start) gives everyone a private copy in GitHub Codespaces, which costs you nothing. Visitors use their own free GitHub allowance, 120 core-hours a month on a personal account, or about 60 hours on the smallest machine. Without a payment method on file, GitHub stops at the limit and charges nothing.
+
+The rest of this page is for one shared sandbox that is always on. **It costs money every month.**
+
 This puts the switch, dashboard, store, payment tools and AP2 service on [Fly.io](https://fly.io), with the database on [Neon](https://neon.tech). Anyone can then use it without signing up. It has been rehearsed with containers on one computer, not yet on Fly.io itself.
 
 ## What it costs

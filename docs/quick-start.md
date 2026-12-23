@@ -2,7 +2,7 @@
 
 > Independent simulator, not affiliated with NPCI or any bank. No real money moves.
 
-You need Docker. Ten minutes from here, an agent has asked for money, been given some, and been stopped.
+You need Docker, or [GitHub Codespaces](https://codespaces.new/Lazypilottt/agentpe) in your browser, which starts the sandbox for you. Ten minutes from here, an agent has asked for money, been given some, and been stopped.
 
 ## 1. Start the sandbox
 
@@ -22,6 +22,8 @@ docker compose up --build
 | Switch API          | <http://localhost:8080>      |
 | Payment tools (MCP) | <http://localhost:8100/mcp>  |
 | AP2 mandates        | <http://localhost:8110>      |
+
+In a codespace, the dashboard opens by itself. Find the other addresses under the **Ports** tab, and use `localhost` only in its terminal.
 
 There is nothing to sign up for. These accounts are always there:
 

@@ -10,7 +10,9 @@ An AI agent that shops has to pay, and paying is where small mistakes cost money
 
 ## Quick start
 
-You need Docker.
+**In your browser:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Lazypilottt/agentpe) starts your own private copy. It uses your free GitHub allowance, and the first start takes about five minutes.
+
+**On your computer:** you need Docker.
 
 ```bash
 git clone https://github.com/Lazypilottt/agentpe && cd agentpe
