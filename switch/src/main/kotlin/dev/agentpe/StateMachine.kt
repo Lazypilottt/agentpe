@@ -57,3 +57,31 @@ val ApprovalMachine = StateMachine(
     "An approval request",
     mapOf(ApprovalStatus.PENDING to setOf(ApprovalStatus.APPROVED, ApprovalStatus.DECLINED, ApprovalStatus.LAPSED, ApprovalStatus.CANCELLED)),
 )
+
+enum class MandateStatus { ACTIVE, PAUSED, REVOKED, COMPLETED }
+
+val MandateMachine = StateMachine(
+    "A mandate",
+    mapOf(
+        MandateStatus.ACTIVE to setOf(MandateStatus.PAUSED, MandateStatus.REVOKED, MandateStatus.COMPLETED),
+        MandateStatus.PAUSED to setOf(MandateStatus.ACTIVE, MandateStatus.REVOKED, MandateStatus.COMPLETED),
+    ),
+)
+
+/**
+ * One scheduled debit. `executed` means a payment was attempted; the payment has its own status.
+ * `awaiting_approval` means the date has come but the user has not authenticated a large debit yet.
+ */
+enum class MandateDebitStatus { NOTIFIED, APPROVED, AWAITING_APPROVAL, EXECUTED, SKIPPED, LAPSED, CANCELLED }
+
+val MandateDebitMachine = StateMachine(
+    "A scheduled debit",
+    mapOf(
+        MandateDebitStatus.NOTIFIED to setOf(
+            MandateDebitStatus.APPROVED, MandateDebitStatus.AWAITING_APPROVAL, MandateDebitStatus.EXECUTED,
+            MandateDebitStatus.SKIPPED, MandateDebitStatus.CANCELLED,
+        ),
+        MandateDebitStatus.APPROVED to setOf(MandateDebitStatus.EXECUTED, MandateDebitStatus.SKIPPED, MandateDebitStatus.CANCELLED),
+        MandateDebitStatus.AWAITING_APPROVAL to setOf(MandateDebitStatus.EXECUTED, MandateDebitStatus.LAPSED, MandateDebitStatus.CANCELLED),
+    ),
+)

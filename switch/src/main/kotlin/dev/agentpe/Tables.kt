@@ -1,6 +1,7 @@
 package dev.agentpe
 
 import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.javatime.date
 
 object SimState : Table("sim_state") {
     val id = integer("id")
@@ -221,4 +222,37 @@ object DeviceKeys : Table("device_keys") {
 object UsedActionTokens : Table("used_action_tokens") {
     val id = text("id")
     val expiresAt = instant("expires_at")
+}
+
+object Mandates : Table("mandates") {
+    val id = text("id")
+    val status = state<MandateStatus>("status")
+    val userId = text("user_id")
+    val payerVpa = text("payer_vpa")
+    val merchantId = text("merchant_id")
+    val merchantVpa = text("merchant_vpa")
+    val maxAmount = long("max_amount")
+    val nextAmount = long("next_amount")
+    val frequency = state<Frequency>("frequency")
+    val startDate = date("start_date")
+    val endDate = date("end_date")
+    val note = text("note").nullable()
+    val position = integer("position")
+    val nextDue = instant("next_due").nullable()
+    val stepAt = instant("step_at").nullable()
+    val createdAt = instant("created_at")
+    val endedAt = instant("ended_at").nullable()
+}
+
+object MandateDebits : Table("mandate_debits") {
+    val id = text("id")
+    val mandateId = text("mandate_id")
+    val status = state<MandateDebitStatus>("status")
+    val amount = long("amount")
+    val needsApproval = bool("needs_approval")
+    val dueAt = instant("due_at")
+    val notifiedAt = instant("notified_at").nullable()
+    val approveBy = instant("approve_by").nullable()
+    val txnId = text("txn_id").nullable()
+    val reason = text("reason").nullable()
 }

@@ -64,6 +64,18 @@
 - **Defaults used:** OQ-1 to OQ-6 and OQ-10.
 - **Limitation:** the circular describes software profiles under full delegation only. The simulator also allows partial delegation for them, as the roadmap asks.
 
+### Task 6. AutoPay mandates
+
+- **Built:** recurring mandates (daily to yearly) with the PIN at creation, a notice 24 hours before each debit, extra approval for large debits, and pause, resume and revoke.
+- **Files:** `switch/src/main/kotlin/dev/agentpe/AutoPay.kt`, `V4__autopay.sql`.
+- **Tests:** 74 passing. A simulated year runs for every frequency, with month ends checked. Both approval limits have boundary tests.
+- **Rules covered:** all four `autopay.*` rules.
+- **Choices:**
+  - A debit goes ahead only if its notice was recorded at least 24 hours earlier. Otherwise it is skipped, and the reason is recorded.
+  - A large debit can be approved as soon as the notice arrives. It lapses if nobody approves it.
+- **Defaults used:** OQ-9, OQ-17.
+- **Limitation:** a failed debit is not retried before the next date.
+
 ## Ideas
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.

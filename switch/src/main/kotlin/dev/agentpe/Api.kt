@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import java.time.LocalDate
 
 val AppJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
@@ -130,6 +131,21 @@ data class RespPayApproval(val msg: String, val result: String, val approval: Ap
 
 fun approvalReply(approval: ApprovalView) = Reply.ok(RespPayApproval("RespPay", "NEEDS_APPROVAL", approval), 202)
 
+@Serializable
+data class MandateBody(
+    val merchantVpa: String,
+    val maxAmountPaise: Long,
+    val amountPaise: Long? = null,
+    val frequency: String,
+    val startDate: String,
+    val endDate: String,
+    val pin: String,
+    val note: String? = null,
+)
+
+@Serializable
+data class AmountBody(val amountPaise: Long)
+
 /** The answer to a payment request, named after UPI's response message. */
 @Serializable
 data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
@@ -213,6 +229,7 @@ fun Application.switchModule(sandbox: Sandbox) {
         coreRoutes(router, sandbox)
         reserveRoutes(router, sandbox)
         circleRoutes(router, sandbox)
+        autopayRoutes(router, sandbox)
         simRoutes(router, sandbox)
     }
 }
@@ -350,6 +367,26 @@ private fun Route.circleRoutes(on: Router, s: Sandbox) {
         paymentReply(s.circle.approve(c.user(), c.path("id"), b.pin, b.userActionToken))
     }
     on.write(this, "/circle/approvals/{id}/decline") { c -> Reply.ok(s.circle.decline(c.user(), c.path("id"))) }
+}
+
+private fun Route.autopayRoutes(on: Router, s: Sandbox) {
+    fun date(text: String, name: String) =
+        try { LocalDate.parse(text) } catch (_: DateTimeParseException) { badRequest("$name must be a date like 2026-01-31.") }
+
+    on.read(this, "/me/mandates") { c -> Reply.ok(s.autopay.list(c.user())) }
+    on.read(this, "/autopay/mandates") { c -> Reply.ok(s.autopay.list(limit = c.limit())) }
+    on.read(this, "/autopay/mandates/{id}") { c -> Reply.ok(s.autopay.view(c.path("id"))) }
+    on.read(this, "/autopay/mandates/{id}/debits") { c -> Reply.ok(s.autopay.debits(c.path("id"), c.limit())) }
+    on.write(this, "/autopay/mandates") { c ->
+        val b = c.read<MandateBody>()
+        val mandate = s.autopay.create(c.user(), b.merchantVpa, b.maxAmountPaise, b.amountPaise, b.frequency, date(b.startDate, "start_date"), date(b.endDate, "end_date"), b.pin, b.note)
+        Reply.ok(mandate, 201)
+    }
+    on.write(this, "/autopay/mandates/{id}/pause") { c -> Reply.ok(s.autopay.pause(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+    on.write(this, "/autopay/mandates/{id}/resume") { c -> Reply.ok(s.autopay.resume(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+    on.write(this, "/autopay/mandates/{id}/revoke") { c -> Reply.ok(s.autopay.revoke(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+    on.write(this, "/autopay/mandates/{id}/next-amount") { c -> Reply.ok(s.autopay.setNextAmount(c.merchant(), c.path("id"), c.read<AmountBody>().amountPaise)) }
+    on.write(this, "/autopay/debits/{id}/approve") { c -> Reply.ok(s.autopay.approveDebit(c.user(), c.path("id"), c.read<PinBody>().pin)) }
 }
 
 private fun Route.simRoutes(on: Router, s: Sandbox) {

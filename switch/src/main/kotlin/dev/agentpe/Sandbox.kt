@@ -21,7 +21,8 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val reserve = ReservePay(store, clock, rules, ledger, events, auth, webhooks, payments, agents)
     val actions = UserActions(store, clock)
     val circle = Circle(store, clock, rules, events, auth, payments, agents, actions)
-    val scheduler = Scheduler(clock, listOf(payments, reserve, circle))
+    val autopay = AutoPay(store, clock, rules, events, auth, webhooks, payments)
+    val scheduler = Scheduler(clock, listOf(payments, reserve, circle, autopay))
     val people = People(store, clock, ledger)
     private val seed = Seed(people, agents, config)
 
