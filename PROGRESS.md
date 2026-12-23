@@ -4,6 +4,7 @@
 
 - [ ] **Check the rulebook against NPCI and RBI documents.** Their sites were not reachable from the build machine, so all rules are `secondary`. The list of documents, with links, is in `docs/sources/manifest.json`; each rule's `primary_ref` names the clause.
 - [ ] **Push the repository to GitHub** so CI can run for the first time.
+- [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts, then commit the folder. The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 
 ## Task log
 
@@ -132,6 +133,18 @@
   - The Python SDK reads an empty list of acceptable products as "anything". An agent can hide parts of a mandate, so here an empty list is refused.
   - The shop looks up only agent profiles it was told about, so nobody can make it fetch addresses inside its network.
 - **Limitations:** UCP request signatures are not checked, and there is no step for choosing a delivery slot. The full list is in `docs/specs.md`. The bank app has no screen for signing mandates yet: the tests do that with a registered key.
+
+### Task 11. Demo shopping agent
+
+- **Built:** an agent that takes a goal, fills a cart through the shop's MCP tools, asks the user for a Reserve Pay block, pays, checks that the shop got the money, and reports. Runs can be saved with their ledger entries.
+- **Files:** `agents/demo/`, `docs/demo-runs/README.md`, `.env.example`.
+- **Try it:** `pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"`, with a key in `.env`.
+- **Tests:** 29 on reading budgets and on the money rules. Six run the whole agent against a real switch, shop and payment tools, with a script in place of the model. They cover a normal purchase, a lost payment answer, instructions hidden in a product description, raising the budget, and two payments in one turn.
+- **Choices:**
+  - The careful behaviour is in code as well as in the prompt: the budget, paying only for orders the shop made, and no second payment after an unclear answer.
+  - The agent runs its own loop with the SDK's tool runner, because its tools are MCP servers on your machine.
+  - If a safety check declines a request, the API retries it on a fallback model.
+- **Not done:** no run with a real model yet. That needs a key, so the acceptance test of three completed goals is open (see **Needs you**).
 
 ## Ideas
 
