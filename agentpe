@@ -9,8 +9,12 @@ case "${1:-}" in
     export RULES_DIR="${RULES_DIR:-$root/rules}"
     exec "$root/switch/build/install/agentpe-switch/bin/agentpe-switch" "$@"
     ;;
+  test)
+    # Runs an agent through the test pack. See docs/test-pack.md.
+    exec node "$root/testpack/src/cli.ts" "${@:2}"
+    ;;
   *)
-    echo "Usage: agentpe serve | ledger verify" >&2
+    echo "Usage: agentpe serve | ledger verify | test --agent <command or MCP address>" >&2
     exit 2
     ;;
 esac

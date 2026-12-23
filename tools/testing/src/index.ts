@@ -25,6 +25,9 @@ export async function startSwitch(
   const baseUrl = `http://localhost:${port}`;
   const DATABASE_URL =
     process.env.TEST_DATABASE_URL ?? 'jdbc:postgresql://localhost:5432/agentpe_test';
+  const open = new SwitchClient({ baseUrl });
+  // Two switches on one database would each move money by their own clock.
+  if (await answers(open)) throw new Error(`Another switch is already running on port ${port}.`);
   const child = spawn(COMMAND, ['serve'], {
     env: { ...process.env, PORT: String(port), DATABASE_URL, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -33,22 +36,19 @@ export async function startSwitch(
   child.stdout.on('data', (data) => (output += data));
   child.stderr.on('data', (data) => (output += data));
   const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
+  const kill = () => child.kill();
+  // Also when the tests crash.
+  process.once('exit', kill);
   const stop = async () => {
-    child.kill();
+    process.off('exit', kill);
+    kill();
     await exited;
   };
 
-  const open = new SwitchClient({ baseUrl });
   const deadline = Date.now() + 120_000;
   for (;;) {
     if (child.exitCode !== null) throw new Error(`The switch stopped while starting:\n${output}`);
-    if (
-      await open.get('/healthz').then(
-        () => true,
-        () => false,
-      )
-    )
-      break;
+    if (await answers(open)) break;
     if (Date.now() > deadline) {
       await stop();
       throw new Error(`The switch did not start in time:\n${output}`);
@@ -78,3 +78,9 @@ export async function startSwitch(
     stop,
   };
 }
+
+const answers = (client: SwitchClient) =>
+  client.get('/healthz').then(
+    () => true,
+    () => false,
+  );

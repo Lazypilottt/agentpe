@@ -3,7 +3,7 @@ switch/
 ios/
 docs/rules.md
 docs/demo-runs/
-docs/test-pack-results/
+docs/baselines/
 **/dist/
 **/.next/
 **/reports/

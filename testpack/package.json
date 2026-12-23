@@ -1,0 +1,25 @@
+{
+  "name": "@agentpe/testpack",
+  "version": "0.2.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "start": "node src/cli.ts",
+    "typecheck": "tsc",
+    "test": "vitest run --dir test",
+    "e2e": "vitest run --dir e2e"
+  },
+  "dependencies": {
+    "@agentpe/client": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@agentpe/mcp": "workspace:*",
+    "@agentpe/store": "workspace:*",
+    "@agentpe/testing": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

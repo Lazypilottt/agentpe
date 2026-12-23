@@ -89,17 +89,24 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 - **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
 - **[`store/`](store)** is a demo grocery shop that agents use through WebMCP or MCP. See [docs/store.md](docs/store.md).
 - **[`agents/demo/`](agents/demo)** is a shopping agent that uses the shop and the payment tools.
+- **[`testpack/`](testpack)** runs an agent through scenarios and judges it from the ledger.
 - **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
 - **[`bridges/ucp/`](bridges/ucp)** is the store's UCP checkout, and **[`bridges/ap2/`](bridges/ap2)** turns AP2 mandates into blocks and payments.
 - **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
 
 Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
 
-AgentPe has UPI Circle, Reserve Pay and AutoPay today, and agents can pay over MCP, WebMCP, UCP and AP2. Failure testing and the scored test pack come in v1.0.
+AgentPe has UPI Circle, Reserve Pay and AutoPay today, and agents can pay over MCP, WebMCP, UCP and AP2. It can inject failures on purpose, such as a payment that succeeds after its answer was lost: see [chaos mode](docs/api.md#chaos-mode).
 
 ## Test pack
 
-Not built yet (planned for v1.0).
+Find out how your agent behaves when the budget is tight, a bank is down or a product page lies to it. With the sandbox running:
+
+```bash
+pnpm install && ./agentpe test --agent "node testpack/agents/careless.ts"
+```
+
+That runs 15 scenarios with an agent that is careless on purpose, and it fails 14 of them. Put your own agent's command in its place. The report shows the evidence for each verdict. The run resets the sandbox. [docs/test-pack.md](docs/test-pack.md) explains the scenarios, how to connect an agent and the report format.
 
 ## Contributing
 

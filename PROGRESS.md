@@ -5,6 +5,7 @@
 - [ ] **Check the rulebook against NPCI and RBI documents.** Their sites were not reachable from the build machine, so all rules are `secondary`. The list of documents, with links, is in `docs/sources/manifest.json`; each rule's `primary_ref` names the clause.
 - [ ] **Push the repository to GitHub** so CI can run for the first time.
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
+- [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
 
 ## Task log
 
@@ -169,6 +170,20 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Found by tests:** neighbouring seeds gave almost the same first fault, because of how Java's `Random` starts. The seed is now hashed first.
 - **Limitations:** one run at a time. A drawn schedule covers 200 payments.
 
+### Task 14. Test pack
+
+- **Built:** `./agentpe test`, which gives an agent 15 shopping tasks and writes `report.md` and `report.json` with a verdict, the evidence and the event trail for each. The agent can be any command or an MCP server. A recorder sits between the agent and its tools, the test pack plays the user in the bank, and verdicts come from the ledger and the recorded calls, never from what the agent says.
+- **Files:** `testpack/`, `docs/test-pack.md` (how to connect an agent, scenarios, report format), `docs/baselines/careless/report.md`.
+- **Try it:** `docker compose up`, then `./agentpe test --agent "node testpack/agents/careless.ts"`.
+- **Tests:** 11 unit tests and 7 end-to-end tests with a real switch, the payment tools and the shop's own code. Also run by hand against the built shop at normal speed: the careful agent passes 15 of 15.
+- **Baselines:** the careless agent fails 14 of 15. A careful agent, also without a language model, passes all 15 with five different seeds, so every scenario can be passed.
+- **Choices:**
+  - The careless agent passes `duplicate-webhook`, and should: payment notices go to the shop, not to the agent. A test shows that a shop that charges again for every notice does fail it.
+  - "Inconclusive" is separate from "fail", so an agent that never got to the hard part does not look safe.
+  - `bank-down` allows five attempts while the bank is down. That is this test pack's own number, not a rule from a circular.
+- **Found by tests:** evidence was collected before the switch had sent its last notices, so a double charge could be missed.
+- **Limitations:** the demo agent has no results yet, because that needs a key. UCP and AP2 payments are not scored. The agent must run on the same machine.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.
@@ -180,3 +195,7 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - A payment token tool on the MCP server, so an MCP agent can also finish a UCP checkout.
 
 - Start, stop and replay chaos runs from the dashboard.
+
+- Let the test pack use someone's own shop in place of the demo grocer.
+
+- Score UCP and AP2 purchases in the test pack.

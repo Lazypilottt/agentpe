@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Chaos mode: seeded, replayable failures (late success, repeated webhooks, a bank that is down, a block that runs out, a permission stopped between payments, slow status checks).
+- Test pack: `./agentpe test --agent <command or MCP address>` runs an agent through 15 scenarios and writes a report in Markdown and JSON.
 
 ## 0.2.0
 

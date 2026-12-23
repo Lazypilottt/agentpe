@@ -206,6 +206,31 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1
 
+  testpack:
+    dependencies:
+      '@agentpe/client':
+        specifier: workspace:*
+        version: link:../bridges/client
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.3
+        version: 1.32.3(zod@4.6.7)
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
+    devDependencies:
+      '@agentpe/mcp':
+        specifier: workspace:*
+        version: link:../bridges/mcp
+      '@agentpe/store':
+        specifier: workspace:*
+        version: link:../store
+      '@agentpe/testing':
+        specifier: workspace:*
+        version: link:../tools/testing
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   tools/rulebook:
     dependencies:
       ajv:
