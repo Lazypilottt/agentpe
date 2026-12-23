@@ -1,0 +1,61 @@
+<!-- Drafts. Before posting: publish the article, fill in the lines marked TO DO from docs/baselines/demo-agent, add the links, and change the words until they sound like you. -->
+
+# Launch posts
+
+Every claim here can be checked in the repository. Three things to keep in every version: AgentPe is a simulator, it is not affiliated with NPCI or any bank, and passing its tests does not mean that a product meets their requirements.
+
+## Hacker News
+
+**Title:** Show HN: AgentPe – a UPI sandbox for testing AI agents that pay
+
+**Link:** <https://github.com/Lazypilottt/agentpe>
+
+**First comment:**
+
+> An agent sends a payment and no answer comes back. If it pays again, someone may be charged twice. I wanted to test that without real money, so I built a simulator of UPI, India's payment system, that you may break on purpose.
+>
+> It has pretend banks and a central switch with a double-entry ledger. It also has the ways to let something else pay for you: money set aside for one shop, delegation with limits, and recurring debits. Agents connect over MCP. You can lose answers, take a bank down or revoke permission halfway through a purchase.
+>
+> A test pack runs your agent through 15 shopping tasks, each with a trap, and judges it by the ledger instead of what it says. An agent I made careless on purpose fails 14 of them, and a careful one passes all 15. Neither uses a language model.
+>
+> TO DO: one sentence with the real agent's result.
+>
+> Known gaps: 5 of the 32 rules are checked against RBI's own documents. The rest come from notes that quote NPCI's circulars, or from press reports, and each rule says which. It is much simpler than real UPI, and it is not affiliated with NPCI or any bank.
+>
+> I would most like to hear about a trap your agent fell into that is not on the list.
+
+## LinkedIn
+
+> What does your AI agent do when a payment gets no answer?
+>
+> A careless one pays again. The first payment may have gone through, so the user is charged twice.
+>
+> I built AgentPe to find out safely. It is an open-source sandbox that imitates UPI, with pretend banks and pretend money. You connect your agent, and it goes through 15 shopping tasks, each with a trap: a lost answer, a price that goes up, a permission taken back, a product page that claims the budget is higher.
+>
+> The verdict comes from the ledger, not from what the agent says about itself.
+>
+> TO DO: the real agent's result, in one line.
+>
+> It is an independent simulator, not affiliated with NPCI or any bank, and passing it is not a compliance check.
+>
+> Code, rules and sources: https://github.com/Lazypilottt/agentpe
+
+## X
+
+1. > Your AI agent pays for groceries. No answer comes back. Does it pay again?
+   >
+   > I built a sandbox to find out: AgentPe, an open-source simulator of UPI for testing agents that pay. No real money.
+   >
+   > TO DO: attach the video.
+
+2. > It runs an agent through 15 shopping tasks, each with a trap: a lost answer, a price that goes up, a product page that names another payee.
+   >
+   > An agent made careless on purpose fails 14. The ledger decides, not the agent's own report.
+
+3. > TO DO: how a real agent did, including what failed.
+
+4. > Every limit shows its source and whether it has been checked.
+   >
+   > Independent simulator, not affiliated with NPCI or any bank.
+   >
+   > https://github.com/Lazypilottt/agentpe

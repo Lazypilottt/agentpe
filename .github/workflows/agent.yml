@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
-      RUN: ${{ inputs.run }}
       AGENTPE_DEMO_MODEL: ${{ inputs.model }}
     steps:
       - name: Check that there is a key
@@ -39,20 +38,22 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: docker compose up --build --wait
+      - id: sandbox
+        run: docker compose up --build --wait
       - name: Recorded goals
         if: inputs.run != 'test pack'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm demo --record results/demo-runs
       - name: Test pack
-        if: ${{ !cancelled() && inputs.run != 'recorded goals' }}
+        if: ${{ !cancelled() && steps.sandbox.outcome == 'success' && inputs.run != 'recorded goals' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         # 1 means that the agent failed a scenario. That is a result, not a problem with the run.
         run: ./agentpe test --agent "pnpm --silent demo" --out results/demo-agent || [ $? = 1 ]
-      - run: docker compose exec -T switch bin/agentpe-switch ledger verify
-      - uses: actions/upload-artifact@v4
+      - if: ${{ !cancelled() && steps.sandbox.outcome == 'success' }}
+        run: docker compose exec -T switch bin/agentpe-switch ledger verify
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: demo-agent

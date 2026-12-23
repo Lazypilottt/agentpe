@@ -9,4 +9,6 @@ docker compose up --detach --wait
 pnpm demo --record docs/demo-runs
 ```
 
+Or run it on GitHub without installing anything: add the key as a repository secret called `ANTHROPIC_API_KEY`, then start **Demo agent** under Actions. The results are attached to the run.
+
 The run resets the sandbox before each goal, and a stand-in for the user approves blocks up to the goal's budget.

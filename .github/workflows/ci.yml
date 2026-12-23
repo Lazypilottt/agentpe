@@ -102,10 +102,10 @@ jobs:
       - if: ${{ !cancelled() }}
         run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screens
       - if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: ios-screens, path: screens, if-no-files-found: ignore }
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-failure
           path: |

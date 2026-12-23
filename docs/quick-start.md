@@ -7,6 +7,10 @@ You need Docker. Ten minutes from here, an agent has asked for money, been given
 ## 1. Start the sandbox
 
 ```bash
+git clone https://github.com/Lazypilottt/agentpe && cd agentpe
+```
+
+```bash
 docker compose up --build
 ```
 

@@ -13,6 +13,10 @@ An AI agent that shops has to pay, and paying is where small mistakes cost money
 You need Docker.
 
 ```bash
+git clone https://github.com/Lazypilottt/agentpe && cd agentpe
+```
+
+```bash
 docker compose up --build
 ```
 
