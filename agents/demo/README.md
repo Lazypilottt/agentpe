@@ -6,10 +6,10 @@ Independent simulator, not affiliated with NPCI or any bank. All money is test m
 
 ## Run it
 
-1. Install [Ollama](https://ollama.com/download), get the model (about 3 GB) and start Ollama with enough room for a whole shopping trip. Its usual 4,096 tokens are too few:
+1. Install [Ollama](https://ollama.com/download), get the model (13 GB, for a computer with 16 GB of memory) and start Ollama with enough room for a whole shopping trip. Its usual 4,096 tokens are too few:
 
    ```sh
-   ollama pull qwen3.5:4b
+   ollama pull gpt-oss:20b
    OLLAMA_CONTEXT_LENGTH=32000 ollama serve
    ```
 
@@ -35,7 +35,7 @@ When the agent asks for money, open the bank app at http://localhost:5173/bank, 
 
 ### Another model
 
-Set `AGENTPE_DEMO_MODEL` to any model from [ollama.com](https://ollama.com/search?c=tools) that can use tools. A larger one makes fewer mistakes and needs more memory.
+Set `AGENTPE_DEMO_MODEL` to any model from [ollama.com](https://ollama.com/search?c=tools) that can use tools. For a computer with less memory, try `qwen3.5:9b` (6 GB). It is slower and makes more mistakes.
 
 A name that starts with `claude-`, such as `claude-opus-5-6`, uses the Claude API instead. **That costs real money.** It needs `ANTHROPIC_API_KEY`, or a sign-in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). No other name ever contacts it.
 

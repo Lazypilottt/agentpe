@@ -15,6 +15,8 @@ Failures on purpose, a test pack, an iPhone app and a sandbox that can go online
 - New docs: a quick start, a page of every rule with its source, and guides to the bridges and to hosting.
 - Fixed: the switch's notices never reached the demo store. Java asked for HTTP/2, and the store's server dropped the request. Orders still completed, because the store also asks the switch itself.
 - The switch refuses request bodies over 64 KB.
+- Fixed: when something did not exist, the switch always answered "No such path." It now says what is missing, such as "No such transaction."
+- Fixed: searching the shop for a name with its size, such as "Whole wheat atta (5 kg)", found nothing.
 - Changed: the first debit of an AutoPay mandate now asks for the PIN, whatever its amount, as RBI's e-mandate framework requires.
 - Five rules are now `verified` against RBI's own pages: the ₹1 lakh payment cap, the two AutoPay limits, the 24-hour notice and the first debit.
 

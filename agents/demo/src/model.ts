@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 /** An open model that runs on an ordinary computer without a graphics card. */
-export const DEFAULT_MODEL = 'qwen3.5:4b';
+export const DEFAULT_MODEL = 'gpt-oss:20b';
 
 /** Only a model with this name uses the Claude API, which costs real money. */
 export const costsMoney = (model: string) => model.startsWith('claude-');

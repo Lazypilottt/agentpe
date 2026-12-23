@@ -2,14 +2,15 @@
 # public repository, and no account or key is needed. Without a graphics card it is slow, so start it by hand and come
 # back later. The results are kept as artifacts to read and commit.
 name: Demo agent
+run-name: Demo agent (${{ inputs.model }})
 
 on:
   workflow_dispatch:
     inputs:
       model:
-        description: A model from ollama.com that can use tools and fits in 8 GB of memory
+        description: A model from ollama.com that can use tools and fits in 14 GB of memory
         type: string
-        default: qwen3.5:4b
+        default: gpt-oss:20b
       scenarios:
         description: Test scenarios, separated by commas
         type: string
