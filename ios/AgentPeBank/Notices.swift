@@ -25,13 +25,27 @@ struct Notices: View {
   }
 }
 
+/// An icon close to its words. In a list, a `Label` would put the icon in a wide column of its own.
+struct IconAndText: View {
+  let icon: String
+  let color: Color
+  let text: String
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Image(systemName: icon).foregroundStyle(color).accessibilityHidden(true)
+      Text(text)
+    }
+  }
+}
+
 /// Why the switch said no, with the rule in the rulebook.
 struct Refusal: View {
   let failure: Failure
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Label(failure.message, systemImage: "xmark.octagon.fill")
+      IconAndText(icon: "xmark.octagon.fill", color: .badInk, text: failure.message)
         .foregroundStyle(Color.badInk)
       if let rule = failure.ruleViolation {
         Text("Rule: \(Text(rule).monospaced())").foregroundStyle(.secondary)

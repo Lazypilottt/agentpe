@@ -36,7 +36,6 @@ struct AccountView: View {
       .navigationTitle("Test bank app")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) { Connection(isLive: bank.isLive) }
         ToolbarItem(placement: .topBarTrailing) {
           Button("Sign out") { bank.signOut() }
         }
@@ -68,7 +67,11 @@ private struct Balance: View {
   var body: some View {
     if let user = bank.user {
       VStack(alignment: .leading, spacing: 4) {
-        Text(user.name).font(.headline)
+        HStack(alignment: .firstTextBaseline) {
+          Text(user.name).font(.headline)
+          Spacer()
+          Connection(isLive: bank.isLive)
+        }
         Text("\(user.vpa) · \(user.bank)").font(.footnote).foregroundStyle(.secondary)
         Text(rupees(user.availablePaise))
           .font(.system(.largeTitle, weight: .semibold))
@@ -88,11 +91,10 @@ private struct Connection: View {
   let isLive: Bool
 
   var body: some View {
-    Label(
-      isLive ? "Live" : "Connecting",
-      systemImage: isLive ? "dot.radiowaves.left.and.right" : "wifi.slash"
+    IconAndText(
+      icon: isLive ? "dot.radiowaves.left.and.right" : "wifi.slash", color: .secondary,
+      text: isLive ? "Live" : "Connecting"
     )
-    .labelStyle(.titleAndIcon)
     .font(.footnote)
     .foregroundStyle(.secondary)
   }
@@ -163,6 +165,7 @@ private struct GrantRow: View {
         }
       }
       .buttonStyle(.bordered)
+      .tint(.badInk)
       .disabled(isBusy)
       .accessibilityLabel("Stop: \(grant.title)")
     }
@@ -193,12 +196,7 @@ private struct ActivityLine: View {
       HStack(alignment: .firstTextBaseline) {
         Text(row.detail).foregroundStyle(.secondary)
         Spacer()
-        Label {
-          Text(row.status)
-        } icon: {
-          Image(systemName: look.icon).foregroundStyle(look.color)
-        }
-        .labelStyle(.titleAndIcon)
+        IconAndText(icon: look.icon, color: look.color, text: row.status)
       }
       .font(.footnote)
       if let failure = row.failure { Refusal(failure: failure) }

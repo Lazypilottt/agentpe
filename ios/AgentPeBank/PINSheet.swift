@@ -32,9 +32,13 @@ struct PINSheet: View {
   var body: some View {
     VStack(spacing: 0) {
       Notices()
+        .padding(.top, 8)
+        .background(Color.sand)
       NavigationStack { form }
     }
     .presentationDetents([.medium, .large])
+    // The drag handle would cover the notice.
+    .presentationDragIndicator(.hidden)
   }
 
   private var form: some View {

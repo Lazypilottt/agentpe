@@ -74,6 +74,7 @@ final class StopTheAgentTests: XCTestCase {
     XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
     keep("6 Stopped")
     XCUIDevice.shared.appearance = .dark
+    try await Task.sleep(for: .seconds(2))
     keep("7 Stopped, dark")
     XCUIDevice.shared.appearance = .light
   }

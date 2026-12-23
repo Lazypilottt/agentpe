@@ -23,7 +23,6 @@ struct SignInView: View {
           Text("Sign in as one of the made-up people to see and control what agents can spend.")
         }
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
       }
       Section {
         Picker("Test user", selection: $vpa) {
