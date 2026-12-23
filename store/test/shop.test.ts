@@ -65,6 +65,15 @@ test('totals, coupons and delivery', () => {
   expect(() => shop.add(cart, 'atta', 20)).toThrow('at most 20');
 });
 
+test('search finds a product by the name and size on its page', () => {
+  const found = (query: string) => shop.search(query).map(({ id }) => id);
+  for (const { id, name, unit } of shop.products()) {
+    expect(found(`${name} (${unit})`)).toContain(id);
+  }
+  expect(found('')).toHaveLength(shop.products().length);
+  expect(found('Whole wheat atta (50 kg)')).toEqual([]);
+});
+
 test('a price that changed after the customer agreed is refused', async () => {
   shop.setPrice('atta', 400_00);
   await expect(checkout()).rejects.toMatchObject({ code: 'total_changed' });

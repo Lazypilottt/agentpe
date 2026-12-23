@@ -115,9 +115,10 @@ export class Shop {
   }
 
   search(query = '', category?: string, maxPrice = Infinity): Product[] {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
     return this.products().filter((product) => {
-      const text = `${product.name} ${product.category} ${product.description}`.toLowerCase();
+      const { name, unit, category: group, description } = product;
+      const text = `${name} ${unit} ${group} ${description}`.toLowerCase();
       return (
         words.every((word) => text.includes(word)) &&
         (!category || product.category.toLowerCase() === category.toLowerCase()) &&

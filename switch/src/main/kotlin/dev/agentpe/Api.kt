@@ -262,7 +262,10 @@ fun Application.switchModule(sandbox: Sandbox, limit: RequestLimit? = null) {
         status(HttpStatusCode.TooManyRequests) { call, _ ->
             call.respondError(429, Failure("too_many_requests", "Too many requests. Wait a minute, or run your own sandbox."))
         }
-        status(HttpStatusCode.NotFound) { call, _ -> call.respondError(404, Failure("not_found", "No such path.")) }
+        status(HttpStatusCode.NotFound) {
+            // An answer with a body already says what is missing.
+            if (content.contentType == null) call.respondError(404, Failure("not_found", "No such path."))
+        }
     }
     val router = Router(sandbox)
     routing {

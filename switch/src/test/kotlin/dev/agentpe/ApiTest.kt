@@ -23,6 +23,16 @@ class ApiTest : SandboxSpec({
         }
     }
 
+    test("something that does not exist is named in the answer") {
+        withApi {
+            val asha = signIn("asha", "1111")
+            suspend fun missing(path: String) = send("GET", path, asha).json()["error"]["message"].text()
+            missing("/nothing") shouldBe "No such path."
+            missing("/transactions/txn_nothing") shouldBe "No such transaction."
+            missing("/reserve/blocks/blk_nothing") shouldBe "No such block."
+        }
+    }
+
     test("a public sandbox limits each visitor, but not the parts of AgentPe behind it") {
         withApi(RequestLimit(3, "Fly-Client-IP")) {
             suspend fun visit(address: String?) = http.get("/healthz") { address?.let { header("Fly-Client-IP", it) } }
