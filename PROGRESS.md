@@ -2,17 +2,18 @@
 
 ## Needs you
 
-Everything that could be built and tested without your accounts, a Mac or a camera is done. These are left, in a good order to do them:
+Everything that could be built and tested without your accounts or a camera is done. These are left, in a good order to do them:
 
-- [ ] **Push the repository to GitHub** so CI runs for the first time. It also builds and tests the iPhone app on a Mac.
+- [x] **Push the repository to GitHub.** Done: <https://github.com/Lazypilottt/agentpe>.
+- [ ] **Push the v0.1.0 tag.** The build machine may only push branches. In a clone: `git tag -a v0.1.0 -m "v0.1.0: rulebook and simulated rails" COMMIT && git push origin v0.1.0`, where COMMIT is the one named "Task 7: Web bank app, dashboard and the v0.1 review".
 - [ ] **Check the remaining rules against NPCI's circulars.** RBI's rules are checked. NPCI's site refuses automated downloads, so open the circulars in a browser: [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. 24 rules are waiting for this. The other 3 are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 - [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
-- [ ] **Build the iPhone app on a Mac (Task 16).** Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Details are in `ios/README.md`.
+- [ ] **Judge the look of the iPhone app (Task 16).** It builds, and its test passes in a simulator on GitHub's Mac, but nobody has looked at the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj` in Xcode and run it. Details are in `ios/README.md`.
 - [ ] **Put the public sandbox online (Task 17).** This needs your Fly.io, Neon and GitHub accounts and costs about $31 a month. [`docs/hosting.md`](docs/hosting.md) has the steps. Afterwards, add the address to the README and `docs/quick-start.md`.
 - [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
 - [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) has one section to fill in from the demo agent's report. Write the posts from the finished article.
-- [ ] **Tag v1.0.0** when CI is green, the iPhone app builds and the demo agent's report is in: `git tag -a v1.0.0 -m "v1.0.0"`.
+- [ ] **Tag v1.0.0** when the demo agent's report is in. CI is green and the iPhone app builds, which were the other two conditions: `git tag -a v1.0.0 -m "v1.0.0"`.
 
 ## Task log
 
@@ -255,6 +256,13 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Try it:** set up AutoPay in the bank app, then move the clock to the day before the first debit. It appears under "Waiting for you".
 - **Tests:** 130 in the switch, 98 unit tests, 53 end-to-end tests and the iPhone app's 24 pass. With the rule switched off, its tests fail.
 - **Limitations:** NPCI's site answers automated downloads with "Access Denied", so 27 of the 32 rules are still `secondary`. The iPhone app does not list AutoPay debits, so they are approved in the web bank app.
+
+### After Task 18. On GitHub
+
+- **Built:** the project is public on GitHub, and CI runs on every push to `main`.
+- **First run:** the TypeScript checks, all end-to-end tests and the Docker stack passed. The switch's job stopped before its tests, because Maven Central answered "Too Many Requests", and passed on the next run.
+- **Fixed:** the iPhone app's code did not compile on a Mac. One long expression in `Bank.swift` took Apple's compiler too long, although the same code builds on Linux. It is now built in typed steps.
+- **iPhone app:** it now builds in Xcode, and its UI test passes on an iPhone 16e simulator with iOS 26.2. The test signs in, approves an agent's request and stops the agent while it shops.
 
 ## Ideas
 
