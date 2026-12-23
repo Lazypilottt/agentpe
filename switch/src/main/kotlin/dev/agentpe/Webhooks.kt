@@ -1,6 +1,8 @@
 package dev.agentpe
 
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
@@ -47,8 +49,8 @@ class Webhooks(private val store: Db, private val clock: SimClock) {
         }
     }
 
-    /** How many copies of a notice to send. Chaos mode replaces it. */
-    var copies: (type: String, body: String) -> Int = { _, _ -> 1 }
+    /** How many copies of a payment's notices to send. Chaos mode replaces it. */
+    var copies: (txnId: String) -> Int = { 1 }
 
     /** Sends what is due. Called in a loop by the server. */
     fun deliverDue() {
@@ -63,7 +65,7 @@ class Webhooks(private val store: Db, private val clock: SimClock) {
             val body = row[WebhookDeliveries.body]
             val error = when (url) {
                 null -> "no webhook URL"
-                else -> (1..copies(row[WebhookDeliveries.type], body)).map { send(url, merchant[Merchants.webhookSecret], body) }.first()
+                else -> (1..copiesOf(row[WebhookDeliveries.type], body)).map { send(url, merchant[Merchants.webhookSecret], body) }.first()
             }
             val tries = row[WebhookDeliveries.attempts] + 1
             store.tx {
@@ -75,6 +77,12 @@ class Webhooks(private val store: Db, private val clock: SimClock) {
                 }
             }
         }
+    }
+
+    private fun copiesOf(type: String, body: String): Int {
+        if (!type.startsWith("transaction.")) return 1
+        val payment = (AppJson.parseToJsonElement(body) as JsonObject)["data"] as JsonObject
+        return copies(payment.getValue("id").jsonPrimitive.content)
     }
 
     private fun send(url: String, secret: String, body: String): String? = try {

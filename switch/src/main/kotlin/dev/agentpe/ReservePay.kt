@@ -57,6 +57,7 @@ class ReservePay(
             val row = locked(id)
             if (row[Blocks.status] == BlockStatus.ACTIVE && used(id, SETTLED) == row[Blocks.amount]) end(row, BlockStatus.EXHAUSTED)
         }
+        payments.lockSource[SOURCE] = { locked(it) }
         ledger.extraChecks += ::blockedMoneyMatchesBlocks
     }
 
@@ -162,10 +163,10 @@ class ReservePay(
         }
         val payee = if (who is Principal.Merchant) payments.partyOf("merchant", who.id) else payments.party(payeeVpa ?: badRequest("Send payee_vpa."))
         expireDue(clock.now(), row[Blocks.userId])
-        val block = view(id)
         payments.execute(
             PaymentOrder("reserve_debit", payments.party(row[Blocks.payerVpa]), payee, amount, Source(SOURCE, id, fromBlocked = true), initiatedBy, actorId, clientRef, note),
         ) {
+            val block = view(id)
             when {
                 payee.id != row[Blocks.merchantId] -> ruleFailure("reserve.debit.merchant_scoped", "This block is only for ${block.merchantName} (${block.merchantVpa}).")
                 block.status == "revoked" -> Failure("block_revoked", "The user revoked this block.", "reserve.block.user_revocable")

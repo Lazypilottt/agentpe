@@ -24,8 +24,9 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val autopay = AutoPay(store, clock, rules, events, auth, webhooks, payments)
     val refunds = Refunds(store, clock, events, webhooks, payments)
     val tokens = TokenDesk(store, clock, payments, reserve, circle, agents)
-    val scheduler = Scheduler(clock, listOf(payments, reserve, circle, autopay))
     val people = People(store, clock, ledger)
+    val chaos = Chaos(store, clock, events, payments, reserve, circle, people, webhooks)
+    val scheduler = Scheduler(clock, listOf(chaos, payments, reserve, circle, autopay))
     private val seed = Seed(people, agents, config)
 
     init {
@@ -37,9 +38,11 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
         store.tx {
             val tables = rows(
                 "select string_agg(quote_ident(tablename), ', ') from pg_tables where schemaname = current_schema() " +
-                    "and tablename not in ('sim_state', 'flyway_schema_history')",
+                    "and tablename not in ('sim_state', 'flyway_schema_history', 'chaos_runs', 'chaos_faults')",
             ) { it.getString(1) }.single()
             exec("truncate $tables restart identity cascade")
+            exec("update chaos_runs set status = 'stopped' where status = 'running'")
+            exec("update chaos_faults set done = true, checks_left = 0 where not done or checks_left > 0")
             exec("update sim_state set offset_ms = 0, frozen_at = null, flags = '{}'")
         }
         clock.reload()

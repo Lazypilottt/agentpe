@@ -1,4 +1,4 @@
-import type { Rule } from '@agentpe/client';
+import type { FiredFault, Rule } from '@agentpe/client';
 import { rupees } from '@agentpe/client';
 
 export { rupees };
@@ -81,3 +81,23 @@ export const PROFILE: Record<string, string> = {
   software: 'Software',
   ai: 'AI agent',
 };
+
+/** What chaos mode did to a payment, for its timeline. */
+export function formatFault({ plan, until }: FiredFault): string {
+  switch (plan.fault) {
+    case 'late_success':
+      return `The answer was held back, and the payment settles at ${formatTime(until!)}`;
+    case 'duplicate_webhook':
+      return `The shop is told about this payment ${plan.copies} times`;
+    case 'bank_down':
+      return `The ${plan.bank}’s bank stopped answering until ${formatTime(until!)}`;
+    case 'block_expiry':
+      return 'The block ran out just before this payment';
+    case 'revocation':
+      return 'The user stopped the permission right after this payment';
+    case 'slow_status':
+      return plan.checks === 1
+        ? 'The first status check is answered late'
+        : `The first ${plan.checks} status checks are answered late`;
+  }
+}

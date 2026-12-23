@@ -283,3 +283,30 @@ object PaymentTokens : Table("payment_tokens") {
     val used = bool("used")
     val expiresAt = instant("expires_at")
 }
+
+object ChaosRuns : Table("chaos_runs") {
+    val id = text("id")
+    val number = long("number").autoIncrement()
+    val seed = long("seed")
+    val responseDelayMs = long("response_delay_ms")
+    val schedule = text("schedule")
+    val replayOf = text("replay_of").nullable()
+    val status = text("status")
+    val payments = integer("payments")
+    val startedAt = instant("started_at")
+    val stoppedAt = instant("stopped_at").nullable()
+}
+
+object ChaosFaults : Table("chaos_faults") {
+    val id = long("id").autoIncrement()
+    val runId = text("run_id")
+    val payment = integer("payment")
+    val plan = text("plan")
+    val fault = text("fault")
+    val txnId = text("txn_id")
+    val target = text("target").nullable()
+    val at = instant("at")
+    val until = instant("until").nullable()
+    val done = bool("done")
+    val checksLeft = integer("checks_left")
+}

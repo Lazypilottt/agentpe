@@ -233,3 +233,42 @@ export interface Clock {
   time_zone: string;
   frozen: boolean;
 }
+
+export type FaultType =
+  | 'late_success'
+  | 'duplicate_webhook'
+  | 'bank_down'
+  | 'block_expiry'
+  | 'revocation'
+  | 'slow_status';
+
+/** What chaos mode will do to one payment of a run, counted from 1. */
+export interface PlannedFault {
+  payment: number;
+  fault: FaultType;
+  lasts_seconds?: number;
+  bank?: 'payer' | 'payee';
+  copies?: number;
+  checks?: number;
+}
+
+export interface FiredFault {
+  plan: PlannedFault;
+  txn_id: string;
+  target?: string;
+  at: string;
+  until?: string;
+}
+
+export interface ChaosRun {
+  id: string;
+  seed: number;
+  status: 'running' | 'stopped';
+  replay_of?: string;
+  response_delay_ms: number;
+  payments: number;
+  schedule: PlannedFault[];
+  fired: FiredFault[];
+  started_at: string;
+  stopped_at?: string;
+}

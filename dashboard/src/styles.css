@@ -281,6 +281,10 @@ dd {
   padding-left: 0.9rem;
   border-left: 2px solid var(--line);
 }
+.timeline .fault {
+  border-left-style: dashed;
+  border-left-color: var(--back);
+}
 .timeline time,
 .timeline code {
   color: var(--muted);

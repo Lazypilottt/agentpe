@@ -153,3 +153,30 @@ All need the admin token, except the reads.
 | `GET`, `POST /sim/merchants`            | `handle`, `name`, `category?`, `webhook_url?`, `refund_policy?`. The answer has the keys, shown once. |
 | `PUT /sim/merchants/{id}/webhook`       | `url`                                                                                                 |
 | `POST /sim/reset`                       | Deletes everything and starts again from the seed data.                                               |
+
+## Chaos mode
+
+Makes real failure modes happen on purpose, from a seed. Only the admin token starts and stops runs. One run is active at a time, and starting another stops it.
+
+| Call                             | Fields                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `POST /sim/chaos/runs`           | `seed`, `faults?`, `rate?` (0.5), `response_delay_ms?` (12000), or `schedule`, or `replay_of`    |
+| `POST /sim/chaos/runs/{id}/stop` | No new faults. Payments already held still settle, and banks still come back.                    |
+| `GET /sim/chaos/runs`, `/{id}`   | The schedule, how many payments the run has seen, and each fault that happened, with its payment |
+
+| Fault               | What happens                                                                                                 | Settings                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `late_success`      | The payer is debited, the answer comes after `response_delay_ms`, and the payment settles later              | `lasts_seconds`         |
+| `duplicate_webhook` | The shop gets every notice about the payment several times, with the same event `id`                         | `copies`                |
+| `bank_down`         | A bank stops answering, starting with this payment. Payer's bank: `failed`. Payee's bank: `reversed`         | `lasts_seconds`, `bank` |
+| `block_expiry`      | The block runs out just before the payment, which fails with `block_expired`                                 |                         |
+| `revocation`        | The user stops the block or the delegation right after the payment                                           |                         |
+| `slow_status`       | The first status checks of the payment by a shop, a person or an agent are answered `response_delay_ms` late | `checks`                |
+
+- **Same seed, same faults.** The schedule depends only on the seed, `faults` and `rate`. Faults are tied to payments by number, counted from 1 when the run starts, so the same steps meet the same faults. Refunds and refused payments are not counted.
+- **Your own schedule:** `{"schedule": [{"payment": 2, "fault": "bank_down", "lasts_seconds": 60, "bank": "payee"}]}`.
+- **Replay:** runs are kept when the sandbox is reset. Reset, start a run with `replay_of`, and repeat the steps.
+- **A fault that cannot apply is skipped**, such as `block_expiry` on a payment that does not come from a block.
+- `lasts_seconds` is simulated time, so moving the clock ends the fault sooner. `response_delay_ms` is real time, and the default is longer than the MCP server waits.
+- The delay is only on the first answer. Sending the request again with the same `Idempotency-Key` gives the stored answer at once.
+- Each fault is also an event, such as `chaos.late_success`, on the timeline of its payment.

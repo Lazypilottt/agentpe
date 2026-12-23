@@ -66,3 +66,18 @@ test('the rulebook shows values, sources and quotes, and can be searched', async
   await expect(cap).toContainText('24 hours cooling period');
   await expect(cap.getByRole('link').first()).toHaveAttribute('href', /^https:/);
 });
+
+test('an injected fault shows on the timeline of its payment', async ({ page }) => {
+  await sandbox.admin.post('/sim/chaos/runs', {
+    response_delay_ms: 0,
+    schedule: [{ payment: 1, fault: 'late_success', lasts_seconds: 60 }],
+  });
+  const asha = await sandbox.signedIn('asha', '1111');
+  const body = { payee_vpa: 'demo-grocer@agentpe', amount_paise: 100_00, pin: '1111' };
+  const { transaction } = await asha.pay('/upi/ReqPay', body);
+  await page.goto(`/?txn=${transaction!.id}`);
+  const steps = page.getByRole('complementary').getByRole('listitem');
+  await expect(steps.nth(2)).toContainText('Injected fault: The answer was held back');
+  await sandbox.admin.post('/sim/clock/advance', { seconds: 60 });
+  await expect(steps.nth(3)).toContainText('The payee was paid, after a delay');
+});

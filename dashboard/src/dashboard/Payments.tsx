@@ -1,5 +1,5 @@
-import type { Journal, SwitchEvent, Transaction } from '@agentpe/client';
-import { formatKind, formatShort, formatTime, rupees, words } from '../format.ts';
+import type { FiredFault, Journal, SwitchEvent, Transaction } from '@agentpe/client';
+import { formatFault, formatKind, formatShort, formatTime, rupees, words } from '../format.ts';
 import { useLive } from '../live.tsx';
 import { Link, useQuery } from '../router.tsx';
 import { Refusal, Status } from '../ui.tsx';
@@ -131,9 +131,12 @@ function Details({ id }: { id: string }) {
       <h3>Timeline</h3>
       <ol className="timeline">
         {events?.map((event) => (
-          <li key={event.id}>
+          <li key={event.id} className={isFault(event) ? 'fault' : undefined}>
             <time>{formatTime(event.at)}</time>
-            <span>{describe(event)}</span>
+            <span>
+              {isFault(event) && <strong>Injected fault: </strong>}
+              {describe(event)}
+            </span>
             <code>{event.type}</code>
           </li>
         ))}
@@ -159,5 +162,9 @@ const STORY: Record<string, string> = {
   'mandate_debit.executed': 'The AutoPay date came',
 };
 
+const isFault = (event: SwitchEvent) => event.type.startsWith('chaos.');
+
 const describe = (event: SwitchEvent) =>
-  STORY[event.type] ?? words(event.type.replaceAll('.', ' '));
+  isFault(event)
+    ? formatFault(event.data as unknown as FiredFault)
+    : (STORY[event.type] ?? words(event.type.replaceAll('.', ' ')));

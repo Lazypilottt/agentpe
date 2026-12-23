@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Chaos mode: seeded, replayable failures (late success, repeated webhooks, a bank that is down, a block that runs out, a permission stopped between payments, slow status checks).
+
 ## 0.2.0
 
 Agents can shop and pay.

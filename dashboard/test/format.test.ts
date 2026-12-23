@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { formatJournal, formatRule, formatTime, toPaise, words } from '../src/format.ts';
+import {
+  formatFault,
+  formatJournal,
+  formatRule,
+  formatTime,
+  toPaise,
+  words,
+} from '../src/format.ts';
 
 test('typed rupees become exact paise', () => {
   expect(toPaise('250')).toBe(250_00);
@@ -18,4 +25,16 @@ test('rule values read naturally', () => {
   expect(formatRule({ value: { flag: true, unit: 'boolean' } })).toBe('Yes');
   expect(words('late_success')).toBe('Late success');
   expect(formatJournal('reserve_debit.credit')).toBe('Block debit, given to the payee');
+});
+
+test('an injected fault says what it did to the payment', () => {
+  const at = '2026-01-10T06:30:00Z';
+  const until = '2026-01-10T06:31:00Z';
+  const told = (plan: Parameters<typeof formatFault>[0]['plan']) =>
+    formatFault({ plan, txn_id: 'txn_1', at, until });
+  expect(told({ payment: 1, fault: 'bank_down', bank: 'payee' })).toBe(
+    'The payee’s bank stopped answering until 10 Jan 2026, 12:01:00',
+  );
+  expect(told({ payment: 1, fault: 'duplicate_webhook', copies: 3 })).toContain('3 times');
+  expect(told({ payment: 1, fault: 'slow_status', checks: 1 })).toContain('first status check is');
 });

@@ -85,6 +85,24 @@ data class PaymentOrder(
     val originalTxnId: String? = null,
 )
 
+/** Steps into each payment, in its database transaction. */
+fun interface PaymentFaults {
+    fun begin(txnId: String, order: PaymentOrder): PaymentStep
+}
+
+interface PaymentStep {
+    /** The payer has been debited. True leaves the payment pending. */
+    fun accepted(): Boolean
+
+    /** The payment has settled or been left pending. */
+    fun finished()
+
+    object None : PaymentStep {
+        override fun accepted() = false
+        override fun finished() = Unit
+    }
+}
+
 class Payments(
     private val store: Db,
     private val clock: SimClock,
@@ -152,6 +170,7 @@ class Payments(
         }
         logChange(id, TxnStatus.CREATED)
 
+        val step = faults.begin(id, order)
         val funds = if (order.source.fromBlocked) balance.blocked else balance.available
         val failure = check()
             ?: Failure("bank_unavailable", "The payer's bank is not responding.").takeUnless { bankUp(order.payer.bankId) }
@@ -165,18 +184,15 @@ class Payments(
         change(id, TxnStatus.PENDING)
         when {
             !bankUp(order.payee.bankId) -> reverse(id, Failure("bank_unavailable", "The payee's bank is not responding. The money is back in the payer's account."))
-            settlement.hold(id, order) -> Unit
+            step.accepted() || clock.flags.holdSettlement -> Unit
             else -> settle(id)
         }
+        step.finished()
         view(id)
     }
 
-    /** Decides whether an accepted payment settles at once or stays pending. Chaos mode replaces it. */
-    fun interface Settlement {
-        fun hold(txnId: String, order: PaymentOrder): Boolean
-    }
-
-    var settlement = Settlement { _, _ -> clock.flags.holdSettlement }
+    /** What can go wrong with a payment. Chaos mode replaces it. */
+    var faults = PaymentFaults { _, _ -> PaymentStep.None }
 
     private fun debitLegs(payer: String, amount: Long, fromBlocked: Boolean) = listOf(
         Leg(payer, -amount, if (fromBlocked) Bucket.BLOCKED else Bucket.AVAILABLE),
@@ -201,6 +217,9 @@ class Payments(
     /** For each source type, what to do once a payment has settled or been reversed. */
     val onFinished = mutableMapOf<String, (sourceId: String, txnId: String) -> Unit>()
 
+    /** For each source type, how to lock the source, which every payment does before it locks accounts. */
+    val lockSource = mutableMapOf<String, (sourceId: String) -> Unit>()
+
     private fun finished(row: ResultRow) = onFinished[row[Transactions.sourceType]]?.invoke(row[Transactions.sourceId], row[Transactions.id])
 
     fun reverse(txnId: String, reason: Failure) = store.tx {
@@ -218,6 +237,8 @@ class Payments(
 
     /** Finishes a payment that was left pending. */
     fun finish(txnId: String, outcome: String): TransactionView = store.tx {
+        val source = view(txnId)
+        lockSource[source.sourceType]?.invoke(source.sourceId)
         if (locked(txnId)[Transactions.status] != TxnStatus.PENDING) conflict("not_pending", "This payment is not pending.")
         when (outcome) {
             "success" -> settle(txnId, late = true)

@@ -156,6 +156,19 @@
 
 Not built yet: chaos mode, the test pack, the experimental registry, the iOS app and hosting.
 
+### Task 13. Chaos mode
+
+- **Built:** six kinds of failure that the switch injects on purpose, from a seed: a late success, repeated webhooks, a bank that is down for a while, a block that runs out mid-cart, a permission the user stops between two payments, and slow status checks. Runs are recorded and can be replayed after a reset. The dashboard marks each fault on the timeline of its payment.
+- **Files:** `switch/src/main/kotlin/dev/agentpe/Chaos.kt`, migration V7, `docs/api.md` (Chaos mode), `dashboard/src/dashboard/Payments.tsx`.
+- **Try it:** `POST /sim/chaos/runs` with `{"seed": 42}` and the admin token, then pay and open the payment on the dashboard.
+- **Tests:** 20 new in the switch, one browser test and one unit test in the dashboard. For each fault, the same seed and steps are run twice and give the same events, payments and balances. A property test checks the ledger after every step under random faults, and another sends 20 payments at once.
+- **Choices:**
+  - Faults are tied to the number of the payment, not to the time, so a slow computer does not change a run.
+  - Faults go through the same code as a real bank or user would. None of them writes to the ledger itself.
+  - A late answer is late only the first time. Sending the same idempotency key again gives the stored answer at once.
+- **Found by tests:** neighbouring seeds gave almost the same first fault, because of how Java's `Random` starts. The seed is now hashed first.
+- **Limitations:** one run at a time. A drawn schedule covers 200 payments.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.
@@ -165,3 +178,5 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - A bank app screen where the user reads and signs an AP2 mandate.
 
 - A payment token tool on the MCP server, so an MCP agent can also finish a UCP checkout.
+
+- Start, stop and replay chaos runs from the dashboard.

@@ -22,6 +22,7 @@ import io.ktor.server.sse.sse
 import io.ktor.sse.ServerSentEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -193,12 +194,18 @@ class Call(val who: Principal?, val body: JsonObject, private val call: Applicat
 
 class Router(private val sandbox: Sandbox) {
     suspend fun respond(call: ApplicationCall, write: Boolean, needsKey: Boolean, handler: (Call) -> Reply) {
-        val reply = try {
-            val text = if (write) call.receiveText() else ""
-            withContext(Dispatchers.IO) { answer(call, text, write && needsKey, handler) }
-        } catch (e: ApiException) {
-            Reply.ok(ErrorBody(e.failure), e.status)
+        val text = if (write) call.receiveText() else ""
+        val (reply, late) = withContext(Dispatchers.IO) {
+            // This thread may have done other work before, such as a debit the scheduler started.
+            sandbox.chaos.takeDelay()
+            val reply = try {
+                answer(call, text, write && needsKey, handler)
+            } catch (e: ApiException) {
+                Reply.ok(ErrorBody(e.failure), e.status)
+            }
+            reply to sandbox.chaos.takeDelay()
         }
+        delay(late)
         if (reply.replayed) call.response.header("Idempotent-Replayed", "true")
         call.respondText(reply.body.toString(), ContentType.Application.Json, HttpStatusCode.fromValue(reply.status))
     }
@@ -246,6 +253,7 @@ fun Application.switchModule(sandbox: Sandbox) {
         refundRoutes(router, sandbox)
         tokenRoutes(router, sandbox)
         simRoutes(router, sandbox)
+        chaosRoutes(router, sandbox)
     }
 }
 
@@ -253,6 +261,13 @@ private suspend fun ApplicationCall.respondError(status: Int, failure: Failure) 
     respondText(AppJson.encodeToString(ErrorBody(failure)), ContentType.Application.Json, HttpStatusCode.fromValue(status))
 
 private fun Route.coreRoutes(on: Router, s: Sandbox) {
+    fun lookUp(c: Call, sourceId: String? = null, userId: String? = null): List<TransactionView> {
+        val reference = c.query("client_ref")
+        val found = s.payments.list(c.limit(), reference, userId, sourceId)
+        if (reference != null) s.chaos.onStatusCheck(c.who, found.map { it.id })
+        return found
+    }
+
     on.read(this, "/healthz") { Reply.ok(Health("ok", NOTICE, s.rules.rules.size)) }
     on.read(this, "/rules") { Reply.ok(s.rules.rules.values.toList()) }
 
@@ -264,7 +279,7 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
     }
     on.read(this, "/me") { c -> Reply.ok(s.people.user(c.user())) }
     on.read(this, "/me/merchant") { c -> val id = c.merchant(); Reply.ok(s.people.merchants().first { it.id == id }) }
-    on.read(this, "/me/transactions") { c -> Reply.ok(s.payments.list(c.limit(), c.query("client_ref"), c.owner())) }
+    on.read(this, "/me/transactions") { c -> Reply.ok(lookUp(c, userId = c.owner())) }
     on.read(this, "/me/collects") { c -> Reply.ok(s.payments.collectsFor(c.user())) }
 
     on.write(this, "/upi/ReqPay") { c ->
@@ -288,13 +303,13 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
         paymentReply(s.payments.refund(c.merchant(), b.originalTxnId, b.amountPaise, b.note), "RespRefund")
     }
     on.read(this, "/upi/ReqChkTxn/{id}") { c ->
-        val txn = s.payments.view(c.path("id"))
+        val txn = s.payments.view(c.path("id")).also { s.chaos.onStatusCheck(c.who, listOf(it.id)) }
         // A status check that finds a failed payment has itself succeeded.
         Reply.ok(paymentReply(txn, "RespChkTxn").body)
     }
 
-    on.read(this, "/transactions") { c -> Reply.ok(s.payments.list(c.limit(), clientRef = c.query("client_ref"), sourceId = c.query("source_id"))) }
-    on.read(this, "/transactions/{id}") { c -> Reply.ok(s.payments.view(c.path("id"))) }
+    on.read(this, "/transactions") { c -> Reply.ok(lookUp(c, c.query("source_id"))) }
+    on.read(this, "/transactions/{id}") { c -> Reply.ok(s.payments.view(c.path("id")).also { s.chaos.onStatusCheck(c.who, listOf(it.id)) }) }
     on.read(this, "/transactions/{id}/events") { c -> Reply.ok(s.events.forTransaction(c.path("id"))) }
     on.read(this, "/transactions/{id}/journals") { c -> Reply.ok(s.ledger.journals(txnId = c.path("id"))) }
     on.read(this, "/events") { c ->
@@ -483,4 +498,11 @@ private fun Route.simRoutes(on: Router, s: Sandbox) {
     on.write(this, "/sim/transactions/{id}/settle") { c -> c.admin(); Reply.ok(s.payments.finish(c.path("id"), c.read<SettleBody>().outcome)) }
     // Resetting removes the idempotency keys as well, so it cannot take one.
     on.write(this, "/sim/reset", needsKey = false) { c -> c.admin(); s.reset(); Reply.ok(clock()) }
+}
+
+private fun Route.chaosRoutes(on: Router, s: Sandbox) {
+    on.read(this, "/sim/chaos/runs") { c -> Reply.ok(s.chaos.list(c.limit(20))) }
+    on.read(this, "/sim/chaos/runs/{id}") { c -> Reply.ok(s.chaos.view(c.path("id"))) }
+    on.write(this, "/sim/chaos/runs") { c -> c.admin(); Reply.ok(s.chaos.start(c.read<ChaosBody>()), 201) }
+    on.write(this, "/sim/chaos/runs/{id}/stop") { c -> c.admin(); Reply.ok(s.chaos.stop(c.path("id"))) }
 }
