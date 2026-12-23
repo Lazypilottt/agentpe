@@ -1,0 +1,16 @@
+// Runs the whole sandbox in GitHub Codespaces, or in any editor that supports dev containers.
+{
+  "name": "AgentPe sandbox",
+  "image": "mcr.microsoft.com/devcontainers/universal:6",
+  "hostRequirements": { "cpus": 2 },
+  "onCreateCommand": "npm install --global pnpm@10 && pnpm install --frozen-lockfile && docker compose build",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [5173, 3000, 8080, 8100, 8110],
+  "portsAttributes": {
+    "5173": { "label": "Dashboard and bank app", "onAutoForward": "openBrowser" },
+    "3000": { "label": "Demo store", "onAutoForward": "silent" },
+    "8080": { "label": "Switch API", "onAutoForward": "silent" },
+    "8100": { "label": "Payment tools (MCP)", "onAutoForward": "silent" },
+    "8110": { "label": "AP2 mandates", "onAutoForward": "silent" }
+  }
+}

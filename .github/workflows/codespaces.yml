@@ -1,0 +1,32 @@
+# Checks that the sandbox starts from .devcontainer, the way GitHub Codespaces starts it.
+name: Codespaces
+
+on:
+  push:
+    branches: [main]
+    paths: [.devcontainer/**, .github/workflows/codespaces.yml, compose.yaml, '**/Dockerfile']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codespaces
+  cancel-in-progress: true
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: npx --yes @devcontainers/cli@0 up --workspace-folder . --remote-env CODESPACE_NAME=test --remote-env GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN=example.dev
+      - name: Every part answers, and the shop links to the bank app's web address
+        run: |
+          npx --yes @devcontainers/cli@0 exec --workspace-folder . bash -ec '
+            curl -fs http://localhost:5173/api/healthz
+            curl -fs http://localhost:8100/healthz
+            curl -fs http://localhost:8110/healthz
+            curl -fs http://localhost:3000/ | grep -o "https://test-5173.example.dev/bank" | head -1
+            pnpm install --frozen-lockfile
+            ./agentpe test --agent "node testpack/agents/careful.ts" --scenarios late-success --out /tmp/report'
