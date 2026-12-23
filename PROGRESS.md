@@ -7,6 +7,7 @@
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 - [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
 - [ ] **Build the iPhone app on a Mac (Task 16).** It could only be checked on Linux, so Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Once the repository is on GitHub, the `ios` job in CI also builds and tests it. Details are in `ios/README.md`.
+- [ ] **Put the public sandbox online (Task 17).** This needs your Fly.io, Neon and GitHub accounts and costs about $31 a month. [`docs/hosting.md`](docs/hosting.md) has the steps: create the database and a deploy token, add six secrets and two variables on GitHub, then run the **Deploy** workflow. Afterwards, add the address to the README and `docs/quick-start.md`.
 
 ## Task log
 
@@ -210,7 +211,26 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
   - The UI test plays the agent through its own token, so it needs no language model and no key.
 - **Limitations:** allowing something new, collect requests, AutoPay approvals and bound agents are only in the web bank app. The app asks you to sign in again after it is closed.
 
+### Task 17. Hosted sandbox and docs
+
+- **Built:** everything needed to put a public sandbox on Fly.io with a Neon database: settings for five apps, a deploy script, and GitHub workflows to deploy by hand and to reset the test accounts every night. Every public address limits how much each visitor can send. New docs: a quick start, a rules page made from the rulebook, a guide to the bridges, and a hosting guide.
+- **Files:** `deploy/`, `.github/workflows/deploy.yml`, `.github/workflows/reset.yml`, `bridges/client/src/rate-limit.ts`, `store/proxy.ts`, `dashboard/nginx.conf.template`, `tools/rulebook/src/docs.ts`, `docs/quick-start.md`, `docs/rules.md`, `docs/bridges.md`, `docs/hosting.md`.
+- **Try it:** follow `docs/quick-start.md`. For hosting, see **Needs you**.
+- **Tests:** eleven new ones for the limits and for keeping `docs/rules.md` current. The quick start's commands were run as they stand. The deployment was rehearsed with the real images, the settings the deploy script passes, and the memory limits from `deploy/fly/`: a purchase from request to paid order, every limit, the reset, a switch that comes back on another address, and 25 seconds of steady payments in 512 MB. The ledger balanced.
+- **All checks:** 127 switch tests, 98 unit tests and 52 end-to-end tests pass.
+- **Not run:** Fly.io, Neon and the workflows themselves, because they need your accounts. Fly.io's own code accepted the settings files. Its private network uses IPv6, which the build machine does not have, so listening on IPv6 is untested.
+- **Found by the rehearsal:** the switch's notices never reached the built store. Java's HTTP client asks for HTTP/2, and the store's server drops a request that asks. Orders completed anyway, because the store also asks the switch itself. Fixed, with a test.
+- **Choices:**
+  - The switch has no public address. Visitors reach it through the dashboard's `/api`, so there is one door to guard.
+  - The limits are off unless they are set, so a local sandbox never refuses the test pack or a chaos run.
+  - The nightly reset is a GitHub workflow, so the switch needs no timer of its own and you can also start it by hand.
+- **Limitations:** visitors share the test accounts and can see what others type.
+
 ## Ideas
+
+- Let the switch rest when nobody uses it, so a hosted database can sleep and fit Neon's free plan.
+
+- A line on a public sandbox's pages that says visitors share it and when it resets.
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.
 

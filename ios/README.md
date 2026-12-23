@@ -14,7 +14,7 @@ You need a Mac with Xcode 26 or later, and the sandbox running (`docker compose 
 
 On a real iPhone, choose your team under Signing & Capabilities, and on the sign-in screen type the address of your computer, such as `http://my-mac.local:8080`. The computer and the iPhone must be on the same network.
 
-To watch an agent shop, give one the [payment tools](../README.md#give-an-agent-the-payment-tools) and ask it to buy something. Its request appears under **Waiting for you**. Approve it, let it shop, then press **Stop**: its next payment is refused.
+To watch an agent shop, give one the [payment tools](../docs/bridges.md#payment-tools-over-mcp) and ask it to buy something. Its request appears under **Waiting for you**. Approve it, let it shop, then press **Stop**: its next payment is refused.
 
 ## What is where
 

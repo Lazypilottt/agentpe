@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { SwitchClient, SwitchError, type Merchant } from '@agentpe/client';
+import { TOO_MANY_REQUESTS, type RateLimit } from '@agentpe/client/rate-limit';
 import type { JWK } from 'jose';
 import { z } from 'zod';
 import { MandateError } from './mandates.ts';
@@ -14,6 +15,8 @@ export interface AppOptions {
   /** Where the user approves blocks. */
   bankAppUrl?: string;
   timeoutMs?: number;
+  /** For a service that anyone can reach. */
+  rateLimit?: RateLimit;
 }
 
 const blockRequest = z.object({ open_payment_mandate: z.string() });
@@ -34,6 +37,7 @@ export async function createApp({
   key,
   bankAppUrl = 'http://localhost:5173',
   timeoutMs = 10_000,
+  rateLimit,
 }: AppOptions) {
   const client = new SwitchClient({ baseUrl: switchUrl, timeoutMs });
   const provider = await createProvider({ client, id, ...(key && { key }) });
@@ -63,6 +67,12 @@ export async function createApp({
   }
 
   return createServer((request, response) => {
+    const seconds = rateLimit?.((name) => request.headers[name]?.toString()) ?? 0;
+    if (seconds) {
+      response.setHeader('Retry-After', seconds);
+      send(response, 429, failure('too_many_requests', TOO_MANY_REQUESTS));
+      return;
+    }
     answer(request)
       .catch(explain)
       .then(([status, body]) => send(response, status, body))

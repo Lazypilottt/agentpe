@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { rulesPage } from '../src/docs.ts';
 import { checkFile, loadRulebook, REPO_ROOT, type RuleFile } from '../src/index.ts';
 
 const schema = JSON.parse(
@@ -35,6 +36,11 @@ describe('rulebook', () => {
     const { files, errors } = loadRulebook();
     expect(errors).toEqual([]);
     expect(files.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('is what docs/rules.md shows (run `pnpm rules:docs` after a change)', () => {
+    const page = rulesPage(loadRulebook().files.map((file) => file.data));
+    expect(readFileSync(join(REPO_ROOT, 'docs/rules.md'), 'utf8')).toBe(page);
   });
 
   it('accepts a well-formed file', () => {

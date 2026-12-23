@@ -26,7 +26,8 @@ import javax.crypto.spec.SecretKeySpec
  * change and sent afterwards, so a merchant never hears about something that was rolled back.
  */
 class Webhooks(private val store: Db, private val clock: SimClock) {
-    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build()
+    // Java asks to switch to HTTP/2 by default, and some servers, Next.js among them, drop a request that asks.
+    private val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(3)).build()
 
     fun queue(merchantId: String, type: String, data: JsonElement) = store.tx {
         val hasUrl = Merchants.selectAll().where { Merchants.id eq merchantId }.single()[Merchants.webhookUrl] != null

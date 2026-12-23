@@ -1,0 +1,29 @@
+# Puts the public sandbox on Fly.io. Start it by hand. docs/hosting.md lists what to set up first.
+name: Deploy
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: hosted-sandbox
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_ORG: ${{ vars.FLY_ORG }}
+      APP_PREFIX: ${{ vars.APP_PREFIX }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_USER: ${{ secrets.DATABASE_USER }}
+      DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+      SIM_ADMIN_TOKEN: ${{ secrets.SIM_ADMIN_TOKEN }}
+      WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      # Named by commit, because this step comes before one that has the secrets. This is version 1.6.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+        with: { version: 0.5.40 }
+      - run: deploy/deploy.sh

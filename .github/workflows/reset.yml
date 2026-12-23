@@ -1,0 +1,25 @@
+# Puts the public sandbox's test accounts back to the start every night, just after midnight in India.
+name: Nightly reset
+
+on:
+  schedule:
+    - cron: '37 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: hosted-sandbox
+
+jobs:
+  reset:
+    # Does nothing until there is a sandbox to reset.
+    if: vars.APP_PREFIX != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_PREFIX: ${{ vars.APP_PREFIX }}
+      SIM_ADMIN_TOKEN: ${{ secrets.SIM_ADMIN_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: deploy/reset.sh

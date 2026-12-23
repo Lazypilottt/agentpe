@@ -1,10 +1,14 @@
 package dev.agentpe
 
 import com.sun.net.httpserver.HttpServer
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.put
 import java.net.InetSocketAddress
@@ -16,6 +20,33 @@ class ApiTest : SandboxSpec({
             send("GET", "/healthz").bodyAsText() shouldContain "not affiliated"
             send("GET", "/rules").bodyAsText() shouldContain "reserve.block.max_amount"
             send("GET", "/nothing").status.value shouldBe 404
+        }
+    }
+
+    test("a public sandbox limits each visitor, but not the parts of AgentPe behind it") {
+        withApi(RequestLimit(3, "Fly-Client-IP")) {
+            suspend fun visit(address: String?) = http.get("/healthz") { address?.let { header("Fly-Client-IP", it) } }
+            repeat(3) { visit("203.0.113.1").status.value shouldBe 200 }
+            val refused = visit("203.0.113.1")
+            refused.status.value shouldBe 429
+            refused.headers["Retry-After"]!!.toInt() shouldBeGreaterThan 0
+            refused.json()["error"]["code"].text() shouldBe "too_many_requests"
+            visit("203.0.113.2").status.value shouldBe 200
+            repeat(10) { visit(null).status.value shouldBe 200 }
+        }
+    }
+
+    test("the request limit needs both of its settings") {
+        RequestLimit.fromEnv(emptyMap()) shouldBe null
+        RequestLimit.fromEnv(mapOf("RATE_LIMIT_PER_MINUTE" to "60", "CLIENT_IP_HEADER" to "Fly-Client-IP")) shouldBe RequestLimit(60, "Fly-Client-IP")
+        shouldThrow<IllegalArgumentException> { RequestLimit.fromEnv(mapOf("RATE_LIMIT_PER_MINUTE" to "60")) }
+    }
+
+    test("a request that is too large is refused before it is read") {
+        withApi {
+            val answer = send("POST", "/auth/sign-in", null) { put("vpa", "x".repeat(70_000)); put("pin", "1111") }
+            answer.status.value shouldBe 413
+            answer.json()["error"]["code"].text() shouldBe "too_large"
         }
     }
 
@@ -75,6 +106,8 @@ class ApiTest : SandboxSpec({
         val received = CopyOnWriteArrayList<Pair<String, String>>()
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/hook") { ex ->
+            // Next.js, which the demo store runs on, drops a request that asks for another protocol.
+            if ("Upgrade" in ex.requestHeaders) return@createContext ex.close()
             received += ex.requestHeaders.getFirst(Webhooks.SIGNATURE_HEADER) to ex.requestBody.readBytes().decodeToString()
             ex.sendResponseHeaders(204, -1)
             ex.close()

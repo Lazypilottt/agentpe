@@ -24,51 +24,17 @@ docker compose up --build
 
 Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Asha with the test PIN 1111.
 
-Now act as Asha's agent and ask to set aside ₹2,000 for the demo grocer:
+Then follow the [quick start](docs/quick-start.md): an agent asks for money, you approve it, a shop takes some, and you stop it.
 
-```bash
-curl -s localhost:8080/reserve/block-requests \
-  -H 'Authorization: Bearer agent_sandbox_asha' -H 'Idempotency-Key: ask-1' \
-  -d '{"merchant_vpa":"demo-grocer@agentpe","amount_paise":200000,"valid_days":7}'
-```
+## Connect an agent
 
-The request appears in the bank app. Approve it, then take ₹450 as the grocer, using the block's `id` from the answer:
+| Your agent                          | Use                                                              |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Only needs to pay                   | [Payment tools over MCP](docs/bridges.md#payment-tools-over-mcp) |
+| Shops in a browser, or over MCP     | [The demo store's tools](docs/store.md)                          |
+| Speaks UCP, or carries AP2 mandates | [UCP checkout and signed mandates](docs/checkout-protocols.md)   |
 
-```bash
-curl -s localhost:8080/reserve/blocks/BLOCK_ID/debits \
-  -H 'Authorization: Bearer mk_sandbox_demo_grocer' -H 'Idempotency-Key: debit-1' \
-  -d '{"amount_paise":45000}'
-```
-
-Try asking for more than is left, or press Stop in the bank app first. The answer names the rule that blocked it. Every call is in [`docs/api.md`](docs/api.md).
-
-## Give an agent the payment tools
-
-The MCP server has six tools: list what the user allowed, ask for money to be set aside, pay from it, pay through a delegation, check a payment, and ask for a refund. No tool can approve anything. That stays with the user in the bank app.
-
-`docker compose up` starts it with everything else. To run it alone:
-
-```bash
-pnpm install && pnpm --filter @agentpe/mcp start
-```
-
-It listens on `http://127.0.0.1:8100/mcp` (Streamable HTTP). Send the agent's token as `Authorization: Bearer agent_sandbox_asha`. For an app that starts its own servers, use stdio:
-
-```json
-{
-  "mcpServers": {
-    "agentpe": {
-      "command": "node",
-      "args": ["/path/to/agentpe/bridges/mcp/src/stdio.ts"],
-      "env": { "AGENTPE_AGENT_TOKEN": "agent_sandbox_asha" }
-    }
-  }
-}
-```
-
-## Buy through UCP and AP2
-
-The demo store also sells through the Universal Commerce Protocol, and accepts AP2 mandates that the user signs in advance. Both use a Reserve Pay block the user approved. [docs/checkout-protocols.md](docs/checkout-protocols.md) walks through a purchase.
+No tool can approve anything. That stays with the user in the bank app. [docs/bridges.md](docs/bridges.md) has the details.
 
 ## Watch an agent shop
 
@@ -81,7 +47,7 @@ pnpm install && pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
 
 ## Rules and sources
 
-Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level. The switch reads its limits from there and refuses to start if a file is invalid. What the sources leave unclear is in [`docs/open-questions.md`](docs/open-questions.md).
+Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level. [docs/rules.md](docs/rules.md) is the same list to read. The switch reads its limits from there and refuses to start if a file is invalid. What the sources leave unclear is in [`docs/open-questions.md`](docs/open-questions.md).
 
 ## How it works
 
@@ -113,6 +79,10 @@ That runs 15 scenarios with an agent that is careless on purpose, and it fails 1
 
 The press has reported plans for a registry of AI agents on UPI. AgentPe has a mode that lets you try those ideas and compare them with today's rules. It is experimental, modelled from press reports; not an NPCI specification, and it is off by default. See [docs/experimental-registry.md](docs/experimental-registry.md).
 
+## Put it on the internet
+
+[docs/hosting.md](docs/hosting.md) sets up a public sandbox with shared test accounts that reset every night and a limit on requests per visitor.
+
 ## Contributing
 
 You need JDK 25, Node.js 22 or later, pnpm, and Docker.
@@ -131,7 +101,7 @@ pnpm e2e
 
 The switch tests and the browser tests need PostgreSQL on port 5432 with a database, user and password for `agentpe`, and a database called `agentpe_test`. Both reset `agentpe_test`, so run them one after the other.
 
-New limits need a source, a quote and a confidence level. If the value is not known, add it to the open questions instead.
+New limits need a source, a quote and a confidence level. Run `pnpm rules:docs` after changing one. If the value is not known, add it to the open questions instead.
 
 ## Licence
 

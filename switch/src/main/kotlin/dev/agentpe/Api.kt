@@ -7,6 +7,9 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.PayloadTooLargeException
+import io.ktor.server.plugins.bodylimit.RequestBodyLimit
+import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
@@ -23,7 +26,6 @@ import io.ktor.server.sse.sse
 import io.ktor.sse.ServerSentEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -37,6 +39,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.minutes
 
 val AppJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
@@ -235,14 +238,29 @@ class Router(private val sandbox: Sandbox) {
 }
 
 private val log = LoggerFactory.getLogger("dev.agentpe.Api")
+private const val MAX_BODY_BYTES = 64 * 1024L
 
-fun Application.switchModule(sandbox: Sandbox) {
+fun Application.switchModule(sandbox: Sandbox, limit: RequestLimit? = null) {
     install(SSE)
+    install(RequestBodyLimit) { bodyLimit { MAX_BODY_BYTES } }
+    if (limit != null) {
+        install(RateLimit) {
+            global {
+                rateLimiter(limit.perMinute, 1.minutes)
+                requestKey { it.request.headers[limit.header].orEmpty() }
+                requestWeight { _, visitor -> if (visitor == "") 0 else 1 }
+            }
+        }
+    }
     install(StatusPages) {
         exception<BadRequestException> { call, _ -> call.respondError(400, Failure("invalid_request", "The request could not be read.")) }
+        exception<PayloadTooLargeException> { call, _ -> call.respondError(413, Failure("too_large", "The request is too large.")) }
         exception<Throwable> { call, cause ->
             log.error("Unexpected error on ${call.request.path()}", cause)
             call.respondError(500, Failure("internal_error", "Something went wrong in the simulator."))
+        }
+        status(HttpStatusCode.TooManyRequests) { call, _ ->
+            call.respondError(429, Failure("too_many_requests", "Too many requests. Wait a minute, or run your own sandbox."))
         }
         status(HttpStatusCode.NotFound) { call, _ -> call.respondError(404, Failure("not_found", "No such path.")) }
     }

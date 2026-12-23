@@ -9,6 +9,7 @@ The switch answers on `http://localhost:8080`. The dashboard proxies it at `/api
 - **Money** is whole paise: `12550` is ₹125.50. Currency is always INR.
 - **Times** are UTC in the API. Days and months follow Indian Standard Time.
 - **Every change needs an `Idempotency-Key` header.** Sending the same key again returns the first answer, with `Idempotent-Replayed: true`, and never moves money twice. The same key with a different request gets a 409. Signing in and resetting the sandbox are the two exceptions.
+- **Limits on requests:** a body can be 64 KB at most (413, `too_large`). A [public sandbox](hosting.md) also counts requests per visitor and answers 429 (`too_many_requests`) with a `Retry-After` header. Your own sandbox does not count them.
 - **After a timeout, check before you pay again.** Call `GET /upi/ReqChkTxn/{id}`, or repeat the request with the same key.
 
 ## Who can call what

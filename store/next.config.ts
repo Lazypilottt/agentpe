@@ -9,4 +9,6 @@ export default {
   outputFileTracingRoot: root,
   turbopack: { root },
   poweredByHeader: false,
+  // proxy.ts refuses larger bodies when they say their size. This covers those that do not.
+  experimental: { proxyClientMaxBodySize: '64kb' },
 } satisfies NextConfig;

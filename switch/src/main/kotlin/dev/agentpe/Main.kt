@@ -35,7 +35,7 @@ private fun serve(config: Config, sandbox: Sandbox) {
     background.every(500, "scheduler") { sandbox.scheduler.tick() }
     background.every(200, "webhooks") { sandbox.webhooks.deliverDue() }
     log.info("AgentPe switch on port {}. {}", config.port, NOTICE)
-    embeddedServer(Netty, port = config.port) { switchModule(sandbox) }.start(wait = true)
+    embeddedServer(Netty, port = config.port, host = config.host) { switchModule(sandbox, config.rateLimit) }.start(wait = true)
 }
 
 private fun CoroutineScope.every(ms: Long, name: String, work: () -> Unit) = launch {

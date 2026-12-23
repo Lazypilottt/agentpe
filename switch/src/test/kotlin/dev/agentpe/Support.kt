@@ -60,7 +60,7 @@ abstract class SandboxSpec(body: SandboxSpec.() -> Unit) : FunSpec() {
 }
 
 /** Calls the HTTP API the way a client would. */
-class Api(private val http: HttpClient) {
+class Api(val http: HttpClient) {
     private var keys = 0
 
     suspend fun send(method: String, path: String, token: String? = null, key: String? = "key-${++keys}", body: (JsonObjectBuilder.() -> Unit)? = null): HttpResponse =
@@ -80,7 +80,7 @@ suspend fun HttpResponse.json(): JsonObject = AppJson.parseToJsonElement(bodyAsT
 fun JsonElement?.text(): String = (this as JsonPrimitive).content
 operator fun JsonElement?.get(name: String): JsonElement? = (this as? JsonObject)?.get(name)
 
-fun withApi(block: suspend Api.() -> Unit) = testApplication {
-    application { switchModule(testSandbox) }
+fun withApi(limit: RequestLimit? = null, block: suspend Api.() -> Unit) = testApplication {
+    application { switchModule(testSandbox, limit) }
     Api(client).block()
 }

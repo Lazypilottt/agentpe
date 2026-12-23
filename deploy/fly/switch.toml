@@ -1,0 +1,21 @@
+# The switch has no public address. Visitors reach it through the dashboard's /api, and the other
+# apps over Fly's private network.
+primary_region = "sin"
+
+[env]
+  # Fly's private network is IPv6. This address answers both kinds.
+  HOST = "::"
+  RATE_LIMIT_PER_MINUTE = "1200"
+  CLIENT_IP_HEADER = "Fly-Client-IP"
+
+[checks.health]
+  type = "http"
+  port = 8080
+  path = "/healthz"
+  grace_period = "60s"
+  interval = "30s"
+  timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -7,6 +7,10 @@
 - Experimental agent registry, off by default: registration, bindings with user limits, a check on every agent payment, an audit trail and a liability field. It is modelled from press reports; not an NPCI specification.
 - An iPhone bank app in SwiftUI: approve requests, watch an agent's payments live and stop it with one tap.
 - `./agentpe compare`: one agent under three rule sets, with a report of what each allows.
+- A public sandbox can be put on Fly.io and Neon from GitHub Actions, with limits per visitor and a nightly reset.
+- New docs: a quick start, a page of every rule with its source, and guides to the bridges and to hosting.
+- Fixed: the switch's notices never reached the demo store. Java asked for HTTP/2, and the store's server dropped the request. Orders still completed, because the store also asks the switch itself.
+- The switch refuses request bodies over 64 KB.
 
 ## 0.2.0
 

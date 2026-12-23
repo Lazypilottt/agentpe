@@ -1,4 +1,5 @@
 import { SwitchClient } from '@agentpe/client';
+import { TOO_MANY_REQUESTS, type RateLimit } from '@agentpe/client/rate-limit';
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { registryIsOn } from './experimental.ts';
@@ -10,16 +11,29 @@ export interface AppOptions {
   /** Host names this server answers to when it is not on localhost. */
   allowedHosts?: string[];
   timeoutMs?: number;
+  /** For a server that anyone can reach. */
+  rateLimit?: RateLimit;
 }
 
 /**
  * The payment tools over Streamable HTTP at /mcp. Every request carries the agent's token and gets
  * its own server, so nothing is shared between agents.
  */
-export function createApp({ switchUrl, host, allowedHosts, timeoutMs = 10_000 }: AppOptions) {
+export function createApp({
+  switchUrl,
+  host,
+  allowedHosts,
+  timeoutMs = 10_000,
+  rateLimit,
+}: AppOptions) {
   const app = createMcpExpressApp({ ...(host && { host }), ...(allowedHosts && { allowedHosts }) });
   let limits: Limits | undefined;
 
+  app.use((req, res, next) => {
+    const seconds = rateLimit?.((name) => req.get(name)) ?? 0;
+    if (!seconds) return next();
+    res.set('Retry-After', String(seconds)).status(429).json(failure(-32000, TOO_MANY_REQUESTS));
+  });
   app.post('/mcp', async (req, res) => {
     const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
     if (!token) {
