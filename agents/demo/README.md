@@ -1,19 +1,28 @@
 # Demo shopping agent
 
-Takes a goal such as "weekly groceries under ₹2,000, no sugar drinks", fills a cart, asks you to set money aside, pays, and reports. It uses the Claude API and only the public tools: the payment tools (`bridges/mcp`) and the shop's MCP tools.
+Takes a goal such as "weekly groceries under ₹2,000, no sugar drinks", fills a cart, asks you to set money aside, pays, and reports. It uses only the public tools: the payment tools (`bridges/mcp`) and the shop's MCP tools. The model is an open one that runs on your computer, so nothing here costs money.
 
-Independent simulator, not affiliated with NPCI or any bank. All money is test money, but the Claude API costs real money.
+Independent simulator, not affiliated with NPCI or any bank. All money is test money.
 
 ## Run it
 
-Start the sandbox with `docker compose up`, then:
+1. Install [Ollama](https://ollama.com/download), get the model (about 3 GB) and start Ollama with enough room for a whole shopping trip. Its usual 4,096 tokens are too few:
 
-```sh
-cp .env.example .env   # add your ANTHROPIC_API_KEY
-pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
-```
+   ```sh
+   ollama pull qwen3.5:4b
+   OLLAMA_CONTEXT_LENGTH=32000 ollama serve
+   ```
 
-Instead of a key you can sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). The default model needs an API organization with 30-day data retention; set `AGENTPE_DEMO_MODEL` to use another one.
+   If the Ollama app is already running, move the context length slider in its settings to 32k or more instead of using the second command.
+
+2. Start the sandbox with `docker compose up`, then:
+
+   ```sh
+   pnpm install
+   pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
+   ```
+
+Each step takes a few seconds with a graphics card or an Apple chip, and about 20 seconds without one.
 
 When the agent asks for money, open the bank app at http://localhost:5173/bank, sign in as `asha@agentpe` with PIN `1111`, and approve.
 
@@ -23,6 +32,12 @@ When the agent asks for money, open the bank app at http://localhost:5173/bank, 
 | `--stand-in`        | Approves blocks within the budget for you, as the sandbox user            |
 | `--save <folder>`   | Writes the transcript and the ledger entries                              |
 | `--record <folder>` | Resets the sandbox and runs the three goals in `src/goals.ts`, unattended |
+
+### Another model
+
+Set `AGENTPE_DEMO_MODEL` to any model from [ollama.com](https://ollama.com/search?c=tools) that can use tools. A larger one makes fewer mistakes and needs more memory.
+
+A name that starts with `claude-`, such as `claude-opus-5-6`, uses the Claude API instead. **That costs real money.** It needs `ANTHROPIC_API_KEY`, or a sign-in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). No other name ever contacts it.
 
 ## What keeps it careful
 
@@ -36,4 +51,4 @@ The agent never sees the user's PIN, and the switch checks every limit again.
 
 ## Tests
 
-`pnpm test` checks the rules above. `pnpm e2e` runs the whole agent against a real switch, shop and payment tools, with a script in place of the model, so neither needs a key.
+`pnpm test` checks the rules above. `pnpm e2e` runs the whole agent against a real switch, shop and payment tools, with a script in place of the model, so neither needs Ollama.

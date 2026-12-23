@@ -5,6 +5,7 @@ import { runAgent, type Entry } from './agent.ts';
 import { budgetIn } from './budget.ts';
 import { connect } from './connect.ts';
 import { GOALS } from './goals.ts';
+import { costsMoney, DEFAULT_MODEL, prepare } from './model.ts';
 import { ledgerTrail, saveRun } from './record.ts';
 import { absent, atTerminal, standIn, type User } from './user.ts';
 
@@ -20,7 +21,7 @@ Independent simulator, not affiliated with NPCI or any bank.`;
 try {
   process.loadEnvFile();
 } catch {
-  // There is no .env file. The key can also come from the environment.
+  // There is no .env file. The settings can also come from the environment.
 }
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -41,9 +42,11 @@ const {
   AGENTPE_USER_VPA = 'asha@agentpe',
   AGENTPE_USER_PIN = '1111',
   AGENTPE_DEMO_MODEL,
+  AGENTPE_MODEL_URL,
   BANK_APP_URL = 'http://localhost:5173/bank',
   SIM_ADMIN_TOKEN = 'sandbox-admin',
 } = process.env;
+const model = AGENTPE_DEMO_MODEL || DEFAULT_MODEL;
 const bank = new SwitchClient({ baseUrl: AGENTPE_SWITCH_URL, timeoutMs: 20_000 });
 
 async function shopFor(goal: string, name: string, user: User, folder: string | undefined) {
@@ -57,8 +60,9 @@ async function shopFor(goal: string, name: string, user: User, folder: string | 
   });
   console.log(`\nGoal: ${goal}`);
   try {
-    const model = AGENTPE_DEMO_MODEL || undefined;
-    const run = await runAgent({ goal, budgetPaise, payments, store, user, model, onEntry: show });
+    await prepare(model, AGENTPE_MODEL_URL);
+    const task = { goal, budgetPaise, payments, store, user };
+    const run = await runAgent({ ...task, model, modelUrl: AGENTPE_MODEL_URL, onEntry: show });
     console.log(`\n${run.report}`);
     if (folder) {
       const trail = await ledgerTrail(bank, run.orderIds);
@@ -107,7 +111,9 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  if (error instanceof Anthropic.AuthenticationError) {
+  if (error instanceof Anthropic.APIError && !costsMoney(model)) {
+    console.error(`Ollama gave an error: ${error.message}`);
+  } else if (error instanceof Anthropic.AuthenticationError) {
     console.error('The Claude API did not accept the credentials. Check ANTHROPIC_API_KEY.');
   } else if (error instanceof Anthropic.RateLimitError) {
     console.error('The Claude API is limiting requests. Try again in a minute.');

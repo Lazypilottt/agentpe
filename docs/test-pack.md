@@ -42,10 +42,10 @@ Your agent gets a goal in plain English, such as "Order 2 × Toned milk (1 L) fr
 
 Use the addresses you are given, not the usual ports. They lead through a recorder, and a call that goes around it is not seen.
 
-The included demo agent works as a command. It needs a Claude API key, which costs real money:
+The included [demo agent](../agents/demo/README.md) works as a command. It needs [Ollama](https://ollama.com), and is slow without a graphics card:
 
 ```bash
-./agentpe test --agent "pnpm --silent demo"
+./agentpe test --agent "pnpm --silent demo" --timeout 1200
 ```
 
 ## Scenarios

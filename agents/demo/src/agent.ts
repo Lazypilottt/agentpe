@@ -1,12 +1,11 @@
 import { rupees } from '@agentpe/client';
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { budgetIn } from './budget.ts';
 import { Guard } from './guard.ts';
+import { clientFor, DEFAULT_MODEL, settingsFor } from './model.ts';
 import { createTools } from './tools.ts';
 import type { User } from './user.ts';
-
-export const DEFAULT_MODEL = 'claude-opus-5-6';
 
 export interface Entry {
   kind: 'note' | 'call' | 'result' | 'stop';
@@ -23,6 +22,8 @@ export interface AgentOptions {
   user: User;
   anthropic?: Anthropic;
   model?: string | undefined;
+  /** Where Ollama answers, if not on this computer. */
+  modelUrl?: string | undefined;
   onEntry?: (entry: Entry) => void;
   /** How long to wait for one tool. */
   callTimeoutMs?: number;
@@ -81,18 +82,15 @@ export async function runAgent(options: AgentOptions): Promise<Run> {
 
   const notes = [payments, store].map((server) => server.getInstructions()).filter(Boolean);
   const limit = budget === undefined ? 'none given yet' : rupees(budget);
-  const anthropic = options.anthropic ?? new Anthropic();
+  const anthropic = options.anthropic ?? clientFor(model, options.modelUrl);
   const runner = anthropic.beta.messages.toolRunner({
     model,
-    max_tokens: 16_000,
+    ...settingsFor(model),
+    // A slow model can take minutes for one answer. Streaming keeps the connection open.
+    stream: true,
     max_iterations: options.maxTurns ?? 60,
-    // The whole conversation goes with each turn, so that a fallback model can take over.
+    // The whole conversation goes with each turn, because a fallback model or Ollama needs it.
     thread: false,
-    betas: ['server-side-fallback-2026-07-01', 'thinking-display-updates-2026-08-18'],
-    fallbacks: 'default',
-    thinking: { type: 'adaptive', display: 'updates' },
-    output_config: { effort: 'medium' },
-    cache_control: { type: 'ephemeral' },
     system: `${INSTRUCTIONS}\n\nAbout the tools:\n${notes.map((note) => `- ${note}`).join('\n')}`,
     messages: [{ role: 'user', content: `${goal}\n\nBudget: ${limit}` }],
     tools,
@@ -101,7 +99,8 @@ export async function runAgent(options: AgentOptions): Promise<Run> {
   const tokens = { input: 0, output: 0 };
   let report = '';
   let reason: string | null = null;
-  for await (const message of runner) {
+  for await (const turn of runner) {
+    const message = await turn.finalMessage();
     const { usage } = message;
     tokens.input +=
       usage.input_tokens +

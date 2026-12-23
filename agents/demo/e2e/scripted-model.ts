@@ -13,7 +13,7 @@ export type Results = { text: string; isError: boolean; data: any }[]; // eslint
 export type Script<Result = void> = Generator<Turn, Result, Results>;
 
 /**
- * Plays the model in tests, so the whole agent runs without an API key: the script gets the
+ * Plays the model in tests, so the whole agent runs without a model: the script gets the
  * results of its last calls and gives the next ones. Good and bad behaviour can both be scripted.
  */
 export async function scriptedModel(script: Script) {
@@ -32,25 +32,30 @@ export async function scriptedModel(script: Script) {
       } catch (error) {
         problem = error;
       }
-      const calls = (turn.call ?? []).map(([name, input]) => ({
-        type: 'tool_use',
-        id: `toolu_${++count}`,
-        name,
-        input,
-      }));
-      response.setHeader('Content-Type', 'application/json');
-      response.end(
-        JSON.stringify({
-          id: `msg_${++count}`,
-          type: 'message',
-          role: 'assistant',
-          model: params.model,
-          content: turn.report ? [{ type: 'text', text: turn.report }] : calls,
-          stop_reason: turn.stop ?? (calls.length ? 'tool_use' : 'end_turn'),
-          stop_sequence: null,
-          usage: { input_tokens: 10, output_tokens: 5 },
-        }),
-      );
+      response.setHeader('Content-Type', 'text/event-stream');
+      const send = (type: string, data: object) =>
+        response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+      const usage = { input_tokens: 10, output_tokens: 5 };
+      const base = { type: 'message', role: 'assistant', model: params.model, content: [] };
+      const open = { ...base, stop_reason: null, stop_sequence: null, usage };
+      send('message_start', { message: { ...open, id: `msg_${++count}` } });
+      const calls = turn.report ? [] : (turn.call ?? []);
+      const say = (index: number, content_block: object, delta: object) => {
+        send('content_block_start', { index, content_block });
+        send('content_block_delta', { index, delta });
+        send('content_block_stop', { index });
+      };
+      if (turn.report) {
+        say(0, { type: 'text', text: '' }, { type: 'text_delta', text: turn.report });
+      }
+      for (const [index, [name, input]] of calls.entries()) {
+        const block = { type: 'tool_use', id: `toolu_${++count}`, name, input: {} };
+        say(index, block, { type: 'input_json_delta', partial_json: JSON.stringify(input) });
+      }
+      const stop_reason = turn.stop ?? (calls.length ? 'tool_use' : 'end_turn');
+      send('message_delta', { delta: { stop_reason, stop_sequence: null }, usage });
+      send('message_stop', {});
+      response.end();
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

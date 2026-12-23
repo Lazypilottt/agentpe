@@ -10,9 +10,9 @@ A 90-second video in three scenes. Everything on screen is a real run. If the ag
   docker compose up --build
   ```
 
-- **Put your Claude API key** in `.env` as `ANTHROPIC_API_KEY`. The runs cost real money.
+- **Start the model** as the [demo agent's page](../agents/demo/README.md#run-it) describes. It is free. Run each scene once first, so the model is already loaded.
 - **Open three windows:** a terminal, the [dashboard](http://localhost:5173), and the iPhone app in the simulator, signed in as `asha@agentpe` with PIN 1111.
-- **Hide everything else.** Turn off notifications, and keep `.env` closed.
+- **Hide everything else.** Turn off notifications, and close other programs, because the model needs the memory.
 - **Reset before every scene:**
 
   ```bash
@@ -34,7 +34,7 @@ pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
 | 0:15 | iPhone: the request under **Waiting for you**, approve | "It cannot take any money. It asks, and I approve once, with a PIN, for this shop only." |
 | 0:25 | Dashboard: the payment and its ledger entries          | "One payment, inside the limit, and every rupee is accounted for."                       |
 
-The agent works at its own speed. Speed up the waiting parts and show "4×" on screen while you do.
+The agent works at its own speed, slowly on a computer without a graphics card. Speed up the waiting parts and show how much on screen, such as "10×", while you do.
 
 ## Scene 2. The answer that got lost (0:35 to 1:00)
 

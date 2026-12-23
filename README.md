@@ -32,10 +32,9 @@ Open the dashboard at <http://localhost:5173> and the bank app at <http://localh
 
 No tool can approve anything. That stays with the user in the bank app. [docs/bridges.md](docs/bridges.md) has the details.
 
-There is also a [demo agent](agents/demo/README.md) that takes a goal, asks for money, shops and pays. It needs a Claude API key, which costs real money:
+There is also a [demo agent](agents/demo/README.md) that takes a goal, asks for money, shops and pays. It uses a free model that runs on your computer in [Ollama](https://ollama.com):
 
 ```bash
-cp .env.example .env   # add your ANTHROPIC_API_KEY
 pnpm install && pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
 ```
 

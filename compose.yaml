@@ -46,6 +46,7 @@ services:
     environment:
       AGENTPE_SWITCH_URL: http://switch:8080
       AP2_URL: http://ap2:8110
+      BANK_APP_URL: ${BANK_APP_URL:-http://localhost:5173/bank}
       SIM_ADMIN_TOKEN: ${SIM_ADMIN_TOKEN:-sandbox-admin}
     ports: ['3000:3000']
     depends_on:
