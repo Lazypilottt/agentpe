@@ -11,7 +11,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "201b",
@@ -22,7 +22,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "200",
@@ -33,7 +33,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "228",
@@ -44,7 +44,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "151",
@@ -55,7 +55,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "223",
@@ -66,7 +66,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "md",
@@ -76,8 +76,9 @@
       "publisher": "RBI",
       "kind": "primary",
       "sha256": null,
-      "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "status": "read",
+      "note": "Read on RBI's site. The rules that quote it match it word for word. No SHA-256: the page prints today's date, so it changes daily.",
+      "read": "2026-12-23"
     },
     {
       "id": "sdrp",
@@ -87,8 +88,9 @@
       "publisher": "RBI",
       "kind": "primary",
       "sha256": null,
-      "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "status": "read",
+      "note": "Read on RBI's site. The rules that quote it match it word for word. No SHA-256: the page prints today's date, so it changes daily.",
+      "read": "2026-12-23"
     },
     {
       "id": "rp",
@@ -99,7 +101,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "Host not reachable from the build environment. Named by the secondary sources; open it, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
     },
     {
       "id": "bs",

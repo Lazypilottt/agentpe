@@ -18,7 +18,7 @@ UPI already has ways to let something else pay for you, and each draws the line 
 - **UPI Circle** lets someone or something else pay from your account, within limits. For software that is ₹5,000 a payment and ₹15,000 a month, to shops only.
 - **AutoPay** is for the same bill every month.
 
-A caution about these numbers: they come from notes that quote the NPCI circulars, and none has been checked against the circulars themselves yet. Every rule in the project shows its source and says how sure it is.
+A caution about these numbers: they come from notes that quote the NPCI circulars, and have not been checked against the circulars themselves yet. Every rule in the project shows its source and says how sure it is.
 
 ## The same agent under different rules
 

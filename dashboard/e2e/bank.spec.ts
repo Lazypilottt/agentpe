@@ -127,6 +127,34 @@ test('set up, pause and stop AutoPay, and see a rule explain a refusal', async (
   await expect(allowed).toContainText('No money is set aside');
 });
 
+test('approve the first AutoPay debit, whatever its amount', async ({ page }) => {
+  await signIn(page, 'asha', '1111');
+  const now = Date.parse((await sandbox.admin.get<{ now: string }>('/sim/clock')).now);
+  const first = new Date(now + 5 * 86_400_000).toISOString().slice(0, 10);
+  const setUp = page.getByRole('group').filter({ hasText: 'Set up AutoPay' });
+  await setUp.getByText('Set up AutoPay').click();
+  await setUp.getByLabel('Most it can take each time').fill('499');
+  await setUp.getByLabel('First debit').fill(first);
+  await setUp.getByLabel('Last day').fill('2099-12-31');
+  await setUp.getByLabel('Test PIN').fill('1111');
+  await setUp.getByRole('button', { name: 'Start AutoPay' }).click();
+  await expect(page.getByRole('region', { name: 'What you have allowed' })).toContainText('₹499');
+
+  // An hour before the debit, long after its notice.
+  const due = Date.parse(`${first}T09:00:00+05:30`);
+  await sandbox.admin.post('/sim/clock/advance', {
+    seconds: Math.floor((due - now) / 1000) - 3600,
+  });
+  const waiting = page.getByRole('region', { name: 'Waiting for you' });
+  await expect(waiting).toContainText('The first debit needs your approval.');
+  await waiting.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('dialog').getByLabel('Test PIN').fill('1111');
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(waiting).toContainText('Nothing needs your approval.');
+  await sandbox.admin.post('/sim/clock/advance', { seconds: 3600 });
+  await expect(page.getByRole('region', { name: 'Account' })).toContainText('₹49,501');
+});
+
 test('a reset signs the bank app out instead of leaving it broken', async ({ page }) => {
   await signIn(page, 'asha', '1111');
   await sandbox.admin.post('/sim/reset');

@@ -5,7 +5,7 @@
 Everything that could be built and tested without your accounts, a Mac or a camera is done. These are left, in a good order to do them:
 
 - [ ] **Push the repository to GitHub** so CI runs for the first time. It also builds and tests the iPhone app on a Mac.
-- [ ] **Check the rulebook against NPCI and RBI documents.** Their sites could not be reached from the build machine, so all 31 rules are `secondary`. [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. After a change, run `pnpm rules:docs`.
+- [ ] **Check the remaining rules against NPCI's circulars.** RBI's rules are checked. NPCI's site refuses automated downloads, so open the circulars in a browser: [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. 24 rules are waiting for this. The other 3 are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 - [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
 - [ ] **Build the iPhone app on a Mac (Task 16).** Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Details are in `ios/README.md`.
@@ -241,11 +241,20 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 
 1. **Checks:** 127 switch tests, 98 unit tests and 52 end-to-end tests pass, with lint, types and the rulebook check. The Docker stack starts and passes the same requests CI makes. The 24 tests of the iPhone app's own code pass on Linux, four of them against the real switch.
 2. **Ledger:** it balances after every suite, and after a longer run made for this review: 24 chaos runs with all six kinds of fault, 114 faults in total, and 1,095 journals without a reset. No payment was left pending.
-3. **Rules:** all 31 are enforced and tested, and `RuleCoverageTest` keeps it so. **None is verified yet**, and the README says so.
+3. **Rules:** all of them are enforced and tested, and `RuleCoverageTest` keeps it so. At the time of the review none was verified. See the source check below.
 4. **Look-alikes:** no real logos, colours, names or screens. Every page has the notice.
 5. **Secrets:** a scan of the whole history found only the documented test tokens and the idempotency keys in one report.
 6. **Experimental mode:** off by default, and labelled on every screen, answer and report. Tests check this.
 7. **Not tagged yet.** Three parts of this release have never run where they are meant to: CI on GitHub, the iPhone app in Xcode, and the demo agent with a real model. The last item under **Needs you** says when to tag.
+
+### After Task 18. Rules checked against RBI
+
+- **Built:** RBI's site could be opened for the first time. The four rules that quote it match it word for word and are now `verified`.
+- **Source against default:** RBI says the first transaction under an e-mandate needs additional authentication, which may be combined with registration only if both are processed together. AgentPe let a first AutoPay debit through on the PIN given days earlier. The source wins, so the first debit now asks for the PIN. This is the new rule `autopay.first_debit_requires_afa`, also `verified`.
+- **Files:** `rules/autopay.yaml`, `rules/upi-core.yaml`, `AutoPay.kt`, the bank app's approval list, `docs/open-questions.md` (OQ-9 and OQ-12), `docs/sources/manifest.json`.
+- **Try it:** set up AutoPay in the bank app, then move the clock to the day before the first debit. It appears under "Waiting for you".
+- **Tests:** 130 in the switch, 98 unit tests, 53 end-to-end tests and the iPhone app's 24 pass. With the rule switched off, its tests fail.
+- **Limitations:** NPCI's site answers automated downloads with "Access Denied", so 27 of the 32 rules are still `secondary`. The iPhone app does not list AutoPay debits, so they are approved in the web bank app.
 
 ## Ideas
 

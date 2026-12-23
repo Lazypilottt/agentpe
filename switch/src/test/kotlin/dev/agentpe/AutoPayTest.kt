@@ -17,9 +17,13 @@ class AutoPayTest : SandboxSpec({
     fun debits(id: String) = s.autopay.debits(id, 500).reversed()
     fun statuses(id: String) = debits(id).map { it.status }
     fun balance() = s.people.user(ASHA).availablePaise
+    fun approveLatest(id: String, user: String = ASHA, pin: String = "1111") = s.autopay.approveDebit(user, debits(id).last().id, pin)
+    val insurer = "mer_test-insurer"
 
     test("a monthly mandate over a simulated year debits twelve times on the right dates") {
         val id = mandate(499_00, start = "2026-01-31", end = "2026-12-31")
+        at("2026-01-30T09:00:00")
+        approveLatest(id)
         s.scheduler.advanceTo(ist("2027-01-10T00:00:00"))
         debits(id).map { Instant.parse(it.dueAt).istDate().toString() } shouldContainExactly listOf(
             "2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30",
@@ -33,6 +37,8 @@ class AutoPayTest : SandboxSpec({
     test("each frequency runs the right number of times in a year") {
         val counts = mapOf("daily" to 365, "weekly" to 53, "monthly" to 12, "quarterly" to 4, "yearly" to 1)
         val ids = counts.keys.associateWith { mandate(1_00, start = "2026-01-12", end = "2027-01-11", every = it) }
+        at("2026-01-11T09:00:00")
+        ids.values.forEach { approveLatest(it) }
         s.scheduler.advanceTo(ist("2027-01-12T00:00:00"))
         ids.mapValues { (_, id) -> debits(id).count { it.status == "executed" } } shouldBe counts
         // Every debit has its notice a full day earlier.
@@ -54,38 +60,78 @@ class AutoPayTest : SandboxSpec({
         at("2026-01-14T09:00:00")
         statuses(id) shouldContainExactly listOf("notified")
         s.events.forEntity(id).last().type shouldBe "mandate_debit.notified"
+        approveLatest(id)
         at("2026-01-15T08:59:59.999")
         balance() shouldBe 50_000_00
         at("2026-01-15T09:00:00")
         balance() shouldBe 49_900_00
     }
 
+    test("autopay.first_debit_requires_afa: the first debit waits for the PIN, later ones do not") {
+        val id = mandate(100_00)
+        at("2026-01-15T09:00:00")
+        statuses(id) shouldContainExactly listOf("awaiting_approval")
+        balance() shouldBe 50_000_00
+        shouldThrow<ApiException> { approveLatest(id, pin = "0000") }.failure.code shouldBe "wrong_pin"
+        approveLatest(id).status shouldBe "executed"
+        at("2026-02-15T09:00:00")
+        statuses(id) shouldContainExactly listOf("executed", "executed")
+        balance() shouldBe 49_800_00
+    }
+
+    test("autopay.first_debit_requires_afa: if nobody approves the first debit, the next one counts as the first") {
+        val id = mandate(100_00)
+        at("2026-02-15T09:00:00")
+        statuses(id) shouldContainExactly listOf("lapsed", "awaiting_approval")
+        balance() shouldBe 50_000_00
+    }
+
+    test("autopay.first_debit_requires_afa: a daily mandate asks once, although the second notice goes out before the first debit") {
+        val id = mandate(100_00, every = "daily")
+        at("2026-01-15T09:00:00")
+        debits(id).map { it.status to it.needsApproval } shouldContainExactly listOf("awaiting_approval" to true, "notified" to true)
+        s.autopay.approveDebit(ASHA, debits(id).first().id, "1111")
+        debits(id).last().needsApproval shouldBe false
+        at("2026-01-16T09:00:00")
+        statuses(id) shouldContainExactly listOf("executed", "executed", "notified")
+    }
+
     test("autopay.afa_free_limit: ₹15,000 goes through alone, one paisa more waits for the PIN") {
         val limit = s.rules.paise("autopay.afa_free_limit")
-        val free = mandate(limit)
-        val asks = mandate(limit + 1, to = OTHER)
+        val free = mandate(limit, amount = 1_00)
+        val asks = mandate(limit + 1, to = OTHER, amount = 1_00)
+        at("2026-01-14T09:00:00")
+        listOf(free, asks).forEach { approveLatest(it) }
         at("2026-01-15T09:00:00")
-        statuses(free) shouldContainExactly listOf("executed")
-        statuses(asks) shouldContainExactly listOf("awaiting_approval")
-        balance() shouldBe 50_000_00 - limit
-        val waiting = debits(asks).single().id
+        s.autopay.setNextAmount(GROCER_ID, free, limit)
+        s.autopay.setNextAmount("mer_other-shop", asks, limit + 1)
+        at("2026-02-15T09:00:00")
+        statuses(free) shouldContainExactly listOf("executed", "executed")
+        statuses(asks) shouldContainExactly listOf("executed", "awaiting_approval")
+        balance() shouldBe 50_000_00 - 2_00 - limit
+        val waiting = debits(asks).last().id
         shouldThrow<ApiException> { s.autopay.approveDebit(ASHA, waiting, "0000") }.failure.code shouldBe "wrong_pin"
         shouldThrow<ApiException> { s.autopay.approveDebit(RAVI, waiting, "2222") }.status shouldBe 404
         s.autopay.approveDebit(ASHA, waiting, "1111").status shouldBe "executed"
         shouldThrow<ApiException> { s.autopay.approveDebit(ASHA, waiting, "1111") }.failure.code shouldBe "not_pending"
-        balance() shouldBe 50_000_00 - limit - (limit + 1)
+        balance() shouldBe 50_000_00 - 2_00 - limit - (limit + 1)
     }
 
     test("autopay.afa_free_limit_special: insurers can debit ₹1 lakh alone, one paisa more waits") {
         s.people.addUser("rich", "Rich Testuser", "0000000099", "9999", 5_00_000_00)
         val limit = s.rules.paise("autopay.afa_free_limit_special")
-        fun insure(max: Long) = s.autopay.create("usr_rich", "test-insurer@agentpe", max, null, "yearly", day("2026-01-15"), day("2026-12-31"), "9999").id
+        fun insure(max: Long) = s.autopay.create("usr_rich", "test-insurer@agentpe", max, 1_00, "monthly", day("2026-01-15"), day("2026-12-31"), "9999").id
         val free = insure(limit)
         val asks = insure(limit + 1)
+        at("2026-01-14T09:00:00")
+        listOf(free, asks).forEach { approveLatest(it, "usr_rich", "9999") }
         at("2026-01-15T09:00:00")
-        statuses(free) shouldContainExactly listOf("executed")
-        statuses(asks) shouldContainExactly listOf("awaiting_approval")
-        s.people.user("usr_rich").availablePaise shouldBe 5_00_000_00 - limit
+        s.autopay.setNextAmount(insurer, free, limit)
+        s.autopay.setNextAmount(insurer, asks, limit + 1)
+        at("2026-02-15T09:00:00")
+        statuses(free) shouldContainExactly listOf("executed", "executed")
+        statuses(asks) shouldContainExactly listOf("executed", "awaiting_approval")
+        s.people.user("usr_rich").availablePaise shouldBe 5_00_000_00 - 2_00 - limit
     }
 
     test("a large debit can be approved early, and lapses if nobody approves it") {
@@ -121,7 +167,9 @@ class AutoPayTest : SandboxSpec({
         // The notice went out before the pause, but nothing is debited.
         at("2026-02-14T12:00:00")
         s.autopay.resume(ASHA, id, "1111").status shouldBe "active"
-        // February's notice was due while paused, so that debit is skipped too.
+        // February's notice was due while paused, so that debit is skipped too. March's is then the first.
+        at("2026-03-14T09:00:00")
+        approveLatest(id)
         at("2026-03-15T09:00:00")
         statuses(id) shouldContainExactly listOf("skipped", "skipped", "executed")
         balance() shouldBe 49_900_00
@@ -130,6 +178,7 @@ class AutoPayTest : SandboxSpec({
     test("pausing and resuming after the notice keeps the debit") {
         val id = mandate(100_00)
         at("2026-01-14T12:00:00")
+        approveLatest(id)
         s.autopay.pause(ASHA, id, "1111")
         s.autopay.resume(ASHA, id, "1111")
         at("2026-01-15T09:00:00")
@@ -153,6 +202,7 @@ class AutoPayTest : SandboxSpec({
         s.autopay.setNextAmount(GROCER_ID, id, 1_000_00).nextAmountPaise shouldBe 1_000_00
         at("2026-01-14T09:00:00")
         shouldThrow<ApiException> { s.autopay.setNextAmount(GROCER_ID, id, 1_00) }.failure.code shouldBe "already_notified"
+        approveLatest(id)
         at("2026-01-15T09:00:00")
         balance() shouldBe 49_000_00
     }
@@ -160,6 +210,8 @@ class AutoPayTest : SandboxSpec({
     test("a debit without enough money fails once and the mandate goes on") {
         val id = mandate(14_000_00)
         s.payments.pay(ASHA, GROCER, 40_000_00, "1111", null, null)
+        at("2026-01-14T09:00:00")
+        approveLatest(id)
         at("2026-01-15T09:00:00")
         s.payments.view(debits(id).single().txnId!!).failure?.code shouldBe "insufficient_funds"
         s.autopay.view(id).status shouldBe "active"

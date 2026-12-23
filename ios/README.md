@@ -24,7 +24,7 @@ To watch an agent shop, give one the [payment tools](../docs/bridges.md#payment-
 
 When a software or AI agent needs a tap, the app signs the proof described under [Proof of a user action](../docs/api.md#proof-of-a-user-action). The key is made on the phone, stays in memory and is gone after signing out.
 
-Setting money aside, linking agents and AutoPay are set up in the web bank app at `http://localhost:5173/bank`.
+Setting money aside, linking agents and AutoPay are set up in the web bank app at `http://localhost:5173/bank`. AutoPay debits that need your approval are approved there too.
 
 ## Tests
 

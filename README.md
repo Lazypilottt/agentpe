@@ -51,7 +51,7 @@ You can also make payments fail yourself, such as one that succeeds after its an
 
 Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level, and the switch reads its limits from there. [docs/rules.md](docs/rules.md) is the same list to read.
 
-**None of the 31 rules has been checked against the original NPCI or RBI document yet.** They come from notes that quote those documents, and each one names the clause to check. What the sources leave unclear is in the [open questions](docs/open-questions.md), with the reading AgentPe uses.
+**Only 5 of the 32 rules have been checked against the original document**, all on RBI's site. The other 27 come from notes that quote NPCI's circulars or from press reports, and each one names what to check. What the sources leave unclear is in the [open questions](docs/open-questions.md), with the reading AgentPe uses.
 
 ## Limits
 

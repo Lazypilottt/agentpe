@@ -125,7 +125,7 @@ A token works once, for exactly that amount, and for 15 minutes. If a delegation
 | `POST /autopay/mandates`                         | user     | `merchant_vpa`, `max_amount_paise`, `amount_paise?`, `frequency`, `start_date`, `end_date`, `pin`, `note?` |
 | `POST /autopay/mandates/{id}/pause`              | user     | `pin`. Also `/resume` and `/revoke`.                                                                       |
 | `POST /autopay/mandates/{id}/next-amount`        | merchant | `amount_paise`, until the notice for the next debit goes out                                               |
-| `POST /autopay/debits/{id}/approve`              | user     | `pin`, for debits over the limit                                                                           |
+| `POST /autopay/debits/{id}/approve`              | user     | `pin`, for the first debit and for debits over the limit                                                   |
 | `GET /autopay/mandates`, `/{id}`, `/{id}/debits` | any      |                                                                                                            |
 
 ## Events and webhooks

@@ -2,10 +2,10 @@
 
 # Rules and sources
 
-These are the 31 limits the switch enforces. Each one has its value, the sentence it comes from, and where that sentence was read. An error names the rule that stopped a payment, so you can look it up here.
+These are the 32 limits the switch enforces. Each one has its value, the sentence it comes from, and where that sentence was read. An error names the rule that stopped a payment, so you can look it up here.
 
-- **Verified** means the value was checked against an NPCI or RBI document. 0 of 31 are.
-- **Secondary** means it comes from notes or press that quote the document. 31 of 31 are. Check these before you rely on them.
+- **Verified** means the value was checked against an NPCI or RBI document. 5 of 32 are.
+- **Secondary** means it comes from notes or press that quote the document. 27 of 32 are. Check these before you rely on them.
 
 AgentPe is an independent simulator, not affiliated with NPCI or any bank, and this page is not compliance advice.
 
@@ -13,23 +13,31 @@ AgentPe is an independent simulator, not affiliated with NPCI or any bank, and t
 
 ### `autopay.afa_free_limit`
 
-Largest recurring debit that needs no additional factor of authentication. **₹15,000** (secondary)
+Largest recurring debit that needs no additional factor of authentication. **₹15,000** (verified)
 
 > All recurring transactions may be authorised without AFA up to ₹15,000/- per transaction. Transactions above this amount shall be subject to AFA.
 
 - Applies to: execution
-- Source: [upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), AFA thresholds (a)
+- Source: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026, para 8(a)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), read 2026-12-23
 
 ### `autopay.afa_free_limit_special`
 
-Largest recurring debit without additional authentication for insurance premiums, mutual fund subscriptions and credit card bills. **₹1,00,000** (secondary)
+Largest recurring debit without additional authentication for insurance premiums, mutual fund subscriptions and credit card bills. **₹1,00,000** (verified)
 
 > Payment of insurance premiums, subscription to mutual funds, and credit card bill payments may be made without AFA up to ₹1,00,000/- per transaction.
 
 - Applies to: execution, insurance, mutual funds, credit card bill
-- Source: [upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), AFA thresholds (b)
+- Source: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026, para 8(b)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), read 2026-12-23
+
+### `autopay.first_debit_requires_afa`
+
+The first debit under a mandate needs an additional factor of authentication, unless it happens together with registration. **Yes** (verified)
+
+> The first transaction under an e-mandate shall require AFA validation. If the first transaction is processed along with registration of the e-mandate, then AFA validation may be combined.
+
+- Applies to: execution
+- Source: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026, para 5(a)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), read 2026-12-23
+- Not settled: OQ-9 in the [open questions](open-questions.md)
 
 ### `autopay.payer_operations_require_pin`
 
@@ -40,17 +48,15 @@ Creating, pausing, resuming and revoking a mandate from the payer's side needs t
 - Applies to: mandate
 - Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-223/2025-26, 7 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
 - To check against: [NPCI/UPI/OC-223/2025-26, 7 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf), Payer-initiated operations
-- Not settled: OQ-9 in the [open questions](open-questions.md)
 
 ### `autopay.pre_debit_notice`
 
-The user is told about a recurring debit at least this long before it happens. **24 hours** (secondary)
+The user is told about a recurring debit at least this long before it happens. **24 hours** (verified)
 
 > An issuer shall send a pre-transaction notification to the customer, at least 24 hours prior to the actual charge / debit.
 
 - Applies to: execution
-- Source: [upi-agent-conformance research notes, quoting RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), Para 6(a)
+- Source: [RBI/DPSS/2026-27/396, Digital Payments - E-mandate Framework, 2026, 21 Apr 2026, para 6(a)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13374), read 2026-12-23
 
 ## UPI Reserve Pay (Single Block Multiple Debits)
 
@@ -298,13 +304,12 @@ Under partial delegation the primary user completes every payment with their PIN
 
 ### `upi.per_txn_cap`
 
-Most a single ordinary pay, collect or partial-delegation payment can move. **₹1,00,000** (secondary)
+Most a single ordinary pay, collect or partial-delegation payment can move. **₹1,00,000** (verified)
 
 > At present, the transaction amount for UPI, covering both Person to Person (P2P) and Person to Merchant payments (P2M), is capped at ₹1 lakh except for specific use cases of P2M payments which have higher limits
 
 - Applies to: pay, collect, circle partial
-- Source: [upi-agent-conformance research notes, quoting RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60178), Item 5
+- Source: [RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025, item 5](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60178), read 2026-12-23
 - Not settled: OQ-12 in the [open questions](open-questions.md)
 
 ## Reported agent registry (experimental)

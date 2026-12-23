@@ -144,7 +144,7 @@ class AutoPay(
         view(id)
     }
 
-    /** The extra authentication a large debit needs. It can be given as soon as the notice arrives. */
+    /** The extra authentication that the first debit and every large one need. It can be given as soon as the notice arrives. */
     fun approveDebit(userId: String, debitId: String, pin: String): MandateDebitView = store.tx {
         val mandateId = MandateDebits.selectAll().where { MandateDebits.id eq debitId }.firstOrNull()?.get(MandateDebits.mandateId) ?: notFound("debit")
         val mandate = locked(mandateId)
@@ -250,13 +250,23 @@ class AutoPay(
             it[mandateId] = row[Mandates.id]
             it[MandateDebits.status] = status
             it[amount] = row[Mandates.nextAmount]
-            it[needsApproval] = row[Mandates.nextAmount] > freeLimit(row[Mandates.merchantVpa])
+            it[needsApproval] = needsApproval(row, row[Mandates.nextAmount])
             it[dueAt] = due
             it[notifiedAt] = notified
             it[MandateDebits.reason] = reason
         }
         logDebit(id)
     }
+
+    /**
+     * The PIN given when the mandate was created covers a first debit only if both happen together. Here the notice puts a
+     * day or more between them, so the first debit needs the PIN too.
+     */
+    private fun needsApproval(mandate: ResultRow, amount: Long): Boolean =
+        amount > freeLimit(mandate[Mandates.merchantVpa]) || (rules.flag("autopay.first_debit_requires_afa") && !hasDebited(mandate[Mandates.id]))
+
+    private fun hasDebited(id: String): Boolean =
+        !MandateDebits.selectAll().where { (MandateDebits.mandateId eq id) and (MandateDebits.status eq MandateDebitStatus.EXECUTED) }.empty()
 
     /** The most this merchant can debit without extra authentication. */
     private fun freeLimit(merchantVpa: String): Long {
@@ -272,6 +282,11 @@ class AutoPay(
             ),
         )
         changeDebit(debit[MandateDebits.id], MandateDebitStatus.EXECUTED, txnId = txn.id)
+        // A daily mandate announces its second debit before the first is approved, so look at that one again.
+        MandateDebits.selectAll().where { (MandateDebits.mandateId eq mandate[Mandates.id]) and (MandateDebits.status eq MandateDebitStatus.NOTIFIED) }
+            .toList().forEach { next ->
+                MandateDebits.update({ MandateDebits.id eq next[MandateDebits.id] }) { it[needsApproval] = needsApproval(mandate, next[amount]) }
+            }
     }
 
     // Records

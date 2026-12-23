@@ -87,7 +87,11 @@ export function Waiting({ session }: { session: Session }) {
           <Item
             key={debit.id}
             title={`${mandate.merchant_name} will take ${rupees(debit.amount_paise)} on ${formatShort(debit.due_at)}`}
-            detail={`Debits over ${rupees(mandate.approval_above_paise)} need your approval each time.`}
+            detail={
+              debit.amount_paise > mandate.approval_above_paise
+                ? `Debits over ${rupees(mandate.approval_above_paise)} need your approval each time.`
+                : `The first debit needs your approval. Later ones up to ${rupees(mandate.approval_above_paise)} do not.`
+            }
             until={debit.approve_by}
           >
             <Action
