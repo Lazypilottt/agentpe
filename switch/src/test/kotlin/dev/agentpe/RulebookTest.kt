@@ -4,18 +4,12 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.testing.testApplication
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
-
-val rulesDir: Path = Path.of(System.getenv("RULES_DIR") ?: "../rules")
 
 class RulebookTest : FunSpec({
     fun copyWith(edit: (String) -> String): Path {
@@ -47,14 +41,5 @@ class RulebookTest : FunSpec({
     test("refuses an empty folder and a wrong unit") {
         shouldThrow<RulebookException> { Rulebook.load(Files.createTempDirectory("empty")) }
         shouldThrow<RulebookException> { Rulebook.load(rulesDir).days("reserve.block.max_amount") }
-    }
-
-    test("answers /healthz") {
-        testApplication {
-            application { switchModule(Rulebook.load(rulesDir)) }
-            val response = client.get("/healthz")
-            response.status shouldBe HttpStatusCode.OK
-            response.bodyAsText() shouldContain "not affiliated"
-        }
     }
 })

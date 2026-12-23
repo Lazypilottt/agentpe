@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# AgentPe command line. Run from anywhere: ./agentpe ledger verify
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "${1:-}" in
+  ledger | serve)
+    [ -x "$root/switch/build/install/agentpe-switch/bin/agentpe-switch" ] || (cd "$root/switch" && ./gradlew -q installDist)
+    export RULES_DIR="${RULES_DIR:-$root/rules}"
+    exec "$root/switch/build/install/agentpe-switch/bin/agentpe-switch" "$@"
+    ;;
+  *)
+    echo "Usage: agentpe serve | ledger verify" >&2
+    exit 2
+    ;;
+esac

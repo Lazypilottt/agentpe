@@ -1,15 +1,38 @@
 package dev.agentpe
 
-import io.ktor.serialization.kotlinx.json.json
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
-import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.response.respond
+import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
+import io.ktor.server.request.receiveText
+import io.ktor.server.response.header
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
+import io.ktor.server.sse.SSE
+import io.ktor.server.sse.sse
+import io.ktor.sse.ServerSentEvent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import org.slf4j.LoggerFactory
+import java.time.Duration
+import java.time.Instant
+import java.time.format.DateTimeParseException
 
 val AppJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
@@ -22,9 +45,259 @@ const val NOTICE = "Independent simulator, not affiliated with NPCI or any bank.
 @Serializable
 data class Health(val status: String, val notice: String, val rules: Int)
 
-fun Application.switchModule(rules: Rulebook) {
-    install(ContentNegotiation) { json(AppJson) }
-    routing {
-        get("/healthz") { call.respond(Health("ok", NOTICE, rules.rules.size)) }
+@Serializable
+data class ClockView(val now: String, val timeZone: String, val frozen: Boolean)
+
+@Serializable
+data class SignInBody(val vpa: String, val pin: String)
+
+@Serializable
+data class SignInView(val token: String, val user: UserView)
+
+@Serializable
+data class PayBody(val payeeVpa: String, val amountPaise: Long, val pin: String, val clientRef: String? = null, val note: String? = null)
+
+@Serializable
+data class CollectBody(val payerVpa: String, val amountPaise: Long, val clientRef: String? = null, val note: String? = null, val expiresInMinutes: Long = 30)
+
+@Serializable
+data class PinBody(val pin: String)
+
+@Serializable
+class EmptyBody
+
+@Serializable
+data class RefundBody(val originalTxnId: String, val amountPaise: Long? = null, val note: String? = null)
+
+@Serializable
+data class AdvanceBody(val seconds: Long? = null, val to: String? = null)
+
+@Serializable
+data class FreezeBody(val frozen: Boolean)
+
+@Serializable
+data class BankBody(val up: Boolean)
+
+@Serializable
+data class SettleBody(val outcome: String)
+
+@Serializable
+data class WebhookBody(val url: String? = null)
+
+@Serializable
+data class NewUserBody(val handle: String, val name: String, val mobile: String, val pin: String, val balancePaise: Long, val closedUserGroup: Boolean = false)
+
+@Serializable
+data class NewMerchantBody(val handle: String, val name: String, val category: String = "general", val webhookUrl: String? = null)
+
+@Serializable
+data class NewMerchantView(val merchant: MerchantView, val apiKey: String, val webhookSecret: String)
+
+/** The answer to a payment request, named after UPI's response message. */
+@Serializable
+data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
+
+fun paymentReply(txn: TransactionView, msg: String = "RespPay"): Reply = when (txn.status) {
+    "success", "late_success" -> Reply.ok(RespPay(msg, "SUCCESS", txn))
+    "failed", "reversed" -> Reply.ok(RespPay(msg, "FAILURE", txn, txn.failure), 422)
+    else -> Reply.ok(RespPay(msg, "PENDING", txn), 202)
+}
+
+/** One API call: who made it and what they sent. */
+class Call(val who: Principal?, val body: JsonObject, private val call: ApplicationCall) {
+    fun path(name: String): String = call.parameters[name] ?: badRequest("Missing $name.")
+    fun query(name: String): String? = call.request.queryParameters[name]
+    fun limit(default: Int = 50): Int = (query("limit")?.toIntOrNull() ?: default).coerceIn(1, 200)
+
+    inline fun <reified T> read(): T = try {
+        AppJson.decodeFromJsonElement(body)
+    } catch (e: SerializationException) {
+        // The rest of the message can repeat the request, PIN included.
+        badRequest(e.message.orEmpty().lineSequence().first())
     }
+
+    fun user(): String = (who as? Principal.User)?.id ?: denied("a person signed in to the bank app")
+    fun merchant(): String = (who as? Principal.Merchant)?.id ?: denied("a merchant API key")
+    fun admin() { if (who != Principal.Admin) denied("the sandbox admin token") }
+
+    fun denied(needed: String): Nothing =
+        if (who == null) throw ApiException(401, Failure("unauthorized", "This call needs $needed.")) else forbidden("This call needs $needed.")
+}
+
+class Router(private val sandbox: Sandbox) {
+    suspend fun respond(call: ApplicationCall, write: Boolean, needsKey: Boolean, handler: (Call) -> Reply) {
+        val reply = try {
+            val text = if (write) call.receiveText() else ""
+            withContext(Dispatchers.IO) { answer(call, text, write && needsKey, handler) }
+        } catch (e: ApiException) {
+            Reply.ok(ErrorBody(e.failure), e.status)
+        }
+        if (reply.replayed) call.response.header("Idempotent-Replayed", "true")
+        call.respondText(reply.body.toString(), ContentType.Application.Json, HttpStatusCode.fromValue(reply.status))
+    }
+
+    private fun answer(call: ApplicationCall, text: String, needsKey: Boolean, handler: (Call) -> Reply): Reply {
+        val token = call.request.headers["Authorization"]?.removePrefix("Bearer ")
+        val who = token?.let { sandbox.auth.resolve(it) ?: throw ApiException(401, Failure("unauthorized", "That token is not valid.")) }
+        val body = try {
+            if (text.isBlank()) JsonObject(emptyMap()) else AppJson.parseToJsonElement(text) as? JsonObject ?: badRequest("Send a JSON object.")
+        } catch (_: SerializationException) {
+            badRequest("The body is not valid JSON.")
+        }
+        val request = Call(who, body, call)
+        if (!needsKey) return handler(request)
+        if (who == null) request.denied("a token")
+        val key = call.request.headers["Idempotency-Key"]
+        if (key.isNullOrBlank() || key.length > 200) badRequest("Send an Idempotency-Key header.", "idempotency_key_required")
+        val fingerprint = sha256Hex("${call.request.httpMethod.value} ${call.request.path()} ${JsonObject(body - "pin")}")
+        return sandbox.idempotency.run(who, key, fingerprint) { handler(request) }
+    }
+
+    fun read(route: Route, path: String, handler: (Call) -> Reply) = route.get(path) { respond(call, write = false, needsKey = false, handler) }
+    fun write(route: Route, path: String, needsKey: Boolean = true, handler: (Call) -> Reply) = route.post(path) { respond(call, write = true, needsKey, handler) }
+    fun replace(route: Route, path: String, handler: (Call) -> Reply) = route.put(path) { respond(call, write = true, needsKey = true, handler) }
+}
+
+private val log = LoggerFactory.getLogger("dev.agentpe.Api")
+
+fun Application.switchModule(sandbox: Sandbox) {
+    install(SSE)
+    install(StatusPages) {
+        exception<BadRequestException> { call, _ -> call.respondError(400, Failure("invalid_request", "The request could not be read.")) }
+        exception<Throwable> { call, cause ->
+            log.error("Unexpected error on ${call.request.path()}", cause)
+            call.respondError(500, Failure("internal_error", "Something went wrong in the simulator."))
+        }
+        status(HttpStatusCode.NotFound) { call, _ -> call.respondError(404, Failure("not_found", "No such path.")) }
+    }
+    val router = Router(sandbox)
+    routing {
+        coreRoutes(router, sandbox)
+        simRoutes(router, sandbox)
+    }
+}
+
+private suspend fun ApplicationCall.respondError(status: Int, failure: Failure) =
+    respondText(AppJson.encodeToString(ErrorBody(failure)), ContentType.Application.Json, HttpStatusCode.fromValue(status))
+
+private fun Route.coreRoutes(on: Router, s: Sandbox) {
+    on.read(this, "/healthz") { Reply.ok(Health("ok", NOTICE, s.rules.rules.size)) }
+    on.read(this, "/rules") { Reply.ok(s.rules.rules.values.toList()) }
+
+    // Signing in creates a session and moves nothing, so it takes no idempotency key.
+    on.write(this, "/auth/sign-in", needsKey = false) { c ->
+        val body = c.read<SignInBody>()
+        val (token, userId) = s.auth.signIn(body.vpa, body.pin)
+        Reply.ok(SignInView(token, s.people.user(userId)))
+    }
+    on.read(this, "/me") { c -> Reply.ok(s.people.user(c.user())) }
+    on.read(this, "/me/transactions") { c -> Reply.ok(s.payments.list(c.limit(), userId = c.user())) }
+    on.read(this, "/me/collects") { c -> Reply.ok(s.payments.collectsFor(c.user())) }
+
+    on.write(this, "/upi/ReqPay") { c ->
+        val b = c.read<PayBody>()
+        paymentReply(s.payments.pay(c.user(), b.payeeVpa, b.amountPaise, b.pin, b.clientRef, b.note))
+    }
+    on.write(this, "/upi/ReqCollect") { c ->
+        val b = c.read<CollectBody>()
+        val (type, id) = when (val who = c.who) {
+            is Principal.Merchant -> "merchant" to who.id
+            is Principal.User -> "user" to who.id
+            else -> c.denied("a merchant API key or a person signed in to the bank app")
+        }
+        Reply.ok(s.payments.requestCollect(type, id, b.payerVpa, b.amountPaise, b.clientRef, b.note, b.expiresInMinutes), 201)
+    }
+    on.read(this, "/upi/collects/{id}") { c -> Reply.ok(s.payments.collect(c.path("id"))) }
+    on.write(this, "/upi/collects/{id}/approve") { c -> paymentReply(s.payments.approveCollect(c.user(), c.path("id"), c.read<PinBody>().pin)) }
+    on.write(this, "/upi/collects/{id}/decline") { c -> Reply.ok(s.payments.declineCollect(c.user(), c.path("id"))) }
+    on.write(this, "/upi/ReqRefund") { c ->
+        val b = c.read<RefundBody>()
+        paymentReply(s.payments.refund(c.merchant(), b.originalTxnId, b.amountPaise, b.note), "RespRefund")
+    }
+    on.read(this, "/upi/ReqChkTxn/{id}") { c ->
+        val txn = s.payments.view(c.path("id"))
+        // A status check that finds a failed payment has itself succeeded.
+        Reply.ok(paymentReply(txn, "RespChkTxn").body)
+    }
+
+    on.read(this, "/transactions") { c -> Reply.ok(s.payments.list(c.limit(), clientRef = c.query("client_ref"))) }
+    on.read(this, "/transactions/{id}") { c -> Reply.ok(s.payments.view(c.path("id"))) }
+    on.read(this, "/transactions/{id}/events") { c -> Reply.ok(s.events.forTransaction(c.path("id"))) }
+    on.read(this, "/transactions/{id}/journals") { c -> Reply.ok(s.ledger.journals(txnId = c.path("id"))) }
+    on.read(this, "/events") { c ->
+        Reply.ok(c.query("after")?.toLongOrNull()?.let { s.events.after(it, limit = c.limit()) } ?: s.events.recent(c.limit()))
+    }
+    on.read(this, "/entities/{id}/events") { c -> Reply.ok(s.events.forEntity(c.path("id"))) }
+    on.read(this, "/ledger/journals") { c -> Reply.ok(s.ledger.journals(limit = c.limit())) }
+    on.read(this, "/ledger/verify") { Reply.ok(s.ledger.verify()) }
+
+    /** Live events. Someone signed in to the bank app sees only their own. */
+    sse("/events/stream") {
+        val token = call.request.headers["Authorization"]?.removePrefix("Bearer ")
+        val who = token?.let { withContext(Dispatchers.IO) { s.auth.resolve(it) } }
+        val userId = (who as? Principal.User)?.id
+        var last = call.request.headers["Last-Event-ID"]?.toLongOrNull()
+            ?: call.request.queryParameters["after"]?.toLongOrNull()
+            ?: withContext(Dispatchers.IO) { s.events.lastId() }
+        send(ServerSentEvent(comments = "connected"))
+        var quiet = 0
+        while (true) {
+            val batch = withContext(Dispatchers.IO) { s.events.after(last, userId) }
+            for (event in batch) {
+                send(ServerSentEvent(data = AppJson.encodeToString(event), id = event.id.toString()))
+                last = event.id
+            }
+            quiet = if (batch.isEmpty()) quiet + 1 else 0
+            if (quiet == 60) { send(ServerSentEvent(comments = "still here")); quiet = 0 }
+            delay(250)
+        }
+    }
+}
+
+private fun Route.simRoutes(on: Router, s: Sandbox) {
+    fun clock() = ClockView(s.clock.now().toString(), IST.id, s.clock.frozen)
+
+    on.read(this, "/sim/clock") { Reply.ok(clock()) }
+    on.write(this, "/sim/clock/advance") { c ->
+        c.admin()
+        val b = c.read<AdvanceBody>()
+        val target = when {
+            b.seconds != null -> s.clock.now().plus(Duration.ofSeconds(b.seconds))
+            b.to != null -> try { Instant.parse(b.to) } catch (_: DateTimeParseException) { badRequest("to must look like 2026-01-31T18:30:00Z.") }
+            else -> badRequest("Send seconds or to.")
+        }
+        if (target > s.clock.now().plus(Duration.ofDays(3660))) badRequest("The clock can move at most 10 years at a time.")
+        s.scheduler.advanceTo(target)
+        Reply.ok(clock())
+    }
+    on.write(this, "/sim/clock/freeze") { c -> c.admin(); s.clock.freeze(c.read<FreezeBody>().frozen); Reply.ok(clock()) }
+    on.read(this, "/sim/flags") { Reply.ok(s.clock.flags) }
+    on.replace(this, "/sim/flags") { c ->
+        c.admin()
+        // Only the switches that were sent change.
+        val current = AppJson.parseToJsonElement(AppJson.encodeToString(s.clock.flags)) as JsonObject
+        val next = try { AppJson.decodeFromJsonElement<SimFlags>(JsonObject(current + c.body)) } catch (e: SerializationException) { badRequest(e.message.orEmpty().lineSequence().first()) }
+        s.clock.setFlags(next)
+        Reply.ok(next)
+    }
+    on.read(this, "/sim/users") { Reply.ok(s.people.users()) }
+    on.write(this, "/sim/users") { c ->
+        c.admin()
+        val b = c.read<NewUserBody>()
+        Reply.ok(s.people.addUser(b.handle, b.name, b.mobile, b.pin, b.balancePaise, closedUserGroup = b.closedUserGroup), 201)
+    }
+    on.read(this, "/sim/merchants") { Reply.ok(s.people.merchants()) }
+    on.write(this, "/sim/merchants") { c ->
+        c.admin()
+        val b = c.read<NewMerchantBody>()
+        val key = newSecret("mk_")
+        val secret = newSecret("whsec_")
+        Reply.ok(NewMerchantView(s.people.addMerchant(b.handle, b.name, b.category, key, secret, b.webhookUrl), key, secret), 201)
+    }
+    on.replace(this, "/sim/merchants/{id}/webhook") { c -> c.admin(); Reply.ok(s.people.setWebhook(c.path("id"), c.read<WebhookBody>().url)) }
+    on.read(this, "/sim/banks") { Reply.ok(s.people.banks()) }
+    on.replace(this, "/sim/banks/{id}") { c -> c.admin(); Reply.ok(s.people.setBankUp(c.path("id"), c.read<BankBody>().up)) }
+    on.write(this, "/sim/transactions/{id}/settle") { c -> c.admin(); Reply.ok(s.payments.finish(c.path("id"), c.read<SettleBody>().outcome)) }
+    // Resetting removes the idempotency keys as well, so it cannot take one.
+    on.write(this, "/sim/reset", needsKey = false) { c -> c.admin(); s.reset(); Reply.ok(clock()) }
 }

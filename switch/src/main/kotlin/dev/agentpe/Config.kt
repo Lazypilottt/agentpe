@@ -10,6 +10,9 @@ data class Config(
     val databasePassword: String,
     val rulesDir: Path,
     val adminToken: String,
+    val grocerApiKey: String,
+    val grocerWebhookSecret: String,
+    val grocerWebhookUrl: String?,
 ) {
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()) = Config(
@@ -19,6 +22,9 @@ data class Config(
             databasePassword = env["DATABASE_PASSWORD"] ?: "agentpe",
             rulesDir = Path.of(env["RULES_DIR"] ?: "../rules"),
             adminToken = env["SIM_ADMIN_TOKEN"] ?: DEV_ADMIN_TOKEN,
+            grocerApiKey = env["DEMO_GROCER_API_KEY"] ?: "mk_sandbox_demo_grocer",
+            grocerWebhookSecret = env["DEMO_GROCER_WEBHOOK_SECRET"] ?: "whsec_sandbox_demo_grocer",
+            grocerWebhookUrl = env["DEMO_GROCER_WEBHOOK_URL"],
         )
 
         const val DEV_ADMIN_TOKEN = "sandbox-admin"

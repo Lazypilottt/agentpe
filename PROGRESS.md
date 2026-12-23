@@ -28,6 +28,20 @@
 - **Choices:** Exposed instead of jOOQ, because it needs no code generation against a running database, so a fresh clone builds with one command.
 - **Limitations:** GitHub Actions has not run yet; that needs the repository to be pushed.
 
+### Task 3. Core switch
+
+- **Built:** accounts, a double-entry ledger, pay, collect, refunds, reversals, idempotency, a simulated clock with a scheduler, PIN checks with lockout, signed webhooks, an event log and a live event stream.
+- **Files:** `switch/src/`, `agentpe` (command line).
+- **Try it:** `./agentpe serve`, then `./agentpe ledger verify`.
+- **Tests:** 26 passing. Property tests cover random sequences of payments, collects, refunds, bank failures and replays, and many payments at once.
+- **Rules covered:** `upi.per_txn_cap`.
+- **Choices:**
+  - PostgreSQL itself refuses edits to the ledger and journals that do not sum to zero.
+  - Balances are stored for speed and checked against the ledger by `ledger verify`.
+  - `failed` means no money moved. `reversed` means the payer was debited and got it back.
+  - A replay returns the first answer, including refusals.
+- **Found by tests:** two payments at the same moment could deadlock through foreign-key locks. Accounts are now locked first, in a fixed order.
+
 ## Ideas
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.
