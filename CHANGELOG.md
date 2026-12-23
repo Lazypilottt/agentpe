@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+Failures on purpose, a test pack, an iPhone app and a sandbox that can go online.
 
 - Chaos mode: seeded, replayable failures (late success, repeated webhooks, a bank that is down, a block that runs out, a permission stopped between payments, slow status checks).
 - Test pack: `./agentpe test --agent <command or MCP address>` runs an agent through 15 scenarios and writes a report in Markdown and JSON.

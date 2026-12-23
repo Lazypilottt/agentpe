@@ -2,12 +2,17 @@
 
 ## Needs you
 
-- [ ] **Check the rulebook against NPCI and RBI documents.** Their sites were not reachable from the build machine, so all rules are `secondary`. The list of documents, with links, is in `docs/sources/manifest.json`; each rule's `primary_ref` names the clause.
-- [ ] **Push the repository to GitHub** so CI can run for the first time.
+Everything that could be built and tested without your accounts, a Mac or a camera is done. These are left, in a good order to do them:
+
+- [ ] **Push the repository to GitHub** so CI runs for the first time. It also builds and tests the iPhone app on a Mac.
+- [ ] **Check the rulebook against NPCI and RBI documents.** Their sites could not be reached from the build machine, so all 31 rules are `secondary`. [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. After a change, run `pnpm rules:docs`.
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 - [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
-- [ ] **Build the iPhone app on a Mac (Task 16).** It could only be checked on Linux, so Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Once the repository is on GitHub, the `ios` job in CI also builds and tests it. Details are in `ios/README.md`.
-- [ ] **Put the public sandbox online (Task 17).** This needs your Fly.io, Neon and GitHub accounts and costs about $31 a month. [`docs/hosting.md`](docs/hosting.md) has the steps: create the database and a deploy token, add six secrets and two variables on GitHub, then run the **Deploy** workflow. Afterwards, add the address to the README and `docs/quick-start.md`.
+- [ ] **Build the iPhone app on a Mac (Task 16).** Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Details are in `ios/README.md`.
+- [ ] **Put the public sandbox online (Task 17).** This needs your Fly.io, Neon and GitHub accounts and costs about $31 a month. [`docs/hosting.md`](docs/hosting.md) has the steps. Afterwards, add the address to the README and `docs/quick-start.md`.
+- [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
+- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) has one section to fill in from the demo agent's report. Write the posts from the finished article.
+- [ ] **Tag v1.0.0** when CI is green, the iPhone app builds and the demo agent's report is in: `git tag -a v1.0.0 -m "v1.0.0"`.
 
 ## Task log
 
@@ -225,6 +230,22 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
   - The limits are off unless they are set, so a local sandbox never refuses the test pack or a chaos run.
   - The nightly reset is a GitHub workflow, so the switch needs no timer of its own and you can also start it by hand.
 - **Limitations:** visitors share the test accounts and can see what others type.
+
+### Task 18. Release v1.0 and the final review
+
+- **Built:** the final README, a script for the demo video, a draft of the article, version 1.0.0 and its changelog.
+- **Files:** `README.md`, `docs/demo-script.md`, `docs/blog-draft.md`, `CHANGELOG.md`.
+- **Tried:** the video's second and third scenes were run with the payment tools and no language model. The lost answer led to one late success, and the stopped block refused the next payment.
+
+**Final review**
+
+1. **Checks:** 127 switch tests, 98 unit tests and 52 end-to-end tests pass, with lint, types and the rulebook check. The Docker stack starts and passes the same requests CI makes. The 24 tests of the iPhone app's own code pass on Linux, four of them against the real switch.
+2. **Ledger:** it balances after every suite, and after a longer run made for this review: 24 chaos runs with all six kinds of fault, 114 faults in total, and 1,095 journals without a reset. No payment was left pending.
+3. **Rules:** all 31 are enforced and tested, and `RuleCoverageTest` keeps it so. **None is verified yet**, and the README says so.
+4. **Look-alikes:** no real logos, colours, names or screens. Every page has the notice.
+5. **Secrets:** a scan of the whole history found only the documented test tokens and the idempotency keys in one report.
+6. **Experimental mode:** off by default, and labelled on every screen, answer and report. Tests check this.
+7. **Not tagged yet.** Three parts of this release have never run where they are meant to: CI on GitHub, the iPhone app in Xcode, and the demo agent with a real model. The last item under **Needs you** says when to tag.
 
 ## Ideas
 

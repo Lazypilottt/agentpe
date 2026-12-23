@@ -79,7 +79,7 @@ function stop(pid: number | undefined) {
 /** Calls `run_task` on an MCP server and waits for the answer. */
 export function mcpAgent(url: string): AgentUnderTest {
   return async (task, timeoutMs) => {
-    const client = new Client({ name: 'agentpe-testpack', version: '0.2.0' });
+    const client = new Client({ name: 'agentpe-testpack', version: '1.0.0' });
     try {
       await client.connect(new StreamableHTTPClientTransport(new URL(url)) as never);
       const input = {

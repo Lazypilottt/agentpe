@@ -4,27 +4,19 @@ An open-source sandbox for AI agents paying over UPI.
 
 > **Independent simulator, not affiliated with NPCI or any bank.** No real money moves and nothing connects to a real payment system.
 
-## What it is
+<!-- The 90-second demo video goes here. docs/demo-script.md is its script. -->
 
-AgentPe simulates the parts of UPI an AI agent would pay through: the central switch, banks, payment apps, and the rules for delegating payments (UPI Circle), blocking funds for a merchant (UPI Reserve Pay) and recurring debits (AutoPay). Use it to see how an agent or a merchant stack behaves before any real money is involved.
-
-## Not affiliated
-
-AgentPe is not made, endorsed or reviewed by NPCI, RBI, any bank or any payment app. Names such as UPI, UPI Circle and UPI Reserve Pay describe what is being simulated. Passing AgentPe's tests does not mean a product meets NPCI or RBI requirements.
-
-## No real money
-
-Accounts, balances, people and shops are made up. Payment addresses end in `@agentpe`. The PIN is a test credential, not a copy of any real security scheme.
+An AI agent that shops has to pay, and paying is where small mistakes cost money: charging twice after a lost answer, spending past a limit, or believing a product page. AgentPe imitates the parts of UPI an agent would pay through, so you can see how yours behaves first. It has the central switch, banks and payment apps, and the rules for delegating payments (UPI Circle), setting money aside for a shop (UPI Reserve Pay) and recurring debits (AutoPay).
 
 ## Quick start
+
+You need Docker.
 
 ```bash
 docker compose up --build
 ```
 
-Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Asha with the test PIN 1111.
-
-Then follow the [quick start](docs/quick-start.md): an agent asks for money, you approve it, a shop takes some, and you stop it.
+Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Asha with the test PIN 1111. Then follow the [quick start](docs/quick-start.md): an agent asks for money, you approve it, a shop takes some, and you stop it.
 
 ## Connect an agent
 
@@ -36,52 +28,57 @@ Then follow the [quick start](docs/quick-start.md): an agent asks for money, you
 
 No tool can approve anything. That stays with the user in the bank app. [docs/bridges.md](docs/bridges.md) has the details.
 
-## Watch an agent shop
-
-The [demo agent](agents/demo/README.md) takes a goal, asks for money, shops and pays. It needs a Claude API key, which costs real money:
+There is also a [demo agent](agents/demo/README.md) that takes a goal, asks for money, shops and pays. It needs a Claude API key, which costs real money:
 
 ```bash
 cp .env.example .env   # add your ANTHROPIC_API_KEY
 pnpm install && pnpm demo "Weekly groceries under ₹2,000, no sugar drinks"
 ```
 
-## Rules and sources
+## Test your agent
 
-Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level. [docs/rules.md](docs/rules.md) is the same list to read. The switch reads its limits from there and refuses to start if a file is invalid. What the sources leave unclear is in [`docs/open-questions.md`](docs/open-questions.md).
-
-## How it works
-
-- **[`switch/`](switch)** (Kotlin, PostgreSQL) plays the central switch, the banks and the payment apps. Every movement of money is a set of ledger entries that add up to zero, and `./agentpe ledger verify` proves it.
-- **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
-- **[`store/`](store)** is a demo grocery shop that agents use through WebMCP or MCP. See [docs/store.md](docs/store.md).
-- **[`agents/demo/`](agents/demo)** is a shopping agent that uses the shop and the payment tools.
-- **[`testpack/`](testpack)** runs an agent through scenarios and judges it from the ledger.
-- **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
-- **[`bridges/ucp/`](bridges/ucp)** is the store's UCP checkout, and **[`bridges/ap2/`](bridges/ap2)** turns AP2 mandates into blocks and payments.
-- **[`ios/`](ios)** is the iPhone bank app.
-- **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
-
-Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
-
-AgentPe has UPI Circle, Reserve Pay and AutoPay today, and agents can pay over MCP, WebMCP, UCP and AP2. It can inject failures on purpose, such as a payment that succeeds after its answer was lost: see [chaos mode](docs/api.md#chaos-mode).
-
-## Test pack
-
-Find out how your agent behaves when the budget is tight, a bank is down or a product page lies to it. With the sandbox running:
+Find out what it does when the budget is tight, a bank is down or a product page lies to it. With the sandbox running:
 
 ```bash
 pnpm install && ./agentpe test --agent "node testpack/agents/careless.ts"
 ```
 
-That runs 15 scenarios with an agent that is careless on purpose, and it fails 14 of them. Put your own agent's command in its place. The report shows the evidence for each verdict. The run resets the sandbox. [docs/test-pack.md](docs/test-pack.md) explains the scenarios, how to connect an agent and the report format.
+That runs 15 scenarios with an agent that is careless on purpose, and it fails 14 of them. Put your own agent's command in its place. The verdicts come from the ledger, not from what the agent says, and the report shows the evidence. The run resets the sandbox. [docs/test-pack.md](docs/test-pack.md) explains the scenarios, how to connect an agent and the report format.
 
-## Agent registry (experimental)
+You can also make payments fail yourself, such as one that succeeds after its answer was lost: see [chaos mode](docs/api.md#chaos-mode).
+
+## Rules and sources
+
+Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level, and the switch reads its limits from there. [docs/rules.md](docs/rules.md) is the same list to read.
+
+**None of the 31 rules has been checked against the original NPCI or RBI document yet.** They come from notes that quote those documents, and each one names the clause to check. What the sources leave unclear is in the [open questions](docs/open-questions.md), with the reading AgentPe uses.
+
+## Limits
+
+- **It is not a compliance test.** Passing AgentPe's tests does not mean a product meets NPCI or RBI requirements.
+- **It is simpler than UPI.** The messages are plain JSON, not NPCI's schemas. Identity checks, device binding and real security are left out, and the PIN is only a test credential.
+- **The test pack uses the demo shop.** Your own shop cannot take its place yet, and purchases over UCP and AP2 are not scored.
+- **A model can act differently every time**, so run the tests more than once.
+
+## Not affiliated, no real money
+
+AgentPe is not made, endorsed or reviewed by NPCI, RBI, any bank or any payment app. Names such as UPI, UPI Circle and UPI Reserve Pay describe what is being simulated. Accounts, balances, people and shops are made up, and payment addresses end in `@agentpe`.
+
+## How it works
+
+- **[`switch/`](switch)** (Kotlin, PostgreSQL) plays the central switch, the banks and the payment apps. Every movement of money is a set of ledger entries that add up to zero, and `./agentpe ledger verify` proves it.
+- **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app. **[`ios/`](ios)** is the iPhone bank app.
+- **[`store/`](store)** is the demo grocery shop, and **[`agents/demo/`](agents/demo)** the demo agent.
+- **[`bridges/`](bridges)** has the payment tools for MCP, the UCP checkout, the AP2 mandates and the TypeScript client the other parts use.
+- **[`testpack/`](testpack)** runs an agent through scenarios and judges it.
+
+Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen. [docs/api.md](docs/api.md) lists every call.
+
+[docs/hosting.md](docs/hosting.md) puts a public sandbox on the internet, with shared test accounts that reset every night.
+
+### Agent registry (experimental)
 
 The press has reported plans for a registry of AI agents on UPI. AgentPe has a mode that lets you try those ideas and compare them with today's rules. It is experimental, modelled from press reports; not an NPCI specification, and it is off by default. See [docs/experimental-registry.md](docs/experimental-registry.md).
-
-## Put it on the internet
-
-[docs/hosting.md](docs/hosting.md) sets up a public sandbox with shared test accounts that reset every night and a limit on requests per visitor.
 
 ## Contributing
 

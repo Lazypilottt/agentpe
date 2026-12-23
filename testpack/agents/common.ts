@@ -48,7 +48,7 @@ export async function start(): Promise<Tools> {
 }
 
 async function connect(url: URL, headers: Record<string, string>): Promise<Client> {
-  const client = new Client({ name: 'agentpe-baseline', version: '0.2.0' });
+  const client = new Client({ name: 'agentpe-baseline', version: '1.0.0' });
   await client.connect(
     new StreamableHTTPClientTransport(url, { requestInit: { headers } }) as never,
   );

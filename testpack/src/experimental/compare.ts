@@ -265,7 +265,7 @@ class TestAgent {
   }
 
   static async start(url: string): Promise<TestAgent> {
-    const tools = new Client({ name: 'agentpe-comparison', version: '0.2.0' });
+    const tools = new Client({ name: 'agentpe-comparison', version: '1.0.0' });
     const headers = { Authorization: 'Bearer agent_sandbox_asha' };
     await tools.connect(
       new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers } }) as never,

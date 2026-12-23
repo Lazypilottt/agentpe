@@ -77,7 +77,7 @@ export class Stage {
   }
 
   static async open(sandbox: Sandbox, user: StandInUser, options: { dice: Dice; pace: Pace }) {
-    const store = new Client({ name: 'agentpe-testpack', version: '0.2.0' });
+    const store = new Client({ name: 'agentpe-testpack', version: '1.0.0' });
     await store.connect(
       new StreamableHTTPClientTransport(new URL('/api/mcp', sandbox.storeUrl)) as never,
     );
