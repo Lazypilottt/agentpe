@@ -152,13 +152,17 @@ private struct Account: Sendable {
     async let mandates: [Mandate] = client.get("/me/mandates")
     async let transactions: [Transaction] = client.get("/me/transactions?limit=20")
     let user = try await me
-    return Account(
-      user: user,
-      asks: try await approvals.filter { $0.status == "pending" }.map(Ask.init)
-        + (await blocks.filter { $0.status == "requested" }.map(Ask.init)),
-      grants: try await blocks.filter { $0.status == "active" }.map(Grant.init)
-        + (await delegations.filter { $0.status == "active" }.map(Grant.init))
-        + (await mandates.filter { ["active", "paused"].contains($0.status) }.map(Grant.init)),
-      activity: try await transactions.map { ActivityRow($0, for: user.vpa) })
+    let (allBlocks, allMandates) = try await (blocks, mandates)
+
+    // Built in typed steps. As one expression, it takes the compiler too long on a Mac.
+    var asks: [Ask] = try await approvals.filter { $0.status == "pending" }.map(Ask.init)
+    asks += allBlocks.filter { $0.status == "requested" }.map(Ask.init)
+
+    var grants: [Grant] = allBlocks.filter { $0.status == "active" }.map(Grant.init)
+    grants += try await delegations.filter { $0.status == "active" }.map(Grant.init)
+    grants += allMandates.filter { $0.status == "active" || $0.status == "paused" }.map(Grant.init)
+
+    let activity = try await transactions.map { ActivityRow($0, for: user.vpa) }
+    return Account(user: user, asks: asks, grants: grants, activity: activity)
   }
 }
