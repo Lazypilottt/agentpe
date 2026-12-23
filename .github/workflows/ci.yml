@@ -74,6 +74,7 @@ jobs:
 
   ios:
     runs-on: macos-latest
+    timeout-minutes: 30
     env:
       DATABASE_URL: jdbc:postgresql://localhost:5432/agentpe
       BANK_SWITCH_URL: http://localhost:8080
@@ -98,6 +99,11 @@ jobs:
         run: |
           phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
           xcodebuild test -project ios/AgentPeBank.xcodeproj -scheme AgentPeBank -destination "id=$phone" -resultBundlePath ui.xcresult
+      - if: ${{ !cancelled() }}
+        run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screens
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: ios-screens, path: screens, if-no-files-found: ignore }
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

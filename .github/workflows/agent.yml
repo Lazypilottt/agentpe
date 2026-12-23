@@ -1,0 +1,60 @@
+# Runs the demo agent with a real model: the recorded goals, then the test pack. Start it by hand, because the Claude API
+# costs real money. It needs the repository secret ANTHROPIC_API_KEY. The results are kept as an artifact to read and commit.
+name: Demo agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: What to run
+        type: choice
+        options: [everything, recorded goals, test pack]
+      model:
+        description: Another model (optional)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency: demo-agent
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      RUN: ${{ inputs.run }}
+      AGENTPE_DEMO_MODEL: ${{ inputs.model }}
+    steps:
+      - name: Check that there is a key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add a repository secret called ANTHROPIC_API_KEY under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose up --build --wait
+      - name: Recorded goals
+        if: inputs.run != 'test pack'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: pnpm demo --record results/demo-runs
+      - name: Test pack
+        if: ${{ !cancelled() && inputs.run != 'recorded goals' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # 1 means that the agent failed a scenario. That is a result, not a problem with the run.
+        run: ./agentpe test --agent "pnpm --silent demo" --out results/demo-agent || [ $? = 1 ]
+      - run: docker compose exec -T switch bin/agentpe-switch ledger verify
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: demo-agent
+          path: results
+          if-no-files-found: ignore

@@ -3,6 +3,7 @@ import XCTest
 
 /// Drives the app against a running sandbox, and plays the demo agent through its own token.
 /// The sandbox is reset first. Its address comes from SWITCH_URL, or is http://localhost:8080.
+/// Each screen is kept as a picture in the test's results.
 final class StopTheAgentTests: XCTestCase {
   private let address =
     ProcessInfo.processInfo.environment["SWITCH_URL"] ?? "http://localhost:8080"
@@ -25,10 +26,12 @@ final class StopTheAgentTests: XCTestCase {
     let notice = app.staticTexts[
       "Test money only. Independent simulator, not affiliated with NPCI or any bank."]
     XCTAssertTrue(notice.waitForExistence(timeout: 10))
+    keep("1 Sign in")
     type(pin: "1111", in: app)
     app.buttons["Sign in"].tap()
     XCTAssertTrue(app.staticTexts["Nothing needs your approval."].waitForExistence(timeout: 10))
     XCTAssertTrue(notice.exists)
+    keep("2 Nothing waiting")
 
     // The agent asks, and the user approves in the app.
     let block = try await agent.post(
@@ -37,8 +40,10 @@ final class StopTheAgentTests: XCTestCase {
       as: Made.self)
     let approve = app.buttons["Approve"]
     XCTAssertTrue(approve.waitForExistence(timeout: 10))
+    keep("3 The agent asks")
     approve.tap()
     type(pin: "1111", in: app)
+    keep("4 Approve with the PIN")
     app.buttons["Approve ₹2,000"].tap()
     let stop = app.buttons["Stop: Set aside for Demo Grocer"]
     XCTAssertTrue(stop.waitForExistence(timeout: 10))
@@ -61,11 +66,24 @@ final class StopTheAgentTests: XCTestCase {
     let spent = app.staticTexts.matching(
       NSPredicate(format: "label CONTAINS ' spent, ' AND NOT label BEGINSWITH '₹0 '"))
     XCTAssertTrue(spent.firstMatch.waitForExistence(timeout: 20))
+    keep("5 The agent shops")
 
     stop.tap()
     let refusal = try await shopping.value
     XCTAssertEqual(refusal?.ruleViolation, "reserve.block.user_revocable")
     XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
+    keep("6 Stopped")
+    XCUIDevice.shared.appearance = .dark
+    keep("7 Stopped, dark")
+    XCUIDevice.shared.appearance = .light
+  }
+
+  @MainActor
+  private func keep(_ name: String) {
+    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    picture.name = name
+    picture.lifetime = .keepAlways
+    add(picture)
   }
 
   @MainActor
