@@ -8,6 +8,7 @@ postgresql = "42.7.15"
 hikari = "7.1.0"
 logback = "1.5.32"
 json-schema = "3.0.9"
+nimbus = "10.11.1"
 kotest = "6.3.0"
 
 [libraries]
@@ -26,6 +27,7 @@ postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" 
 hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 json-schema = { module = "com.networknt:json-schema-validator", version.ref = "json-schema" }
+nimbus-jose = { module = "com.nimbusds:nimbus-jose-jwt", version.ref = "nimbus" }
 kotest-runner = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }

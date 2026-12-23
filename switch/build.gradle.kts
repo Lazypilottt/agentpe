@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.logback)
     implementation(libs.json.schema)
+    implementation(libs.nimbus.jose)
 
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotest.runner)

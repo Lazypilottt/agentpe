@@ -51,6 +51,19 @@
 - **Choices:** what is left in a block is worked out from its debits, not stored. `ledger verify` also checks that blocked money equals what active blocks hold.
 - **Defaults used:** OQ-8 (a debit in progress finishes after a revocation), OQ-14, OQ-16.
 
+### Task 5. UPI Circle delegation
+
+- **Built:** full and partial delegation to person, device, software and AI profiles; approval requests; signed user actions; automatic revocation after six months without use.
+- **Files:** `switch/src/main/kotlin/dev/agentpe/Circle.kt`, `UserActions.kt`, `V3__upi_circle.sql`.
+- **Tests:** 60 passing. Every cap has a boundary test. The cooling period and monthly reset are tested across IST midnight and month ends.
+- **Rules covered:** all fourteen `circle.*` rules.
+- **Choices:**
+  - A user action is a short-lived ES256 token signed by a key only the bank app holds. It names the delegation, payee and largest amount, and works once.
+  - The rule can be switched off with the `explicit_user_action` flag.
+  - `nimbus-jose-jwt` checks the signatures.
+- **Defaults used:** OQ-1 to OQ-6 and OQ-10.
+- **Limitation:** the circular describes software profiles under full delegation only. The simulator also allows partial delegation for them, as the roadmap asks.
+
 ## Ideas
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.

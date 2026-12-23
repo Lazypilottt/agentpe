@@ -24,6 +24,8 @@ data class SimFlags(
     val holdSettlement: Boolean = false,
     /** How long a request waits for the user's approval. */
     val approvalTtlMinutes: Long = 30,
+    /** Apply circle.software.explicit_user_action. Off lets software pay without the user acting each time. */
+    val explicitUserAction: Boolean = true,
 )
 
 /**

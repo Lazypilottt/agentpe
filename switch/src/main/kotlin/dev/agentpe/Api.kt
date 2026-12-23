@@ -105,6 +105,31 @@ data class BlockRequestBody(val merchantVpa: String, val amountPaise: Long, val 
 @Serializable
 data class DebitBody(val amountPaise: Long, val payeeVpa: String? = null, val clientRef: String? = null, val note: String? = null)
 
+@Serializable
+data class DeviceKeyBody(val x: String, val y: String)
+
+@Serializable
+data class DelegationBody(
+    val secondaryType: String,
+    /** A payment address for a person, otherwise the ID of one of your agents. */
+    val secondary: String,
+    val mode: String,
+    val pin: String,
+    val perTxnLimitPaise: Long? = null,
+    val monthlyLimitPaise: Long? = null,
+)
+
+@Serializable
+data class CirclePayBody(val payeeVpa: String, val amountPaise: Long, val userActionToken: String? = null, val clientRef: String? = null, val note: String? = null)
+
+@Serializable
+data class ApproveBody(val pin: String? = null, val userActionToken: String? = null)
+
+@Serializable
+data class RespPayApproval(val msg: String, val result: String, val approval: ApprovalView)
+
+fun approvalReply(approval: ApprovalView) = Reply.ok(RespPayApproval("RespPay", "NEEDS_APPROVAL", approval), 202)
+
 /** The answer to a payment request, named after UPI's response message. */
 @Serializable
 data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
@@ -187,6 +212,7 @@ fun Application.switchModule(sandbox: Sandbox) {
     routing {
         coreRoutes(router, sandbox)
         reserveRoutes(router, sandbox)
+        circleRoutes(router, sandbox)
         simRoutes(router, sandbox)
     }
 }
@@ -291,6 +317,39 @@ private fun Route.reserveRoutes(on: Router, s: Sandbox) {
         val b = c.read<DebitBody>()
         paymentReply(s.reserve.debit(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.clientRef, b.note))
     }
+}
+
+private fun Route.circleRoutes(on: Router, s: Sandbox) {
+    on.write(this, "/me/device-keys") { c -> val b = c.read<DeviceKeyBody>(); Reply.ok(s.actions.addKey(c.user(), b.x, b.y), 201) }
+    on.read(this, "/me/delegations") { c -> Reply.ok(s.circle.list(primaryId = c.user())) }
+    on.read(this, "/me/approvals") { c -> Reply.ok(s.circle.approvalsFor(c.user())) }
+
+    on.read(this, "/circle/delegations") { c ->
+        // Someone who holds a delegation sees theirs; the dashboard sees all of them.
+        val holder = when (val who = c.who) { is Principal.Agent -> who.id; is Principal.User -> who.id; else -> null }
+        Reply.ok(s.circle.list(secondaryId = holder, limit = c.limit()))
+    }
+    on.read(this, "/circle/delegations/{id}") { c -> Reply.ok(s.circle.view(c.path("id"))) }
+    on.write(this, "/circle/delegations") { c ->
+        val b = c.read<DelegationBody>()
+        Reply.ok(s.circle.delegate(c.user(), b.secondaryType, b.secondary, b.mode, b.pin, b.perTxnLimitPaise, b.monthlyLimitPaise), 201)
+    }
+    on.write(this, "/circle/delegations/{id}/revoke") { c -> Reply.ok(s.circle.revoke(c.user(), c.path("id"))) }
+    on.write(this, "/circle/delegations/{id}/payments") { c ->
+        val b = c.read<CirclePayBody>()
+        val result = s.circle.pay(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.userActionToken, b.clientRef, b.note)
+        result.transaction?.let(::paymentReply) ?: approvalReply(result.approval!!)
+    }
+    on.write(this, "/circle/delegations/{id}/action-requests") { c ->
+        val b = c.read<CirclePayBody>()
+        approvalReply(s.circle.requestAction(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.clientRef, b.note))
+    }
+    on.read(this, "/circle/approvals/{id}") { c -> Reply.ok(s.circle.approval(c.path("id"))) }
+    on.write(this, "/circle/approvals/{id}/approve") { c ->
+        val b = c.read<ApproveBody>()
+        paymentReply(s.circle.approve(c.user(), c.path("id"), b.pin, b.userActionToken))
+    }
+    on.write(this, "/circle/approvals/{id}/decline") { c -> Reply.ok(s.circle.decline(c.user(), c.path("id"))) }
 }
 
 private fun Route.simRoutes(on: Router, s: Sandbox) {

@@ -42,3 +42,18 @@ val BlockMachine = StateMachine(
         BlockStatus.ACTIVE to setOf(BlockStatus.EXHAUSTED, BlockStatus.EXPIRED, BlockStatus.REVOKED),
     ),
 )
+
+enum class DelegationStatus { ACTIVE, REVOKED, AUTO_REVOKED }
+
+val DelegationMachine = StateMachine(
+    "A delegation",
+    mapOf(DelegationStatus.ACTIVE to setOf(DelegationStatus.REVOKED, DelegationStatus.AUTO_REVOKED)),
+)
+
+/** `cancelled` means the delegation ended before the user answered. */
+enum class ApprovalStatus { PENDING, APPROVED, DECLINED, LAPSED, CANCELLED }
+
+val ApprovalMachine = StateMachine(
+    "An approval request",
+    mapOf(ApprovalStatus.PENDING to setOf(ApprovalStatus.APPROVED, ApprovalStatus.DECLINED, ApprovalStatus.LAPSED, ApprovalStatus.CANCELLED)),
+)

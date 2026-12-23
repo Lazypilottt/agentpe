@@ -182,3 +182,43 @@ object Blocks : Table("blocks") {
     val expiresAt = instant("expires_at")
     val endedAt = instant("ended_at").nullable()
 }
+
+object Delegations : Table("delegations") {
+    val id = text("id")
+    val status = state<DelegationStatus>("status")
+    val primaryId = text("primary_id")
+    val secondaryType = text("secondary_type")
+    val secondaryId = text("secondary_id")
+    val secondaryName = text("secondary_name")
+    val mode = text("mode")
+    val perTxnLimit = long("per_txn_limit").nullable()
+    val monthlyLimit = long("monthly_limit").nullable()
+    val linkedAt = instant("linked_at")
+    val endedAt = instant("ended_at").nullable()
+}
+
+object Approvals : Table("approvals") {
+    val id = text("id")
+    val kind = text("kind")
+    val status = state<ApprovalStatus>("status")
+    val delegationId = text("delegation_id")
+    val payeeVpa = text("payee_vpa")
+    val amount = long("amount")
+    val clientRef = text("client_ref").nullable()
+    val note = text("note").nullable()
+    val txnId = text("txn_id").nullable()
+    val createdAt = instant("created_at")
+    val expiresAt = instant("expires_at")
+}
+
+object DeviceKeys : Table("device_keys") {
+    val id = text("id")
+    val userId = text("user_id")
+    val jwk = text("jwk")
+    val createdAt = instant("created_at")
+}
+
+object UsedActionTokens : Table("used_action_tokens") {
+    val id = text("id")
+    val expiresAt = instant("expires_at")
+}
