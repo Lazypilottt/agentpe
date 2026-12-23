@@ -6,6 +6,7 @@
 - [ ] **Push the repository to GitHub** so CI can run for the first time.
 - [ ] **Record the demo runs (Task 11).** Add a Claude API key to `.env` as `ANTHROPIC_API_KEY`, start the sandbox, and run `pnpm demo --record docs/demo-runs`. Read the three transcripts and commit the folder. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review". The default model needs 30-day data retention on the API organization; `AGENTPE_DEMO_MODEL` picks another one.
 - [ ] **Run the test pack with the demo agent (Task 14).** With the same key and the sandbox running: `./agentpe test --agent "pnpm --silent demo" --out docs/baselines/demo-agent`. Read the report, commit it, and link it under "Baselines" in `docs/test-pack.md`.
+- [ ] **Build the iPhone app on a Mac (Task 16).** It could only be checked on Linux, so Xcode has not compiled the screens yet. With the sandbox running, open `ios/AgentPeBank.xcodeproj`, run it in a simulator, and run its test with Product, Test. Then judge the look. Once the repository is on GitHub, the `ios` job in CI also builds and tests it. Details are in `ios/README.md`.
 
 ## Task log
 
@@ -195,6 +196,19 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Removable:** checked by deleting it from a copy as `docs/experimental-registry.md` describes. The copy built, its 108 switch tests passed and its TypeScript type-checked. A test keeps other switch code from depending on it.
 - **Choices:** the liability field says "undetermined" and there are no built-in amounts, because no source gives any (OQ-11, OQ-18).
 - **Limitations:** chaos mode does not stop bindings, and payment tokens cannot be made from one. The admin token plays the payment app.
+
+### Task 16. SwiftUI bank app
+
+- **Built:** an iPhone app to sign in as a test user, see blocks, delegations and AutoPay, approve what agents ask for, watch payments arrive live, and stop a block or delegation with one tap. It signs the proof of a user action with a key made on the phone. The "not affiliated" notice is on every screen and sheet, and so is the experimental notice while that mode is on.
+- **Files:** `ios/BankKit/` (everything except the screens), `ios/AgentPeBank/`, `ios/AgentPeBankUITests/`, `ios/README.md`, the `ios` job in `.github/workflows/ci.yml`.
+- **Try it:** open `ios/AgentPeBank.xcodeproj` on a Mac.
+- **Tests:** 24 in `BankKit`, all passing on Linux. Four of them run against a real switch: an agent shops with a debit every moment, the user stops the block, and the next debit is refused with `reserve.block.user_revocable`; the switch accepts the signed proof of a tap; a person's request is approved with the PIN; and AutoPay is stopped with the PIN. The UI test does the first of these through the screens.
+- **Not run:** the app and its UI test in Xcode, because that needs a Mac. The screens were only type-checked against a stand-in for SwiftUI. See **Needs you**.
+- **Choices:**
+  - No third-party code in the app. On Linux only, the tests use Apple's own `swift-crypto`, because CryptoKit does not exist there.
+  - AutoPay needs the PIN to stop, as in the web app. Blocks and delegations do not, so one tap is enough.
+  - The UI test plays the agent through its own token, so it needs no language model and no key.
+- **Limitations:** allowing something new, collect requests, AutoPay approvals and bound agents are only in the web bank app. The app asks you to sign in again after it is closed.
 
 ## Ideas
 

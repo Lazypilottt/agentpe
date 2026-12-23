@@ -72,6 +72,40 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
 
+  ios:
+    runs-on: macos-latest
+    env:
+      DATABASE_URL: jdbc:postgresql://localhost:5432/agentpe
+      BANK_SWITCH_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: swift format lint -s -r ios
+      - name: Start PostgreSQL and the switch
+        run: |
+          brew install --quiet postgresql@17
+          brew services start postgresql@17
+          bin="$(brew --prefix postgresql@17)/bin"
+          until "$bin/pg_isready" -q; do sleep 1; done
+          "$bin/psql" -d postgres -c "create role agentpe login password 'agentpe'" -c 'create database agentpe owner agentpe'
+          ./agentpe serve > switch.log 2>&1 &
+          curl -fs --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz
+      - run: swift test
+        working-directory: ios/BankKit
+      - name: UI test
+        run: |
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          xcodebuild test -project ios/AgentPeBank.xcodeproj -scheme AgentPeBank -destination "id=$phone" -resultBundlePath ui.xcresult
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-failure
+          path: |
+            switch.log
+            ui.xcresult
+
   docker:
     runs-on: ubuntu-latest
     steps:

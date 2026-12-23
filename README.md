@@ -92,6 +92,7 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 - **[`testpack/`](testpack)** runs an agent through scenarios and judges it from the ledger.
 - **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
 - **[`bridges/ucp/`](bridges/ucp)** is the store's UCP checkout, and **[`bridges/ap2/`](bridges/ap2)** turns AP2 mandates into blocks and payments.
+- **[`ios/`](ios)** is the iPhone bank app.
 - **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
 
 Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.

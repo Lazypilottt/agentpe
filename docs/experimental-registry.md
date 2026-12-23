@@ -16,7 +16,7 @@ In July 2026 the press reported that NPCI is designing a protocol through which 
 
 The checks apply to every payment an agent starts, also from a Reserve Pay block or a UPI Circle delegation, whose own limits still apply. A bound agent can also pay from the user's account directly. The reports do not say who may be paid or how much, so there is no limit except the user's (see OQ-11 and OQ-18 in [open questions](open-questions.md)).
 
-While the mode is on, every screen shows the notice, every response of the switch has it in the `Experimental-Notice` header and every JSON object in the field `experimental`, and the payment tools repeat it in each answer.
+While the mode is on, every screen shows the notice, on the iPhone too, every response of the switch has it in the `Experimental-Notice` header and every JSON object in the field `experimental`, and the payment tools repeat it in each answer.
 
 ## Turn it on
 
