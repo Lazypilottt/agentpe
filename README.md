@@ -22,7 +22,25 @@ Accounts, balances, people and shops are made up. Payment addresses end in `@age
 docker compose up --build
 ```
 
-Then open <http://localhost:5173>. The switch answers on <http://localhost:8080/healthz>.
+Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Asha with the test PIN 1111.
+
+Now act as Asha's agent and ask to set aside ₹2,000 for the demo grocer:
+
+```bash
+curl -s localhost:8080/reserve/block-requests \
+  -H 'Authorization: Bearer agent_sandbox_asha' -H 'Idempotency-Key: ask-1' \
+  -d '{"merchant_vpa":"demo-grocer@agentpe","amount_paise":200000,"valid_days":7}'
+```
+
+The request appears in the bank app. Approve it, then take ₹450 as the grocer, using the block's `id` from the answer:
+
+```bash
+curl -s localhost:8080/reserve/blocks/BLOCK_ID/debits \
+  -H 'Authorization: Bearer mk_sandbox_demo_grocer' -H 'Idempotency-Key: debit-1' \
+  -d '{"amount_paise":45000}'
+```
+
+Try asking for more than is left, or press Stop in the bank app first. The answer names the rule that blocked it. Every call is in [`docs/api.md`](docs/api.md).
 
 ## Rules and sources
 
@@ -30,7 +48,13 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 
 ## How it works
 
-To be written as the pieces land.
+- **[`switch/`](switch)** (Kotlin, PostgreSQL) plays the central switch, the banks and the payment apps. Every movement of money is a set of ledger entries that add up to zero, and `./agentpe ledger verify` proves it.
+- **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
+- **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
+
+Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
+
+AgentPe has UPI Circle, Reserve Pay and AutoPay today. Tools for agents (MCP, WebMCP, UCP, AP2) come in v0.2. Failure testing and the scored test pack come in v1.0.
 
 ## Test pack
 
@@ -47,6 +71,12 @@ cd switch && ./gradlew check
 ```bash
 pnpm install && pnpm lint && pnpm typecheck && pnpm test
 ```
+
+```bash
+pnpm e2e
+```
+
+The switch tests and the browser tests need PostgreSQL on port 5432 with a database, user and password for `agentpe`, and a database called `agentpe_test`. Both reset `agentpe_test`, so run them one after the other.
 
 New limits need a source, a quote and a confidence level. If the value is not known, add it to the open questions instead.
 

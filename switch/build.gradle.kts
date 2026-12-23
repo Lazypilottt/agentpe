@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.agentpe"
-version = "0.0.0"
+version = "0.1.0"
 
 kotlin {
     jvmToolchain(25)
@@ -42,6 +42,7 @@ dependencies {
 }
 
 application {
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
     applicationName = "agentpe-switch"
     mainClass = "dev.agentpe.MainKt"
 }

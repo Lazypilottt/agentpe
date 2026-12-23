@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+The rulebook and the simulated rails.
+
+- A rulebook of 31 limits with sources and quotes. All are marked `secondary` until they are checked against the original circulars.
+- A switch with a double-entry ledger, pay, collect, refunds, reversals, idempotency and a simulated clock.
+- Reserve Pay blocks, UPI Circle delegation and AutoPay mandates.
+- A developer dashboard and a web bank app with live updates.

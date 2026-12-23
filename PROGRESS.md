@@ -56,7 +56,7 @@
 - **Built:** full and partial delegation to person, device, software and AI profiles; approval requests; signed user actions; automatic revocation after six months without use.
 - **Files:** `switch/src/main/kotlin/dev/agentpe/Circle.kt`, `UserActions.kt`, `V3__upi_circle.sql`.
 - **Tests:** 60 passing. Every cap has a boundary test. The cooling period and monthly reset are tested across IST midnight and month ends.
-- **Rules covered:** all fourteen `circle.*` rules.
+- **Rules covered:** all thirteen `circle.*` rules.
 - **Choices:**
   - A user action is a short-lived ES256 token signed by a key only the bank app holds. It names the delegation, payee and largest amount, and works once.
   - The rule can be switched off with the `explicit_user_action` flag.
@@ -76,6 +76,26 @@
 - **Defaults used:** OQ-9, OQ-17.
 - **Limitation:** a failed debit is not retried before the next date.
 
+### Task 7. Web bank app, dashboard and the v0.1 review
+
+- **Built:** the dashboard (payments with timelines, permissions, ledger, rulebook, clock controls), the web bank app (account, approvals, everything allowed with a way to stop it, setup forms, activity) and a TypeScript client. All of it updates live.
+- **Files:** `dashboard/`, `bridges/client/`, `docs/api.md`, `CHANGELOG.md`.
+- **Try it:** `docker compose up --build`, then follow the README's quick start.
+- **Tests:** 76 in the switch, 19 in TypeScript, 10 in a browser against the real switch.
+- **Choices:**
+  - The TypeScript client planned for Task 8 was written now, so the dashboard and the bridges share one.
+  - The bank app makes its signing key in the browser. The key cannot be exported and is gone when the page closes.
+  - The bank app can also create permissions, because AutoPay and delegations can only be started by the user.
+
+**v0.1 review**
+
+1. **Checks:** all pass, and the ledger balances after the full test run.
+2. **Rules:** all 28 non-experimental rules are enforced and tested. `RuleCoverageTest` fails if a rule loses its check or its test. Not enforced yet: the three `registry.*` rules, which are experimental (Task 15).
+3. **Look-alikes:** no logos, colours or screens from UPI, BHIM, NPCI or any bank. Every page has a sand-coloured notice. Every PIN box is labelled "Test PIN" and says never to type a real one.
+4. **Release:** README quick start, version 0.1.0, changelog and tag.
+
 ## Ideas
+
+- Payments started from the web bank app, to try person-to-person transfers without the API.
 
 - A second rulebook profile with the ₹2,000 first-day figure, to test agents against both readings.
