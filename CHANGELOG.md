@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Payment tools for agents over MCP (Streamable HTTP and stdio).
+- Refund requests: a user or agent asks, the shop decides.
+
 ## 0.1.0
 
 The rulebook and the simulated rails.

@@ -349,13 +349,17 @@ class Payments(
         val original = locked(originalId)
         val merchant = party(original[Transactions.payeeVpa])
         if (!merchant.isMerchant || merchant.id != merchantId || original[Transactions.kind] == "refund") notFound("payment to refund")
-        if (original[Transactions.status] !in SETTLED) conflict("not_refundable", "Only a successful payment can be refunded.")
-        val left = original[Transactions.amount] - refunded(originalId)
-        val refundAmount = amount ?: left
-        if (refundAmount <= 0 || refundAmount > left) conflict("refund_too_large", "At most ${rupees(left)} of this payment can still be refunded.")
+        val refundAmount = amount ?: (original[Transactions.amount] - refunded(originalId))
+        checkRefundable(view(original), refundAmount)
         execute(
             PaymentOrder("refund", merchant, party(original[Transactions.payerVpa]), refundAmount, Source("account", merchant.accountId), "merchant", merchantId, original[Transactions.clientRef], note, originalId),
         )
+    }
+
+    fun checkRefundable(original: TransactionView, amount: Long) {
+        if (original.kind == "refund" || SETTLED.none { it.wire == original.status }) conflict("not_refundable", "Only a successful payment can be refunded.")
+        val left = original.amountPaise - original.refundedPaise
+        if (amount <= 0 || amount > left) conflict("refund_too_large", "At most ${rupees(left)} of this payment can still be refunded.")
     }
 
     private fun refunded(txnId: String): Long {

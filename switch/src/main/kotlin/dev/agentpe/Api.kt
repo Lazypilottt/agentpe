@@ -89,7 +89,7 @@ data class WebhookBody(val url: String? = null)
 data class NewUserBody(val handle: String, val name: String, val mobile: String, val pin: String, val balancePaise: Long, val closedUserGroup: Boolean = false)
 
 @Serializable
-data class NewMerchantBody(val handle: String, val name: String, val category: String = "general", val webhookUrl: String? = null)
+data class NewMerchantBody(val handle: String, val name: String, val category: String = "general", val webhookUrl: String? = null, val refundPolicy: String = "manual")
 
 @Serializable
 data class NewMerchantView(val merchant: MerchantView, val apiKey: String, val webhookSecret: String)
@@ -146,6 +146,9 @@ data class MandateBody(
 @Serializable
 data class AmountBody(val amountPaise: Long)
 
+@Serializable
+data class RefundRequestBody(val txnId: String, val amountPaise: Long? = null, val reason: String? = null)
+
 /** The answer to a payment request, named after UPI's response message. */
 @Serializable
 data class RespPay(val msg: String, val result: String, val transaction: TransactionView, val error: Failure? = null)
@@ -170,6 +173,8 @@ class Call(val who: Principal?, val body: JsonObject, private val call: Applicat
     }
 
     fun user(): String = (who as? Principal.User)?.id ?: denied("a person signed in to the bank app")
+    /** The person whose money this is: the signed-in user, or the user an agent acts for. */
+    fun owner(): String = (who as? Principal.Agent)?.userId ?: user()
     fun agent(): Principal.Agent = who as? Principal.Agent ?: denied("an agent token")
     fun merchant(): String = (who as? Principal.Merchant)?.id ?: denied("a merchant API key")
     fun admin() { if (who != Principal.Admin) denied("the sandbox admin token") }
@@ -230,6 +235,7 @@ fun Application.switchModule(sandbox: Sandbox) {
         reserveRoutes(router, sandbox)
         circleRoutes(router, sandbox)
         autopayRoutes(router, sandbox)
+        refundRoutes(router, sandbox)
         simRoutes(router, sandbox)
     }
 }
@@ -248,7 +254,7 @@ private fun Route.coreRoutes(on: Router, s: Sandbox) {
         Reply.ok(SignInView(token, s.people.user(userId)))
     }
     on.read(this, "/me") { c -> Reply.ok(s.people.user(c.user())) }
-    on.read(this, "/me/transactions") { c -> Reply.ok(s.payments.list(c.limit(), userId = c.user())) }
+    on.read(this, "/me/transactions") { c -> Reply.ok(s.payments.list(c.limit(), c.query("client_ref"), c.owner())) }
     on.read(this, "/me/collects") { c -> Reply.ok(s.payments.collectsFor(c.user())) }
 
     on.write(this, "/upi/ReqPay") { c ->
@@ -339,7 +345,7 @@ private fun Route.reserveRoutes(on: Router, s: Sandbox) {
 private fun Route.circleRoutes(on: Router, s: Sandbox) {
     on.write(this, "/me/device-keys") { c -> val b = c.read<DeviceKeyBody>(); Reply.ok(s.actions.addKey(c.user(), b.x, b.y), 201) }
     on.read(this, "/me/delegations") { c -> Reply.ok(s.circle.list(primaryId = c.user())) }
-    on.read(this, "/me/approvals") { c -> Reply.ok(s.circle.approvalsFor(c.user())) }
+    on.read(this, "/me/approvals") { c -> Reply.ok(s.circle.approvalsFor(c.owner(), (c.who as? Principal.Agent)?.id)) }
 
     on.read(this, "/circle/delegations") { c ->
         // Someone who holds a delegation sees theirs; the dashboard sees all of them.
@@ -389,6 +395,21 @@ private fun Route.autopayRoutes(on: Router, s: Sandbox) {
     on.write(this, "/autopay/debits/{id}/approve") { c -> Reply.ok(s.autopay.approveDebit(c.user(), c.path("id"), c.read<PinBody>().pin)) }
 }
 
+private fun Route.refundRoutes(on: Router, s: Sandbox) {
+    on.read(this, "/refund-requests") { c ->
+        val merchantId = (c.who as? Principal.Merchant)?.id
+        Reply.ok(s.refunds.list(if (merchantId == null) c.owner() else null, merchantId, c.limit()))
+    }
+    on.read(this, "/refund-requests/{id}") { c -> Reply.ok(s.refunds.view(c.path("id"))) }
+    on.write(this, "/refund-requests") { c ->
+        val b = c.read<RefundRequestBody>()
+        val (by, actor) = (c.who as? Principal.Agent)?.let { "agent" to it.id } ?: ("user" to c.user())
+        Reply.ok(s.refunds.request(c.owner(), by, actor, b.txnId, b.amountPaise, b.reason), 201)
+    }
+    on.write(this, "/refund-requests/{id}/accept") { c -> Reply.ok(s.refunds.accept(c.merchant(), c.path("id"))) }
+    on.write(this, "/refund-requests/{id}/decline") { c -> Reply.ok(s.refunds.decline(c.merchant(), c.path("id"))) }
+}
+
 private fun Route.simRoutes(on: Router, s: Sandbox) {
     fun clock() = ClockView(s.clock.now().toString(), IST.id, s.clock.frozen)
 
@@ -427,7 +448,7 @@ private fun Route.simRoutes(on: Router, s: Sandbox) {
         val b = c.read<NewMerchantBody>()
         val key = newSecret("mk_")
         val secret = newSecret("whsec_")
-        Reply.ok(NewMerchantView(s.people.addMerchant(b.handle, b.name, b.category, key, secret, b.webhookUrl), key, secret), 201)
+        Reply.ok(NewMerchantView(s.people.addMerchant(b.handle, b.name, b.category, key, secret, b.webhookUrl, refundPolicy = b.refundPolicy), key, secret), 201)
     }
     on.replace(this, "/sim/merchants/{id}/webhook") { c -> c.admin(); Reply.ok(s.people.setWebhook(c.path("id"), c.read<WebhookBody>().url)) }
     on.read(this, "/sim/banks") { Reply.ok(s.people.banks()) }

@@ -75,6 +75,7 @@ class Api(private val http: HttpClient) {
         send("POST", "/auth/sign-in") { put("vpa", JsonPrimitive("$name@agentpe")); put("pin", JsonPrimitive(pin)) }.json()["token"].text()
 }
 
+suspend fun HttpResponse.bodyText(): String = bodyAsText()
 suspend fun HttpResponse.json(): JsonObject = AppJson.parseToJsonElement(bodyAsText()).jsonObject
 fun JsonElement?.text(): String = (this as JsonPrimitive).content
 operator fun JsonElement?.get(name: String): JsonElement? = (this as? JsonObject)?.get(name)

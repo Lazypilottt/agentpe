@@ -51,6 +51,7 @@ object Merchants : Table("merchants") {
     val apiKeyHash = text("api_key_hash")
     val webhookUrl = text("webhook_url").nullable()
     val webhookSecret = text("webhook_secret")
+    val refundPolicy = text("refund_policy")
     val createdAt = instant("created_at")
 }
 
@@ -255,4 +256,18 @@ object MandateDebits : Table("mandate_debits") {
     val approveBy = instant("approve_by").nullable()
     val txnId = text("txn_id").nullable()
     val reason = text("reason").nullable()
+}
+
+object RefundRequests : Table("refund_requests") {
+    val id = text("id")
+    val status = state<RefundRequestStatus>("status")
+    val originalTxnId = text("original_txn_id")
+    val userId = text("user_id")
+    val merchantId = text("merchant_id")
+    val requestedBy = text("requested_by")
+    val actorId = text("actor_id")
+    val amount = long("amount")
+    val reason = text("reason").nullable()
+    val refundTxnId = text("refund_txn_id").nullable()
+    val createdAt = instant("created_at")
 }

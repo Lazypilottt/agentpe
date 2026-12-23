@@ -42,6 +42,28 @@ curl -s localhost:8080/reserve/blocks/BLOCK_ID/debits \
 
 Try asking for more than is left, or press Stop in the bank app first. The answer names the rule that blocked it. Every call is in [`docs/api.md`](docs/api.md).
 
+## Give an agent the payment tools
+
+The MCP server has six tools: list what the user allowed, ask for money to be set aside, pay from it, pay through a delegation, check a payment, and ask for a refund. No tool can approve anything. That stays with the user in the bank app.
+
+```bash
+pnpm install && pnpm --filter @agentpe/mcp start
+```
+
+It listens on `http://127.0.0.1:8100/mcp` (Streamable HTTP). Send the agent's token as `Authorization: Bearer agent_sandbox_asha`. For an app that starts its own servers, use stdio:
+
+```json
+{
+  "mcpServers": {
+    "agentpe": {
+      "command": "node",
+      "args": ["/path/to/agentpe/bridges/mcp/src/stdio.ts"],
+      "env": { "AGENTPE_AGENT_TOKEN": "agent_sandbox_asha" }
+    }
+  }
+}
+```
+
 ## Rules and sources
 
 Every limit lives in [`rules/`](rules) with its source, a quote and a confidence level. The switch reads its limits from there and refuses to start if a file is invalid. What the sources leave unclear is in [`docs/open-questions.md`](docs/open-questions.md).
@@ -50,11 +72,12 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 
 - **[`switch/`](switch)** (Kotlin, PostgreSQL) plays the central switch, the banks and the payment apps. Every movement of money is a set of ledger entries that add up to zero, and `./agentpe ledger verify` proves it.
 - **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
+- **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
 - **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
 
 Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
 
-AgentPe has UPI Circle, Reserve Pay and AutoPay today. Tools for agents (MCP, WebMCP, UCP, AP2) come in v0.2. Failure testing and the scored test pack come in v1.0.
+AgentPe has UPI Circle, Reserve Pay and AutoPay today, and payment tools over MCP. A demo store, UCP and AP2 come next in v0.2. Failure testing and the scored test pack come in v1.0.
 
 ## Test pack
 

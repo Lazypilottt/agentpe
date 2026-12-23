@@ -57,6 +57,20 @@ export interface Merchant {
   bank: string;
   available_paise: number;
   webhook_url?: string;
+  refund_policy: 'auto' | 'manual';
+}
+
+export interface RefundRequest {
+  id: string;
+  status: 'requested' | 'accepted' | 'declined';
+  original_txn_id: string;
+  merchant_vpa: string;
+  merchant_name: string;
+  amount_paise: number;
+  requested_by: 'user' | 'agent';
+  reason?: string;
+  refund_txn_id?: string;
+  created_at: string;
 }
 
 export interface Agent {

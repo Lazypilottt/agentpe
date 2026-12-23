@@ -342,8 +342,9 @@ class Circle(
         approvalView(Approvals.selectAll().where { Approvals.id eq id }.firstOrNull() ?: notFound("approval request"))
     }
 
-    fun approvalsFor(primaryId: String): List<ApprovalView> = store.tx {
-        val mine = Delegations.select(Delegations.id).where { Delegations.primaryId eq primaryId }.map { it[Delegations.id] }
+    /** Requests the primary user can answer, or only those made by one profile. */
+    fun approvalsFor(primaryId: String, secondaryId: String? = null): List<ApprovalView> = store.tx {
+        val mine = list(primaryId, secondaryId, limit = 200).map { it.id }
         Approvals.selectAll().where { Approvals.delegationId inList mine }.orderBy(Approvals.createdAt, SortOrder.DESC).limit(50).map(::approvalView)
     }
 

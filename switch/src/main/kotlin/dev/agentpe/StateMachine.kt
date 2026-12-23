@@ -85,3 +85,10 @@ val MandateDebitMachine = StateMachine(
         MandateDebitStatus.AWAITING_APPROVAL to setOf(MandateDebitStatus.EXECUTED, MandateDebitStatus.LAPSED, MandateDebitStatus.CANCELLED),
     ),
 )
+
+enum class RefundRequestStatus { REQUESTED, ACCEPTED, DECLINED }
+
+val RefundRequestMachine = StateMachine(
+    "A refund request",
+    mapOf(RefundRequestStatus.REQUESTED to setOf(RefundRequestStatus.ACCEPTED, RefundRequestStatus.DECLINED)),
+)

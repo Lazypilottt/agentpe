@@ -22,6 +22,7 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
     val actions = UserActions(store, clock)
     val circle = Circle(store, clock, rules, events, auth, payments, agents, actions)
     val autopay = AutoPay(store, clock, rules, events, auth, webhooks, payments)
+    val refunds = Refunds(store, clock, events, webhooks, payments)
     val scheduler = Scheduler(clock, listOf(payments, reserve, circle, autopay))
     val people = People(store, clock, ledger)
     private val seed = Seed(people, agents, config)
@@ -51,7 +52,7 @@ class Sandbox(val config: Config, val rules: Rulebook) : AutoCloseable {
 data class UserView(val id: String, val name: String, val vpa: String, val mobile: String, val bank: String, val closedUserGroup: Boolean, val availablePaise: Long, val blockedPaise: Long)
 
 @Serializable
-data class MerchantView(val id: String, val name: String, val vpa: String, val category: String, val bank: String, val availablePaise: Long, val webhookUrl: String?)
+data class MerchantView(val id: String, val name: String, val vpa: String, val category: String, val bank: String, val availablePaise: Long, val webhookUrl: String?, val refundPolicy: String)
 
 @Serializable
 data class BankView(val id: String, val name: String, val up: Boolean)
@@ -96,7 +97,8 @@ class People(private val store: Db, private val clock: SimClock, private val led
         users().single { it.id == id }
     }
 
-    fun addMerchant(handle: String, name: String, category: String, apiKey: String, webhookSecret: String, webhookUrl: String? = null, balance: Long = 0, bankId: String = BANKS[1]): MerchantView = store.tx {
+    fun addMerchant(handle: String, name: String, category: String, apiKey: String, webhookSecret: String, webhookUrl: String? = null, balance: Long = 0, bankId: String = BANKS[1], refundPolicy: String = "manual"): MerchantView = store.tx {
+        if (refundPolicy !in listOf("auto", "manual")) badRequest("The refund policy must be auto or manual.")
         val id = "mer_$handle"
         Merchants.insert {
             it[Merchants.id] = id
@@ -105,6 +107,7 @@ class People(private val store: Db, private val clock: SimClock, private val led
             it[apiKeyHash] = sha256Hex(apiKey)
             it[Merchants.webhookUrl] = webhookUrl
             it[Merchants.webhookSecret] = webhookSecret
+            it[Merchants.refundPolicy] = refundPolicy
             it[createdAt] = clock.now()
         }
         openAccount("merchant", id, handle, bankId, balance)
@@ -161,11 +164,11 @@ class People(private val store: Db, private val clock: SimClock, private val led
     fun merchants(): List<MerchantView> = store.tx {
         rows(
             """
-            select m.id, m.name, v.address, m.category, b.name, a.available, m.webhook_url
+            select m.id, m.name, v.address, m.category, b.name, a.available, m.webhook_url, m.refund_policy
             from merchants m join vpas v on v.holder_type = 'merchant' and v.holder_id = m.id
             join accounts a on a.id = v.account_id join banks b on b.id = a.bank_id order by m.id
             """.trimIndent(),
-        ) { MerchantView(it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getString(5), it.getLong(6), it.getString(7)) }
+        ) { MerchantView(it.getString(1), it.getString(2), it.getString(3), it.getString(4), it.getString(5), it.getLong(6), it.getString(7), it.getString(8)) }
     }
 
     companion object {
@@ -185,7 +188,7 @@ class Seed(private val people: People, private val agents: AgentRegistry, privat
         people.addUser("asha", "Asha Testuser", "0000000001", "1111", 50_000_00, closedUserGroup = true)
         people.addUser("ravi", "Ravi Testuser", "0000000002", "2222", 20_000_00, bankId = People.BANKS[1], appId = People.APPS[1])
         people.addUser("meera", "Meera Testuser", "0000000003", "3333", 5_000_00)
-        people.addMerchant("demo-grocer", "Demo Grocer", "groceries", config.grocerApiKey, config.grocerWebhookSecret, config.grocerWebhookUrl, balance = 1_000_00)
+        people.addMerchant("demo-grocer", "Demo Grocer", "groceries", config.grocerApiKey, config.grocerWebhookSecret, config.grocerWebhookUrl, balance = 1_000_00, refundPolicy = "auto")
         people.addMerchant("other-shop", "Other Test Shop", "general", "mk_sandbox_other_shop", "whsec_sandbox_other_shop")
         people.addMerchant("test-insurer", "Test Insurer", "insurance", "mk_sandbox_test_insurer", "whsec_sandbox_test_insurer")
         agents.add("usr_asha", "Asha's helper", config.demoAgentToken, "agt_asha-helper")

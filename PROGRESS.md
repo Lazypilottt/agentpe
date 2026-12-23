@@ -94,6 +94,19 @@
 3. **Look-alikes:** no logos, colours or screens from UPI, BHIM, NPCI or any bank. Every page has a sand-coloured notice. Every PIN box is labelled "Test PIN" and says never to type a real one.
 4. **Release:** README quick start, version 0.1.0, changelog and tag.
 
+### Task 8. MCP payment tools
+
+- **Built:** an MCP server with six payment tools, over Streamable HTTP and stdio, and refund requests in the switch.
+- **Files:** `bridges/mcp/`, `switch/src/main/kotlin/dev/agentpe/Refunds.kt`, `V5__refund_requests.sql`, `tools/testing/` (runs a real switch for end-to-end tests).
+- **Try it:** `pnpm --filter @agentpe/mcp start`, then connect any MCP client with the agent token.
+- **Tests:** 81 in the switch, 23 in TypeScript, 15 end to end. An MCP client asks for a block, the user approves, and two payments and a refund go through.
+- **Choices:**
+  - Limits in the tool descriptions are read from the rulebook when the server starts.
+  - Every payment tool needs an `idempotency_key` chosen by the agent, so a repeated call cannot pay twice.
+  - When the switch does not answer, the tool says the payment may have gone through and to check before paying again.
+  - An agent cannot refund a payment itself, so it asks and the shop decides.
+- **Found by tests:** after a refund, looking up an order reported the refund as the payment. Refunds are now listed separately.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.

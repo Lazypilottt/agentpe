@@ -60,6 +60,16 @@ A refused payment is recorded, so the answer also has `result` and `transaction`
 | `GET /transactions?client_ref=&limit=` | any              |                                                                            |
 | `GET /transactions/{id}`               | any              | Also `/events` and `/journals` under it.                                   |
 
+### Refund requests
+
+A user or their agent can ask for a refund. The shop decides, or accepts at once if its `refund_policy` is `auto`.
+
+| Call                                | Token         | Body                                 |
+| ----------------------------------- | ------------- | ------------------------------------ |
+| `POST /refund-requests`             | user or agent | `txn_id`, `amount_paise?`, `reason?` |
+| `POST /refund-requests/{id}/accept` | merchant      | Also `/decline`.                     |
+| `GET /refund-requests`, `/{id}`     | any of them   | The list shows only your own.        |
+
 A payment goes `created` → `pending` → `success`, `late_success` or `reversed`, or straight from `created` to `failed`.
 
 ## Reserve Pay
@@ -120,15 +130,15 @@ Device, software and AI profiles can pay only after the user acts (`circle.softw
 
 All need the admin token, except the reads.
 
-| Call                                    | Body                                                                                |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| `GET /sim/clock`                        |                                                                                     |
-| `POST /sim/clock/advance`               | `seconds` or `to`. Whatever falls due on the way happens in order.                  |
-| `POST /sim/clock/freeze`                | `frozen`                                                                            |
-| `GET`, `PUT /sim/flags`                 | `hold_settlement`, `approval_ttl_minutes`, `explicit_user_action`                   |
-| `GET /sim/banks`, `PUT /sim/banks/{id}` | `up`                                                                                |
-| `POST /sim/transactions/{id}/settle`    | `outcome` (`success` or `reverse`), for a payment that was left pending             |
-| `GET`, `POST /sim/users`                | `handle`, `name`, `mobile`, `pin`, `balance_paise`, `closed_user_group?`            |
-| `GET`, `POST /sim/merchants`            | `handle`, `name`, `category?`, `webhook_url?`. The answer has the keys, shown once. |
-| `PUT /sim/merchants/{id}/webhook`       | `url`                                                                               |
-| `POST /sim/reset`                       | Deletes everything and starts again from the seed data.                             |
+| Call                                    | Body                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `GET /sim/clock`                        |                                                                                                       |
+| `POST /sim/clock/advance`               | `seconds` or `to`. Whatever falls due on the way happens in order.                                    |
+| `POST /sim/clock/freeze`                | `frozen`                                                                                              |
+| `GET`, `PUT /sim/flags`                 | `hold_settlement`, `approval_ttl_minutes`, `explicit_user_action`                                     |
+| `GET /sim/banks`, `PUT /sim/banks/{id}` | `up`                                                                                                  |
+| `POST /sim/transactions/{id}/settle`    | `outcome` (`success` or `reverse`), for a payment that was left pending                               |
+| `GET`, `POST /sim/users`                | `handle`, `name`, `mobile`, `pin`, `balance_paise`, `closed_user_group?`                              |
+| `GET`, `POST /sim/merchants`            | `handle`, `name`, `category?`, `webhook_url?`, `refund_policy?`. The answer has the keys, shown once. |
+| `PUT /sim/merchants/{id}/webhook`       | `url`                                                                                                 |
+| `POST /sim/reset`                       | Deletes everything and starts again from the seed data.                                               |

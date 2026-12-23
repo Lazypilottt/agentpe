@@ -1,0 +1,24 @@
+{
+  "name": "@agentpe/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "start": "node src/http.ts",
+    "start:stdio": "node src/stdio.ts",
+    "typecheck": "tsc",
+    "test": "vitest run --dir test",
+    "e2e": "vitest run --dir e2e"
+  },
+  "dependencies": {
+    "@agentpe/client": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@agentpe/testing": "workspace:*",
+    "@types/express": "^5.0.6"
+  }
+}
