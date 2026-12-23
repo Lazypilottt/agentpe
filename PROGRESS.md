@@ -2,12 +2,12 @@
 
 ## Needs you
 
-Everything that could be built and tested without your accounts or a camera is done. These are left, in a good order to do them:
+Everything that could be built and tested without your accounts or a camera is done. Nothing here costs money. These are left, in a good order to do them:
 
 - [x] **Push the repository to GitHub.** Done: <https://github.com/Lazypilottt/agentpe>.
 - [ ] **Push the v0.1.0 tag.** The build machine may only push branches. In a clone: `git tag -a v0.1.0 -m "v0.1.0: rulebook and simulated rails" COMMIT && git push origin v0.1.0`, where COMMIT is the one named "Task 7: Web bank app, dashboard and the v0.1 review".
 - [ ] **Check the remaining rules against NPCI's circulars.** NPCI's site refuses automated downloads, so open the documents in a browser. Six PDFs cover the 24 rules, and [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. The other 3 unchecked rules are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
-- [ ] **Run the demo agent with a real model (Tasks 11 and 14).** In the GitHub repository, add a secret called `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, **Demo agent**, and press **Run workflow**. It records the three goals, runs the test pack and attaches the results. This costs real money. Read the results, put `demo-runs` in `docs/` and `demo-agent` in `docs/baselines/`, and link the report under "Baselines" in `docs/test-pack.md`. The default model needs 30-day data retention on the API organization; the form can name another one. That completes the v0.2 review, so then tag it: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT`, where COMMIT is the one named "Task 12: v0.2 review".
+- [ ] **Tag v0.2.0** when the real agent's results are in. A run with a free model is under way on GitHub (Actions, **Demo agent**), and needs no key. It completes the v0.2 review: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT && git push origin v0.2.0`, where COMMIT is the one named "Task 12: v0.2 review".
 - [ ] **Judge the look of the iPhone app (Task 16).** CI keeps pictures of its screens: open a run under Actions, **CI**, and download `ios-screens`. The obvious flaws are fixed, so what is left is taste. To try it yourself, see `ios/README.md`.
 - [x] **Put the public sandbox online (Task 17).** Not needed: the button in the README starts a private copy in GitHub Codespaces, on the visitor's own free allowance. [`docs/hosting.md`](docs/hosting.md) still describes a shared one, which costs money.
 - [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
@@ -271,6 +271,16 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Dark mode:** the simulator ignores a switch to dark mode while a test runs, so CI sets the mode first and runs the UI test twice, once in light and once in dark mode. The pictures showed white words on a pale blue **Approve** button, with a contrast of 2.4 to 1. It is now 5.8 to 1.
 - **Tests:** the workflow's commands were rehearsed against a stand-in for the Claude API, which showed that the key does not end up in the results. Without a key, the workflow stops and says what to add.
 - **Not run:** the workflow with a real key.
+
+### After Task 18. A setup that costs nothing
+
+- **Why:** the demo agent needed a paid API key and the public sandbox a paid server. Neither does now.
+- **Built:** the demo agent runs on a free open model in Ollama, and only a model whose name starts with `claude-` uses the Claude API. A test checks that no other name ever sees a key. The **Demo agent** workflow runs the model on GitHub's servers, which are free for a public repository. A button in the README starts the sandbox in GitHub Codespaces.
+- **Files:** `agents/demo/src/model.ts`, `.github/workflows/agent.yml`, `.devcontainer/`, `.github/workflows/codespaces.yml`.
+- **Try it:** `agents/demo/README.md`, or open Actions, **Demo agent**, and press **Run workflow**.
+- **Choice of model:** five open models tried four of the harder scenarios and the three recorded goals. gpt-oss:20b passed 3 of 4 and paid for all three goals. Gemma 4 E4B and Qwen 3.5 9B passed 2, Qwen 3.5 4B passed 1, and Granite 4 Tiny passed none.
+- **Fixed, because a real agent ran into it:** every 404 from the switch read "No such path.", whatever was missing, and searching the shop for "Whole wheat atta (5 kg)", as the shop itself writes it, found nothing. The scripted agents never did either.
+- **Limitations:** without a graphics card a purchase takes 4 to 11 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
 
 ## Ideas
 
