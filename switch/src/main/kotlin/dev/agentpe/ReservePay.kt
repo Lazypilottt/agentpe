@@ -73,6 +73,15 @@ class ReservePay(
         view(id)
     }
 
+    /** A shop asks its customer for a block with that shop, as a checkout page would. */
+    fun requestAsMerchant(merchantId: String, payerVpa: String, amount: Long, validDays: Int, note: String?): BlockView = store.tx {
+        val payer = payments.party(payerVpa)
+        if (payer.isMerchant) badRequest("Only a person can set money aside.")
+        val id = insert(payer.id, payments.partyOf("merchant", merchantId).vpa, amount, validDays, "merchant", merchantId, note)
+        log(id)
+        view(id)
+    }
+
     fun approve(userId: String, id: String, pin: String): BlockView = store.tx {
         requested(userId, id)
         activate(id, userId, pin)
@@ -160,6 +169,7 @@ class ReservePay(
             when {
                 payee.id != row[Blocks.merchantId] -> ruleFailure("reserve.debit.merchant_scoped", "This block is only for ${block.merchantName} (${block.merchantVpa}).")
                 block.status == "revoked" -> Failure("block_revoked", "The user revoked this block.", "reserve.block.user_revocable")
+                block.status == "requested" -> Failure("block_requested", "The user has not approved this block yet.")
                 block.status != "active" -> Failure("block_${block.status}", "This block is ${block.status} and cannot be debited.")
                 amount > block.remainingPaise -> ruleFailure("reserve.debit.within_remaining", "Only ${rupees(block.remainingPaise)} is left in this block.")
                 else -> null
@@ -247,7 +257,11 @@ class ReservePay(
             remainingPaise = if (row[Blocks.status] == BlockStatus.ACTIVE) row[Blocks.amount] - used else 0,
             validDays = row[Blocks.validDays],
             requestedBy = row[Blocks.requestedBy],
-            requesterName = if (row[Blocks.requestedBy] == "agent") agents.name(row[Blocks.actorId]) else null,
+            requesterName = when (row[Blocks.requestedBy]) {
+                "agent" -> agents.name(row[Blocks.actorId])
+                "merchant" -> payments.party(row[Blocks.merchantVpa]).name
+                else -> null
+            },
             note = row[Blocks.note],
             createdAt = row[Blocks.createdAt].toString(),
             approvedAt = row[Blocks.approvedAt]?.toString(),

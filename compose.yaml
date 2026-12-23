@@ -20,6 +20,7 @@ services:
       DATABASE_USER: agentpe
       DATABASE_PASSWORD: agentpe
       SIM_ADMIN_TOKEN: ${SIM_ADMIN_TOKEN:-sandbox-admin}
+      DEMO_GROCER_WEBHOOK_URL: http://store:3000/api/webhooks/agentpe
     ports: ['8080:8080']
     depends_on:
       postgres: { condition: service_healthy }
@@ -37,6 +38,24 @@ services:
   dashboard:
     build: { context: ., dockerfile: dashboard/Dockerfile }
     ports: ['5173:80']
+    depends_on:
+      switch: { condition: service_healthy }
+
+  store:
+    build: { context: ., dockerfile: store/Dockerfile }
+    environment:
+      AGENTPE_SWITCH_URL: http://switch:8080
+      SIM_ADMIN_TOKEN: ${SIM_ADMIN_TOKEN:-sandbox-admin}
+    ports: ['3000:3000']
+    depends_on:
+      switch: { condition: service_healthy }
+
+  mcp:
+    build: { context: ., dockerfile: bridges/mcp/Dockerfile }
+    environment:
+      AGENTPE_SWITCH_URL: http://switch:8080
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    ports: ['8100:8100']
     depends_on:
       switch: { condition: service_healthy }
 

@@ -21,6 +21,8 @@ export interface ClientOptions {
   /** A bank app session, an agent token, a merchant key or the admin token. Without one, read only. */
   token?: string | undefined;
   fetch?: typeof fetch;
+  /** How long to wait for an answer. Without it, as long as it takes. */
+  timeoutMs?: number;
 }
 
 /** Talks to the switch. Every change carries an idempotency key, so a repeat never pays twice. */
@@ -67,12 +69,12 @@ export class SwitchClient {
       headers['Content-Type'] = 'application/json';
       headers['Idempotency-Key'] = key ?? crypto.randomUUID();
     }
-    const send = this.#options.fetch ?? fetch;
-    const response = await send(this.#options.baseUrl + path, {
+    const { baseUrl, fetch: send = fetch, timeoutMs } = this.#options;
+    const response = await send(baseUrl + path, {
       method,
       headers,
       body: body ? JSON.stringify(body) : null,
-      signal: signal ?? null,
+      signal: signal ?? (timeoutMs ? AbortSignal.timeout(timeoutMs) : null),
     });
     const text = await response.text();
     try {
@@ -169,4 +171,10 @@ export function rupees(paise: number): string {
     currency: 'INR',
     minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
   }).format(paise / 100);
+}
+
+/** An amount for an agent: rupees to read and paise to calculate with. */
+export function money<Name extends string>(name: Name, paise: number) {
+  return { [name]: rupees(paise), [`${name}_paise`]: paise } as Record<Name, string> &
+    Record<`${Name}_paise`, number>;
 }

@@ -46,6 +46,8 @@ Try asking for more than is left, or press Stop in the bank app first. The answe
 
 The MCP server has six tools: list what the user allowed, ask for money to be set aside, pay from it, pay through a delegation, check a payment, and ask for a refund. No tool can approve anything. That stays with the user in the bank app.
 
+`docker compose up` starts it with everything else. To run it alone:
+
 ```bash
 pnpm install && pnpm --filter @agentpe/mcp start
 ```
@@ -72,12 +74,13 @@ Every limit lives in [`rules/`](rules) with its source, a quote and a confidence
 
 - **[`switch/`](switch)** (Kotlin, PostgreSQL) plays the central switch, the banks and the payment apps. Every movement of money is a set of ledger entries that add up to zero, and `./agentpe ledger verify` proves it.
 - **[`dashboard/`](dashboard)** (React) is the developer dashboard and the web bank app.
+- **[`store/`](store)** is a demo grocery shop that agents use through WebMCP or MCP. See [docs/store.md](docs/store.md).
 - **[`bridges/mcp/`](bridges/mcp)** gives an agent payment tools over MCP.
 - **[`bridges/client/`](bridges/client)** is the TypeScript client the other parts use.
 
 Time is simulated. Move it from the dashboard to see blocks expire, monthly limits reset and AutoPay debits happen.
 
-AgentPe has UPI Circle, Reserve Pay and AutoPay today, and payment tools over MCP. A demo store, UCP and AP2 come next in v0.2. Failure testing and the scored test pack come in v1.0.
+AgentPe has UPI Circle, Reserve Pay and AutoPay today, payment tools over MCP, and a demo shop. UCP and AP2 come next in v0.2. Failure testing and the scored test pack come in v1.0.
 
 ## Test pack
 

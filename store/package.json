@@ -1,0 +1,29 @@
+{
+  "name": "@agentpe/store",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc",
+    "test": "vitest run --dir test",
+    "e2e": "next build && playwright test"
+  },
+  "dependencies": {
+    "@agentpe/client": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@w3c/webmcp-polyfill": "^0.2.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@agentpe/testing": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}

@@ -1,7 +1,7 @@
 import { SwitchClient } from '@agentpe/client';
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { agentClient, createPaymentServer, readLimits, type Limits } from './index.ts';
+import { createPaymentServer, readLimits, type Limits } from './index.ts';
 
 export interface AppOptions {
   switchUrl: string;
@@ -15,7 +15,7 @@ export interface AppOptions {
  * The payment tools over Streamable HTTP at /mcp. Every request carries the agent's token and gets
  * its own server, so nothing is shared between agents.
  */
-export function createApp({ switchUrl, host, allowedHosts, timeoutMs }: AppOptions) {
+export function createApp({ switchUrl, host, allowedHosts, timeoutMs = 10_000 }: AppOptions) {
   const app = createMcpExpressApp({ ...(host && { host }), ...(allowedHosts && { allowedHosts }) });
   let limits: Limits | undefined;
 
@@ -28,7 +28,7 @@ export function createApp({ switchUrl, host, allowedHosts, timeoutMs }: AppOptio
     }
     try {
       limits ??= await readLimits(new SwitchClient({ baseUrl: switchUrl }));
-      const client = agentClient({ baseUrl: switchUrl, token, ...(timeoutMs && { timeoutMs }) });
+      const client = new SwitchClient({ baseUrl: switchUrl, token, timeoutMs });
       const server = createPaymentServer(client, limits);
       const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
       res.on('close', () => {

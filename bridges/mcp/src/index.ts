@@ -1,6 +1,7 @@
 import {
   SwitchClient,
   SwitchError,
+  money,
   rupees,
   type Approval,
   type Block,
@@ -17,16 +18,6 @@ import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/
 import { z } from 'zod';
 
 export const NOTICE = 'Independent simulator, not affiliated with NPCI or any bank.';
-
-/** A client that gives up after [timeoutMs], so a silent switch becomes an answer the agent can act on. */
-export function agentClient(options: { baseUrl: string; token: string; timeoutMs?: number }) {
-  const { baseUrl, token, timeoutMs = 10_000 } = options;
-  return new SwitchClient({
-    baseUrl,
-    token,
-    fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) }),
-  });
-}
 
 /** Limits for the tool descriptions, read from the rulebook so they are never out of date. */
 export type Limits = (ruleId: string) => string;
@@ -330,11 +321,6 @@ async function lookUp(client: SwitchClient, id: string): Promise<CallToolResult>
 }
 
 // What the agent sees. Amounts come in rupees to read and in paise to calculate with.
-
-const money = (name: string, paise: number) => ({
-  [name]: rupees(paise),
-  [`${name}_paise`]: paise,
-});
 
 const showBlock = (block: Block) => ({
   block_id: block.id,

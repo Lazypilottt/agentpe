@@ -184,4 +184,17 @@ class ReservePayTest : SandboxSpec({
             }
         }
     }
+
+    test("a shop can ask its customer for a block, but only for itself") {
+        withApi {
+            val asked = send("POST", "/reserve/block-requests", "mk_sandbox_demo_grocer") {
+                put("payer_vpa", "asha@agentpe"); put("merchant_vpa", OTHER); put("amount_paise", 500_00); put("valid_days", 7)
+            }.json()
+            asked["merchant_vpa"].text() shouldBe GROCER
+            asked["requested_by"].text() shouldBe "merchant"
+            asked["requester_name"].text() shouldBe "Demo Grocer"
+            asked["status"].text() shouldBe "requested"
+        }
+        s.people.user(ASHA).blockedPaise shouldBe 0
+    }
 })

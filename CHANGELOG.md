@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Payment tools for agents over MCP (Streamable HTTP and stdio).
+- A demo grocery shop with WebMCP and MCP tools, and an adversarial mode for testing agents.
+- Shops can ask a customer to set money aside.
 - Refund requests: a user or agent asks, the shop decides.
 
 ## 0.1.0

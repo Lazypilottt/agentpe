@@ -107,6 +107,18 @@
   - An agent cannot refund a payment itself, so it asks and the shop decides.
 - **Found by tests:** after a refund, looking up an order reported the refund as the payment. Refunds are now listed separately.
 
+### Task 9. WebMCP demo grocery store
+
+- **Built:** a Next.js shop with 27 made-up products, carts, coupons, delivery slots and three ways to pay. Nine tools serve the page (WebMCP) and remote agents (MCP) from one definition. Adversarial mode hides instructions in three descriptions.
+- **Files:** `store/`, `docs/store.md`. The switch now lets a shop ask its own customer for a block.
+- **Try it:** `docker compose up --build`, then open <http://localhost:3000>.
+- **Tests:** 9 unit and 7 browser tests in the store. Playwright finds and runs the WebMCP tools and completes a purchase; adversarial mode switches on and off. A purchase through the Docker stack also went through.
+- **Choices:**
+  - The newest WebMCP draft moved registration to `window.toolManager`, but the W3C polyfill (0.2.2) still uses `document.modelContext`. The store uses whichever is there. No browser here has `toolManager`, so that path is not tested.
+  - `checkout` needs the total the buyer agreed to, so a price change is refused rather than charged.
+  - The shop asks the switch what was paid. Webhooks only tell it when to look, so repeated or forged ones do nothing.
+- **Limitations:** the shop lives in memory and starts afresh when it restarts.
+
 ## Ideas
 
 - Payments started from the web bank app, to try person-to-person transfers without the API.

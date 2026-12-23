@@ -74,15 +74,15 @@ A payment goes `created` → `pending` → `success`, `late_success` or `reverse
 
 ## Reserve Pay
 
-| Call                                | Token             | Body                                                              |
-| ----------------------------------- | ----------------- | ----------------------------------------------------------------- |
-| `POST /reserve/blocks`              | user              | `merchant_vpa`, `amount_paise`, `valid_days`, `pin`, `note?`      |
-| `POST /reserve/block-requests`      | agent             | The same without `pin`. The user then approves or declines.       |
-| `POST /reserve/blocks/{id}/approve` | user              | `pin`                                                             |
-| `POST /reserve/blocks/{id}/decline` | user              |                                                                   |
-| `POST /reserve/blocks/{id}/revoke`  | user              |                                                                   |
-| `POST /reserve/blocks/{id}/debits`  | merchant or agent | `amount_paise`, `payee_vpa` (agents only), `client_ref?`, `note?` |
-| `GET /reserve/blocks`, `/{id}`      | any               | With an agent token, only that user's blocks.                     |
+| Call                                | Token             | Body                                                                                                                                                    |
+| ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /reserve/blocks`              | user              | `merchant_vpa`, `amount_paise`, `valid_days`, `pin`, `note?`                                                                                            |
+| `POST /reserve/block-requests`      | agent or merchant | The same without `pin`. The user then approves or declines. A merchant gives `payer_vpa` instead of `merchant_vpa`, and the block is always for itself. |
+| `POST /reserve/blocks/{id}/approve` | user              | `pin`                                                                                                                                                   |
+| `POST /reserve/blocks/{id}/decline` | user              |                                                                                                                                                         |
+| `POST /reserve/blocks/{id}/revoke`  | user              |                                                                                                                                                         |
+| `POST /reserve/blocks/{id}/debits`  | merchant or agent | `amount_paise`, `payee_vpa` (agents only), `client_ref?`, `note?`                                                                                       |
+| `GET /reserve/blocks`, `/{id}`      | any               | With an agent token, only that user's blocks.                                                                                                           |
 
 ## UPI Circle
 

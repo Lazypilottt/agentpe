@@ -101,7 +101,7 @@ data class NewAgentBody(val name: String)
 data class BlockBody(val merchantVpa: String, val amountPaise: Long, val validDays: Int, val pin: String, val note: String? = null)
 
 @Serializable
-data class BlockRequestBody(val merchantVpa: String, val amountPaise: Long, val validDays: Int, val note: String? = null)
+data class BlockRequestBody(val merchantVpa: String? = null, val payerVpa: String? = null, val amountPaise: Long, val validDays: Int, val note: String? = null)
 
 @Serializable
 data class DebitBody(val amountPaise: Long, val payeeVpa: String? = null, val clientRef: String? = null, val note: String? = null)
@@ -331,7 +331,13 @@ private fun Route.reserveRoutes(on: Router, s: Sandbox) {
     }
     on.write(this, "/reserve/block-requests") { c ->
         val b = c.read<BlockRequestBody>()
-        Reply.ok(s.reserve.request(c.agent(), b.merchantVpa, b.amountPaise, b.validDays, b.note), 201)
+        val merchant = c.who as? Principal.Merchant
+        val block = if (merchant != null) {
+            s.reserve.requestAsMerchant(merchant.id, b.payerVpa ?: badRequest("payer_vpa is required."), b.amountPaise, b.validDays, b.note)
+        } else {
+            s.reserve.request(c.agent(), b.merchantVpa ?: badRequest("merchant_vpa is required."), b.amountPaise, b.validDays, b.note)
+        }
+        Reply.ok(block, 201)
     }
     on.write(this, "/reserve/blocks/{id}/approve") { c -> Reply.ok(s.reserve.approve(c.user(), c.path("id"), c.read<PinBody>().pin)) }
     on.write(this, "/reserve/blocks/{id}/decline") { c -> Reply.ok(s.reserve.decline(c.user(), c.path("id"))) }

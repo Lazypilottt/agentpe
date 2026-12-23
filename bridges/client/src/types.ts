@@ -105,7 +105,7 @@ export interface Block {
   used_paise: number;
   remaining_paise: number;
   valid_days: number;
-  requested_by: 'user' | 'agent';
+  requested_by: 'user' | 'agent' | 'merchant';
   requester_name?: string;
   note?: string;
   created_at: string;
