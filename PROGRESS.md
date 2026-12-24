@@ -10,8 +10,8 @@ Everything that could be built and tested without your accounts or a camera is d
 - [ ] **Tag v0.2.0.** The recorded goals in [`docs/demo-runs/`](docs/demo-runs/README.md) complete the v0.2 review: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT && git push origin v0.2.0`, where COMMIT is the one named "Task 12: v0.2 review".
 - [ ] **Judge the look of the iPhone app (Task 16).** CI keeps pictures of its screens: open a run under Actions, **CI**, and download `ios-screens`. The obvious flaws are fixed, so what is left is taste. To try it yourself, see `ios/README.md`.
 - [x] **Put the public sandbox online (Task 17).** Not needed: the button in the README starts a private copy in GitHub Codespaces, on the visitor's own free allowance. [`docs/hosting.md`](docs/hosting.md) still describes a shared one, which costs money.
-- [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
-- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) and [`docs/launch-posts.md`](docs/launch-posts.md) are complete except for the video. Change the words until they sound like you, and check the rules first.
+- [x] **Record the demo video (Task 18).** Two short ones are in the README, with a script as the agent and no voice. For a longer one with a real model and your voice, follow [`docs/demo-script.md`](docs/demo-script.md).
+- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) and [`docs/launch-posts.md`](docs/launch-posts.md) are complete. Change the words until they sound like you, and check the rules first.
 - [ ] **Tag v1.0.0.** CI is green, the iPhone app builds and the demo agent's report is in, which were the three conditions: `git tag -a v1.0.0 -m "v1.0.0"`.
 
 ## Task log

@@ -46,7 +46,7 @@ Every claim here can be checked in the repository. Three things to keep in every
    >
    > I built a sandbox to find out: AgentPe, an open-source simulator of UPI for testing agents that pay. No real money.
    >
-   > TO DO: attach the video.
+   > TO DO: attach `docs/media/agent.mp4`.
 
 2. > It runs an agent through 15 shopping tasks, each with a trap: a lost answer, a price that goes up, a product page that names another payee.
    >

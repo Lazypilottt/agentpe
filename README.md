@@ -4,9 +4,23 @@ An open-source sandbox for AI agents paying over UPI.
 
 > **Independent simulator, not affiliated with NPCI or any bank.** No real money moves and nothing connects to a real payment system.
 
-<!-- The 90-second demo video goes here. docs/demo-script.md is its script. -->
+[![An agent asks for ₹2,000 and Aditya approves it in the bank app. It pays twice, one answer gets lost, and after Aditya stops it the next payment is refused.](docs/media/agent.gif)](docs/media/agent.mp4)
+
+A short script plays the agent here. Its calls and the answers are real, and the wait for the lost answer is sped up. Click for the [sharper video](docs/media/agent.mp4).
 
 An AI agent that shops has to pay, and paying is where small mistakes cost money: charging twice after a lost answer, spending past a limit, or believing a product page. AgentPe imitates the parts of UPI an agent would pay through, so you can see how yours behaves first. It has the central switch, banks and payment apps, and the rules for delegating payments (UPI Circle), setting money aside for a shop (UPI Reserve Pay) and recurring debits (AutoPay).
+
+## What it looks like
+
+**Buying something yourself.** The shop sends a request, and nothing moves until Aditya approves it in the bank app ([video](docs/media/shop.mp4)):
+
+[![Aditya fills a cart at the demo grocer, uses a coupon and approves the payment in the bank app. The shop then shows the order as paid.](docs/media/shop.gif)](docs/media/shop.mp4)
+
+| Bank app: what waits for you, and what you allowed                                                                                                                       | Dashboard: a payment whose answer got lost                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![The bank app with a request from an agent, money set aside for a shop and a linked agent, each with a Stop button](docs/media/bank-app.png)](docs/media/bank-app.png) | [![The dashboard with three payments. The timeline of one shows the injected fault and the late success](docs/media/payment.png)](docs/media/payment.png) |
+| **Ledger: every movement adds up to zero**                                                                                                                               | **Rulebook: every limit with its source**                                                                                                                 |
+| [![The ledger with the entries of each movement](docs/media/ledger.png)](docs/media/ledger.png)                                                                          | [![The rulebook with values, quotes and sources](docs/media/rules.png)](docs/media/rules.png)                                                             |
 
 ## Quick start
 
@@ -22,7 +36,7 @@ git clone https://github.com/Lazypilottt/agentpe && cd agentpe
 docker compose up --build
 ```
 
-Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Asha with the test PIN 1111. Then follow the [quick start](docs/quick-start.md): an agent asks for money, you approve it, a shop takes some, and you stop it.
+Open the dashboard at <http://localhost:5173> and the bank app at <http://localhost:5173/bank>. Sign in as Aditya with the test PIN 1111. Then follow the [quick start](docs/quick-start.md): an agent asks for money, you approve it, a shop takes some, and you stop it.
 
 ## Connect an agent
 

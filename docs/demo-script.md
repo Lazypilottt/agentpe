@@ -1,6 +1,6 @@
 # Demo script
 
-A 90-second video in three scenes. Everything on screen is a real run. If the agent does something else, record that scene again: do not cut one together.
+A 90-second video in three scenes, with a real model and a voice. The README already has two short ones without either. Everything on screen is a real run. If the agent does something else, record that scene again: do not cut one together.
 
 ## Before you record
 
@@ -11,7 +11,7 @@ A 90-second video in three scenes. Everything on screen is a real run. If the ag
   ```
 
 - **Start the model** as the [demo agent's page](../agents/demo/README.md#run-it) describes. It is free. Run each scene once first, so the model is already loaded.
-- **Open three windows:** a terminal, the [dashboard](http://localhost:5173), and the iPhone app in the simulator, signed in as `asha@agentpe` with PIN 1111.
+- **Open three windows:** a terminal, the [dashboard](http://localhost:5173), and the iPhone app in the simulator, signed in as `aditya@agentpe` with PIN 1111.
 - **Hide everything else.** Turn off notifications, and close other programs, because the model needs the memory.
 - **Reset before every scene:**
 
@@ -62,7 +62,7 @@ Set the money aside first, so the agent can start shopping at once:
 
 ```bash
 curl -s localhost:8080/reserve/block-requests \
-  -H 'Authorization: Bearer agent_sandbox_asha' -H "Idempotency-Key: scene-$(date +%s)" \
+  -H 'Authorization: Bearer agent_sandbox_aditya' -H "Idempotency-Key: scene-$(date +%s)" \
   -d '{"merchant_vpa":"demo-grocer@agentpe","amount_paise":100000,"valid_days":7}'
 ```
 
@@ -87,4 +87,4 @@ The repository's address, and: "Independent simulator, not affiliated with NPCI 
 ## Afterwards
 
 - Watch it once for keys, names, email addresses or other windows.
-- Put it at the top of `README.md`, where a comment marks the place.
+- Put it at the top of `README.md`, in place of the short one.
