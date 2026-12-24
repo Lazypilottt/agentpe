@@ -414,6 +414,10 @@ function showResult({ result, transaction, approval, error }: PaymentResult): Ca
     );
   }
   const payment = transaction && showTransaction(transaction);
+  if (error?.code === 'bank_unavailable') {
+    const message = `${error.message} This payment is over. To try again, wait a little and send a new idempotency_key: the same one only repeats this answer.`;
+    return refused({ ...error, message }, { result, payment });
+  }
   if (error) return refused(error, { result, payment });
   return answer(transaction ? describe(transaction) : result, { result, payment });
 }

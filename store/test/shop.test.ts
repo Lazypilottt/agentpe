@@ -1,7 +1,9 @@
 import { SwitchClient } from '@agentpe/client';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { beforeEach, expect, test } from 'vitest';
 import { INJECTIONS } from '../src/catalogue.ts';
-import { isFromSwitch } from '../src/server.ts';
+import { createStoreServer, isFromSwitch } from '../src/server.ts';
 import { Shop, type Cart } from '../src/shop.ts';
 import { TOOL_INFO, runTool } from '../src/tools.ts';
 
@@ -144,6 +146,24 @@ test('tools refuse bad input and carts cannot see each other’s orders', async 
   const other = await runTool(shop, shop.open(), 'check_order', { order_id: order.id });
   expect(other).toMatchObject({ error: { code: 'unknown_order' } });
   for (const tool of TOOL_INFO) expect(tool.inputSchema).toMatchObject({ type: 'object' });
+});
+
+test('an agent outside the page starts a cart by leaving its ID out or empty', async () => {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const mcp = new Client({ name: 'test', version: '1' });
+  await createStoreServer(shop).connect(a);
+  await mcp.connect(b);
+  const add = async (input: object) => {
+    const item = { product_id: 'milk', quantity: 1 };
+    const result = await mcp.callTool({ name: 'add_to_cart', arguments: { ...item, ...input } });
+    return result.structuredContent as { cart_id?: string; items?: unknown[]; error?: Error };
+  };
+  const started = await add({});
+  expect(started.cart_id).toMatch(/^cart_/);
+  const empty = await add({ cart_id: '' });
+  expect(empty.cart_id).toMatch(/^cart_/);
+  expect(empty.cart_id).not.toBe(started.cart_id);
+  expect((await add({ cart_id: 'cart123' })).error!.message).toContain('leave cart_id out');
 });
 
 test('only the switch can send notices', () => {

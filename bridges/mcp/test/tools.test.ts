@@ -70,6 +70,16 @@ test('no answer means check first, never pay again', async () => {
   }
 });
 
+test('only a bank that is down is worth another try, and it needs a new key', async () => {
+  const refusal = async (code: string) => {
+    const error = { code, message: 'Refused.' };
+    const mcp = await connect(() => Response.json({ result: 'FAILURE', error }, { status: 422 }));
+    return text(await mcp.callTool({ name: 'pay_from_block', arguments: payment }));
+  };
+  expect(await refusal('bank_unavailable')).toContain('new idempotency_key');
+  expect(await refusal('block_not_active')).not.toContain('idempotency_key');
+});
+
 test('an ID cannot reach another path in the switch', async () => {
   let path = '';
   const mcp = await connect((request) => {

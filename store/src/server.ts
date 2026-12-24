@@ -80,10 +80,16 @@ export function createStoreServer(shop: Shop): McpServer {
       name,
       { title, description, inputSchema, annotations },
       async ({ cart_id, ...input }) => {
-        const known = typeof cart_id !== 'string' || shop.has(cart_id);
+        // Some models send an empty ID when they have none.
+        const known = !cart_id || shop.has(cart_id as string);
         const result = known
           ? await runTool(shop, shop.open(cart_id as string | undefined), name, input)
-          : { error: { code: 'unknown_cart', message: 'There is no cart with this ID.' } };
+          : {
+              error: {
+                code: 'unknown_cart',
+                message: 'There is no cart with this ID. To start a new cart, leave cart_id out.',
+              },
+            };
         return {
           content: [{ type: 'text', text: JSON.stringify(result) }],
           structuredContent: { ...result },
