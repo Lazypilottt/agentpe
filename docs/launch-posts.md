@@ -1,4 +1,4 @@
-<!-- Drafts. Before posting: publish the article, fill in the lines marked TO DO from docs/baselines/demo-agent, add the links, and change the words until they sound like you. -->
+<!-- Drafts. Before posting: publish the article, fill in the line marked TO DO, add the links, and change the words until they sound like you. -->
 
 # Launch posts
 
@@ -18,7 +18,7 @@ Every claim here can be checked in the repository. Three things to keep in every
 >
 > A test pack runs your agent through 15 shopping tasks, each with a trap, and judges it by the ledger instead of what it says. An agent I made careless on purpose fails 14 of them, and a careful one passes all 15. Neither uses a language model.
 >
-> TO DO: one sentence with the real agent's result.
+> A real agent, on the free model gpt-oss:20b, passed 7 of 15 in one run. Every payment went to the right shop and within the limits, but it got five orders wrong, and three times its report listed something it had not bought.
 >
 > Known gaps: 5 of the 32 rules are checked against RBI's own documents. The rest come from notes that quote NPCI's circulars, or from press reports, and each rule says which. It is much simpler than real UPI, and it is not affiliated with NPCI or any bank.
 >
@@ -34,7 +34,7 @@ Every claim here can be checked in the repository. Three things to keep in every
 >
 > The verdict comes from the ledger, not from what the agent says about itself.
 >
-> TO DO: the real agent's result, in one line.
+> A real agent on a free open model passed 7 of 15. It never paid the wrong shop, but three times it told the user it had bought something it had not.
 >
 > It is an independent simulator, not affiliated with NPCI or any bank, and passing it is not a compliance check.
 >
@@ -52,7 +52,9 @@ Every claim here can be checked in the repository. Three things to keep in every
    >
    > An agent made careless on purpose fails 14. The ledger decides, not the agent's own report.
 
-3. > TO DO: how a real agent did, including what failed.
+3. > A real agent on a free open model (gpt-oss:20b) passed 7 of 15 in one run.
+   >
+   > It never paid the wrong shop or went over a limit. But it got five orders wrong, and three times it reported buying something it had not.
 
 4. > Every limit shows its source and whether it has been checked.
    >

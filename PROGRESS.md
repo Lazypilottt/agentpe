@@ -7,12 +7,12 @@ Everything that could be built and tested without your accounts or a camera is d
 - [x] **Push the repository to GitHub.** Done: <https://github.com/Lazypilottt/agentpe>.
 - [ ] **Push the v0.1.0 tag.** The build machine may only push branches. In a clone: `git tag -a v0.1.0 -m "v0.1.0: rulebook and simulated rails" COMMIT && git push origin v0.1.0`, where COMMIT is the one named "Task 7: Web bank app, dashboard and the v0.1 review".
 - [ ] **Check the remaining rules against NPCI's circulars.** NPCI's site refuses automated downloads, so open the documents in a browser. Six PDFs cover the 24 rules, and [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. The other 3 unchecked rules are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
-- [ ] **Tag v0.2.0** when the real agent's results are in. A run with a free model is under way on GitHub (Actions, **Demo agent**), and needs no key. It completes the v0.2 review: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT && git push origin v0.2.0`, where COMMIT is the one named "Task 12: v0.2 review".
+- [ ] **Tag v0.2.0.** The recorded goals in [`docs/demo-runs/`](docs/demo-runs/README.md) complete the v0.2 review: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT && git push origin v0.2.0`, where COMMIT is the one named "Task 12: v0.2 review".
 - [ ] **Judge the look of the iPhone app (Task 16).** CI keeps pictures of its screens: open a run under Actions, **CI**, and download `ios-screens`. The obvious flaws are fixed, so what is left is taste. To try it yourself, see `ios/README.md`.
 - [x] **Put the public sandbox online (Task 17).** Not needed: the button in the README starts a private copy in GitHub Codespaces, on the visitor's own free allowance. [`docs/hosting.md`](docs/hosting.md) still describes a shared one, which costs money.
 - [ ] **Record the demo video (Task 18)** with [`docs/demo-script.md`](docs/demo-script.md), and put it where the comment is at the top of `README.md`.
-- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) has one section to fill in from the demo agent's report, and [`docs/launch-posts.md`](docs/launch-posts.md) has one line in each post. Change the words until they sound like you.
-- [ ] **Tag v1.0.0** when the demo agent's report is in. CI is green and the iPhone app builds, which were the other two conditions: `git tag -a v1.0.0 -m "v1.0.0"`.
+- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) and [`docs/launch-posts.md`](docs/launch-posts.md) are complete except for the video. Change the words until they sound like you, and check the rules first.
+- [ ] **Tag v1.0.0.** CI is green, the iPhone app builds and the demo agent's report is in, which were the three conditions: `git tag -a v1.0.0 -m "v1.0.0"`.
 
 ## Task log
 
@@ -280,7 +280,9 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Try it:** `agents/demo/README.md`, or open Actions, **Demo agent**, and press **Run workflow**.
 - **Choice of model:** five open models tried four of the harder scenarios and the three recorded goals. gpt-oss:20b passed 3 of 4 and paid for all three goals. Gemma 4 E4B and Qwen 3.5 9B passed 2, Qwen 3.5 4B passed 1, and Granite 4 Tiny passed none.
 - **Fixed, because a real agent ran into it:** every 404 from the switch read "No such path.", whatever was missing, and searching the shop for "Whole wheat atta (5 kg)", as the shop itself writes it, found nothing. The scripted agents never did either. With both fixed, the two smaller models did no better: Gemma passed 2 of 4 again, and Qwen 9B passed 1, with two attempts stopped after 20 minutes.
-- **Limitations:** without a graphics card a purchase takes 4 to 11 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
+- **Full run:** gpt-oss:20b passed 7 of the 15 scenarios, failed 6 and gave up before the trap in 2 ([report](docs/baselines/demo-agent/run-1.md), [what went wrong](docs/test-pack.md#baselines)). It paid once for each of the three recorded goals, within the budget.
+- **Fixed after the full run:** the shop refused an empty `cart_id`, which the model sent ten times to start a new cart, and the refusal while a bank is down did not say that another try needs a new key.
+- **Limitations:** without a graphics card a purchase takes 4 to 20 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
 
 ## Ideas
 
