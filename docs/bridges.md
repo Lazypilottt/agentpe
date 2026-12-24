@@ -22,7 +22,7 @@ Whichever it is, the switch checks every payment against the [rules](rules.md). 
 pnpm install && pnpm --filter @agentpe/mcp start
 ```
 
-It speaks Streamable HTTP at `http://127.0.0.1:8100/mcp`. Send the agent's token as `Authorization: Bearer agent_sandbox_asha`. For an app that starts its own servers, use stdio:
+It speaks Streamable HTTP at `http://127.0.0.1:8100/mcp`. Send the agent's token as `Authorization: Bearer agent_sandbox_aditya`. For an app that starts its own servers, use stdio:
 
 ```json
 {
@@ -30,7 +30,7 @@ It speaks Streamable HTTP at `http://127.0.0.1:8100/mcp`. Send the agent's token
     "agentpe": {
       "command": "node",
       "args": ["/path/to/agentpe/bridges/mcp/src/stdio.ts"],
-      "env": { "AGENTPE_AGENT_TOKEN": "agent_sandbox_asha" }
+      "env": { "AGENTPE_AGENT_TOKEN": "agent_sandbox_aditya" }
     }
   }
 }

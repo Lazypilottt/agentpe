@@ -26,7 +26,7 @@ data class Config(
             databasePassword = env["DATABASE_PASSWORD"] ?: "agentpe",
             rulesDir = Path.of(env["RULES_DIR"] ?: "../rules"),
             adminToken = env["SIM_ADMIN_TOKEN"] ?: DEV_ADMIN_TOKEN,
-            demoAgentToken = env["DEMO_AGENT_TOKEN"] ?: "agent_sandbox_asha",
+            demoAgentToken = env["DEMO_AGENT_TOKEN"] ?: "agent_sandbox_aditya",
             grocerApiKey = env["DEMO_GROCER_API_KEY"] ?: "mk_sandbox_demo_grocer",
             grocerWebhookSecret = env["DEMO_GROCER_WEBHOOK_SECRET"] ?: "whsec_sandbox_demo_grocer",
             grocerWebhookUrl = env["DEMO_GROCER_WEBHOOK_URL"],

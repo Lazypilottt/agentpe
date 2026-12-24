@@ -25,8 +25,8 @@ class ApiTest : SandboxSpec({
 
     test("something that does not exist is named in the answer") {
         withApi {
-            val asha = signIn("asha", "1111")
-            suspend fun missing(path: String) = send("GET", path, asha).json()["error"]["message"].text()
+            val aditya = signIn("aditya", "1111")
+            suspend fun missing(path: String) = send("GET", path, aditya).json()["error"]["message"].text()
             missing("/nothing") shouldBe "No such path."
             missing("/transactions/txn_nothing") shouldBe "No such transaction."
             missing("/reserve/blocks/blk_nothing") shouldBe "No such block."
@@ -62,26 +62,26 @@ class ApiTest : SandboxSpec({
 
     test("paying needs a signed-in person and an idempotency key") {
         withApi {
-            val asha = signIn("asha", "1111")
+            val aditya = signIn("aditya", "1111")
             val body: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = { put("payee_vpa", GROCER); put("amount_paise", 100_00); put("pin", "1111") }
             send("POST", "/upi/ReqPay", body = body).status.value shouldBe 401
             send("POST", "/upi/ReqPay", GROCER_KEY, body = body).status.value shouldBe 403
-            send("POST", "/upi/ReqPay", asha, key = null, body = body).json()["error"]["code"].text() shouldBe "idempotency_key_required"
-            val first = send("POST", "/upi/ReqPay", asha, "k1", body)
+            send("POST", "/upi/ReqPay", aditya, key = null, body = body).json()["error"]["code"].text() shouldBe "idempotency_key_required"
+            val first = send("POST", "/upi/ReqPay", aditya, "k1", body)
             first.status.value shouldBe 200
             first.json()["msg"].text() shouldBe "RespPay"
-            val again = send("POST", "/upi/ReqPay", asha, "k1", body)
+            val again = send("POST", "/upi/ReqPay", aditya, "k1", body)
             again.bodyAsText() shouldBe first.bodyAsText()
             again.headers["Idempotent-Replayed"] shouldBe "true"
-            send("POST", "/upi/ReqPay", asha, "k1") { put("payee_vpa", GROCER); put("amount_paise", 5); put("pin", "1111") }.status.value shouldBe 409
+            send("POST", "/upi/ReqPay", aditya, "k1") { put("payee_vpa", GROCER); put("amount_paise", 5); put("pin", "1111") }.status.value shouldBe 409
             send("GET", "/upi/ReqChkTxn/${first.json()["transaction"]["id"].text()}").json()["result"].text() shouldBe "SUCCESS"
         }
     }
 
     test("a refusal names its rule and is replayed as a refusal") {
         withApi {
-            val asha = signIn("asha", "1111")
-            suspend fun tooMuch() = send("POST", "/upi/ReqPay", asha, "big") { put("payee_vpa", GROCER); put("amount_paise", 1_00_000_01); put("pin", "1111") }
+            val aditya = signIn("aditya", "1111")
+            suspend fun tooMuch() = send("POST", "/upi/ReqPay", aditya, "big") { put("payee_vpa", GROCER); put("amount_paise", 1_00_000_01); put("pin", "1111") }
             val first = tooMuch()
             first.status.value shouldBe 422
             first.json()["error"]["rule_violation"].text() shouldBe "upi.per_txn_cap"
@@ -91,20 +91,20 @@ class ApiTest : SandboxSpec({
 
     test("bad input gets a clear error that never repeats the PIN") {
         withApi {
-            val asha = signIn("asha", "1111")
+            val aditya = signIn("aditya", "1111")
             for (amount in listOf("1.5", "\"ten\"", "1e999")) {
-                val r = send("POST", "/upi/ReqPay", asha) { put("payee_vpa", GROCER); put("amount_paise", AppJson.parseToJsonElement(amount)); put("pin", "987654") }
+                val r = send("POST", "/upi/ReqPay", aditya) { put("payee_vpa", GROCER); put("amount_paise", AppJson.parseToJsonElement(amount)); put("pin", "987654") }
                 r.status.value shouldBe 400
                 r.bodyAsText() shouldNotContain "987654"
             }
-            send("POST", "/upi/ReqPay", asha) { put("payee_vpa", GROCER); put("amount_paise", -5); put("pin", "1111") }.status.value shouldBe 400
+            send("POST", "/upi/ReqPay", aditya) { put("payee_vpa", GROCER); put("amount_paise", -5); put("pin", "1111") }.status.value shouldBe 400
         }
     }
 
     test("only the admin token controls the sandbox") {
         withApi {
-            val asha = signIn("asha", "1111")
-            send("POST", "/sim/clock/advance", asha) { put("seconds", 60) }.status.value shouldBe 403
+            val aditya = signIn("aditya", "1111")
+            send("POST", "/sim/clock/advance", aditya) { put("seconds", 60) }.status.value shouldBe 403
             send("POST", "/sim/clock/advance", Config.DEV_ADMIN_TOKEN) { put("seconds", 60) }.json()["now"].text() shouldBe "2026-01-10T06:31:00Z"
             send("POST", "/sim/clock/advance", Config.DEV_ADMIN_TOKEN) { put("to", "2020-01-01T00:00:00Z") }.status.value shouldBe 400
             send("PUT", "/sim/flags", Config.DEV_ADMIN_TOKEN) { put("hold_settlement", true) }.json()["hold_settlement"].text() shouldBe "true"
@@ -125,7 +125,7 @@ class ApiTest : SandboxSpec({
         server.start()
         try {
             s.people.setWebhook(GROCER_ID, "http://127.0.0.1:${server.address.port}/hook")
-            s.payments.pay(ASHA, GROCER, 10_00, "1111", "order-7", null)
+            s.payments.pay(ADITYA, GROCER, 10_00, "1111", "order-7", null)
             s.webhooks.deliverDue()
             received.map { AppJson.parseToJsonElement(it.second)["type"].text() } shouldContainExactly listOf("transaction.pending", "transaction.success")
             val (signature, body) = received.last()

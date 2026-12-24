@@ -29,10 +29,10 @@ There is nothing to sign up for. These accounts are always there:
 
 | Who                 | Address                                             | Test PIN |
 | ------------------- | --------------------------------------------------- | -------- |
-| Asha                | `asha@agentpe`                                      | 1111     |
-| Ravi                | `ravi@agentpe`                                      | 2222     |
-| Meera               | `meera@agentpe`                                     | 3333     |
-| Asha's agent        | token `agent_sandbox_asha`                          |          |
+| Aditya              | `aditya@agentpe`                                    | 1111     |
+| Aditya 2            | `aditya2@agentpe`                                   | 2222     |
+| Aditya 3            | `aditya3@agentpe`                                   | 3333     |
+| Aditya's agent      | token `agent_sandbox_aditya`                        |          |
 | Demo Grocer, a shop | `demo-grocer@agentpe`, key `mk_sandbox_demo_grocer` |          |
 
 ## 2. Ask for money as the agent
@@ -41,15 +41,15 @@ An agent cannot take money by itself. It asks the user to set some aside for one
 
 ```bash
 curl -s localhost:8080/reserve/block-requests \
-  -H 'Authorization: Bearer agent_sandbox_asha' -H 'Idempotency-Key: ask-1' \
+  -H 'Authorization: Bearer agent_sandbox_aditya' -H 'Idempotency-Key: ask-1' \
   -d '{"merchant_vpa":"demo-grocer@agentpe","amount_paise":200000,"valid_days":7}'
 ```
 
 Amounts are in paise, so 200000 is ₹2,000. The answer has the block's `id`.
 
-## 3. Approve it as Asha
+## 3. Approve it as Aditya
 
-Open the [bank app](http://localhost:5173/bank), sign in as Asha and approve the request with the PIN. ₹2,000 of her balance is now set aside.
+Open the [bank app](http://localhost:5173/bank), sign in as Aditya and approve the request with the PIN. ₹2,000 of the balance is now set aside.
 
 ## 4. Pay from it
 
@@ -69,7 +69,7 @@ Ask for a block over the limit:
 
 ```bash
 curl -s localhost:8080/reserve/block-requests \
-  -H 'Authorization: Bearer agent_sandbox_asha' -H 'Idempotency-Key: ask-2' \
+  -H 'Authorization: Bearer agent_sandbox_aditya' -H 'Idempotency-Key: ask-2' \
   -d '{"merchant_vpa":"other-shop@agentpe","amount_paise":1000001,"valid_days":7}'
 ```
 
@@ -77,7 +77,7 @@ The error names the rule, `reserve.block.max_amount`. [rules.md](rules.md) shows
 
 ## 6. Stop the agent
 
-Press **Stop** next to the block in the bank app, then debit it once more with a new idempotency key. The switch refuses with `reserve.block.user_revocable`, and the rest of the money is back in Asha's account.
+Press **Stop** next to the block in the bank app, then debit it once more with a new idempotency key. The switch refuses with `reserve.block.user_revocable`, and the rest of the money is back in Aditya's account.
 
 The dashboard shows each payment's events and ledger entries. To see time pass, move the clock there.
 

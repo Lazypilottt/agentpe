@@ -96,7 +96,7 @@ export function Registry() {
           <form className="inline" onSubmit={register}>
             <label>
               Agent ID
-              <input name="agent" defaultValue="agt_asha-helper" required />
+              <input name="agent" defaultValue="agt_aditya-helper" required />
             </label>
             <button type="submit">Register as its payment app</button>
           </form>

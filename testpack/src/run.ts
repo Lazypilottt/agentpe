@@ -111,8 +111,8 @@ async function runScenario(scenario: Scenario, seed: number, options: PackOption
     admin: open.as(adminToken),
     adminToken,
     storeUrl: options.storeUrl,
-    agentToken: 'agent_sandbox_asha',
-    userVpa: 'asha@agentpe',
+    agentToken: 'agent_sandbox_aditya',
+    userVpa: 'aditya@agentpe',
     userPin: '1111',
   };
   await sandbox.admin.post('/sim/reset');

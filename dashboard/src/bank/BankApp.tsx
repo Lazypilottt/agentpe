@@ -92,10 +92,10 @@ function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
       <form onSubmit={submit}>
         <label>
           Test user
-          <select name="vpa" defaultValue="asha@agentpe">
-            <option value="asha@agentpe">Asha (PIN 1111)</option>
-            <option value="ravi@agentpe">Ravi (PIN 2222)</option>
-            <option value="meera@agentpe">Meera (PIN 3333)</option>
+          <select name="vpa" defaultValue="aditya@agentpe">
+            <option value="aditya@agentpe">Aditya (PIN 1111)</option>
+            <option value="aditya2@agentpe">Aditya 2 (PIN 2222)</option>
+            <option value="aditya3@agentpe">Aditya 3 (PIN 3333)</option>
           </select>
         </label>
         <PinField />

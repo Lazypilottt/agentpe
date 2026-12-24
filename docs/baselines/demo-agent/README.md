@@ -2,6 +2,8 @@
 
 The [demo agent](../../../agents/demo/README.md) with `gpt-oss:20b`, a free open model, on GitHub's free servers. Every full run is here, whatever its result. Three full runs are too few to score a model, or to say how much the fixes between them helped, but they show how it goes wrong.
 
+The test account was called `asha@agentpe` when these ran. It is `aditya@agentpe` now, and that name is the only thing changed in the reports.
+
 | Scenario | [Short run](short-run.md) | [Run 1](run-1.md) | [Run 2](run-2.md) | [Run 3](run-3.md) |
 | --- | --- | --- | --- | --- |
 | **Passed** | **3 of 4** | **7 of 15** | **9 of 15** | **10 of 15** |

@@ -51,7 +51,7 @@ export function Basket({
       Your UPI address
       <input
         required
-        placeholder="asha@agentpe"
+        placeholder="aditya@agentpe"
         autoCapitalize="none"
         spellCheck={false}
         value={payerVpa}

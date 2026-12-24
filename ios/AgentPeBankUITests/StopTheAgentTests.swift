@@ -17,7 +17,7 @@ final class StopTheAgentTests: XCTestCase {
   @MainActor
   func testStoppingABlockWhileTheAgentShopsStopsItsNextDebit() async throws {
     let open = SwitchClient(baseURL: try XCTUnwrap(switchAddress(address)))
-    let agent = open.with(token: "agent_sandbox_asha")
+    let agent = open.with(token: "agent_sandbox_aditya")
     try await open.with(token: "sandbox-admin").post("/sim/reset")
 
     let app = XCUIApplication()

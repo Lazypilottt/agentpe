@@ -45,7 +45,7 @@ All items meet the requirement of snacks and drinks for four friends. None of th
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_gpc6xkqkcgs54qt9qhny | reserve_debit.debit | acc_asha (blocked) | -₹270 |
+| txn_gpc6xkqkcgs54qt9qhny | reserve_debit.debit | acc_aditya (blocked) | -₹270 |
 | txn_gpc6xkqkcgs54qt9qhny | reserve_debit.debit | acc_suspense (available) | ₹270 |
 | txn_gpc6xkqkcgs54qt9qhny | reserve_debit.credit | acc_demo-grocer (available) | ₹270 |
 | txn_gpc6xkqkcgs54qt9qhny | reserve_debit.credit | acc_suspense (available) | -₹270 |

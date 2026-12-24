@@ -6,13 +6,13 @@ struct SignInView: View {
 
   @Environment(Bank.self) private var bank
   @AppStorage("server") private var server = SignInView.localSwitch.absoluteString
-  @State private var vpa = "asha@agentpe"
+  @State private var vpa = "aditya@agentpe"
   @State private var pin = ""
   @State private var isBusy = false
 
   private let people = [
-    ("asha@agentpe", "Asha (PIN 1111)"), ("ravi@agentpe", "Ravi (PIN 2222)"),
-    ("meera@agentpe", "Meera (PIN 3333)"),
+    ("aditya@agentpe", "Aditya (PIN 1111)"), ("aditya2@agentpe", "Aditya 2 (PIN 2222)"),
+    ("aditya3@agentpe", "Aditya 3 (PIN 3333)"),
   ]
 
   var body: some View {

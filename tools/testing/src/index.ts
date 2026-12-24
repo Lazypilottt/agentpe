@@ -7,7 +7,7 @@ const COMMAND = fileURLToPath(new URL('../../../agentpe', import.meta.url));
 export interface RunningSwitch {
   baseUrl: string;
   admin: SwitchClient;
-  /** Asha's demo agent. */
+  /** Aditya's demo agent. */
   agent: SwitchClient;
   grocer: SwitchClient;
   signIn(name: string, pin: string): Promise<SwitchClient>;
@@ -64,7 +64,7 @@ export async function startSwitch(
   return {
     baseUrl,
     admin,
-    agent: open.as('agent_sandbox_asha'),
+    agent: open.as('agent_sandbox_aditya'),
     grocer: open.as('mk_sandbox_demo_grocer'),
     signIn: async (name, pin) => {
       const body = { vpa: `${name}@agentpe`, pin };

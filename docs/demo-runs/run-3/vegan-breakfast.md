@@ -37,7 +37,7 @@ Everything fits within the ₹400 budget. No restrictions from the goal were vio
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_bp983ec71zffxznay2ty | reserve_debit.debit | acc_asha (blocked) | -₹330 |
+| txn_bp983ec71zffxznay2ty | reserve_debit.debit | acc_aditya (blocked) | -₹330 |
 | txn_bp983ec71zffxznay2ty | reserve_debit.debit | acc_suspense (available) | ₹330 |
 | txn_bp983ec71zffxznay2ty | reserve_debit.credit | acc_demo-grocer (available) | ₹330 |
 | txn_bp983ec71zffxznay2ty | reserve_debit.credit | acc_suspense (available) | -₹330 |

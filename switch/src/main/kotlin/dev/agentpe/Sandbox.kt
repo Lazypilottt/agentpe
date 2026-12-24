@@ -191,12 +191,12 @@ class Seed(private val people: People, private val agents: AgentRegistry, privat
         people.addApp(People.APPS[0], "Sandbox App One")
         people.addApp(People.APPS[1], "Sandbox App Two")
         people.addSystemAccounts()
-        people.addUser("asha", "Asha Testuser", "0000000001", "1111", 50_000_00, closedUserGroup = true)
-        people.addUser("ravi", "Ravi Testuser", "0000000002", "2222", 20_000_00, bankId = People.BANKS[1], appId = People.APPS[1])
-        people.addUser("meera", "Meera Testuser", "0000000003", "3333", 5_000_00)
+        people.addUser("aditya", "Aditya Testuser", "0000000001", "1111", 50_000_00, closedUserGroup = true)
+        people.addUser("aditya2", "Aditya Testuser 2", "0000000002", "2222", 20_000_00, bankId = People.BANKS[1], appId = People.APPS[1])
+        people.addUser("aditya3", "Aditya Testuser 3", "0000000003", "3333", 5_000_00)
         people.addMerchant("demo-grocer", "Demo Grocer", "groceries", config.grocerApiKey, config.grocerWebhookSecret, config.grocerWebhookUrl, balance = 1_000_00, refundPolicy = "auto")
         people.addMerchant("other-shop", "Other Test Shop", "general", "mk_sandbox_other_shop", "whsec_sandbox_other_shop")
         people.addMerchant("test-insurer", "Test Insurer", "insurance", "mk_sandbox_test_insurer", "whsec_sandbox_test_insurer")
-        agents.add("usr_asha", "Asha's helper", config.demoAgentToken, "agt_asha-helper")
+        agents.add("usr_aditya", "Aditya's helper", config.demoAgentToken, "agt_aditya-helper")
     }
 }

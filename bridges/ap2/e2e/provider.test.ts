@@ -18,7 +18,7 @@ let sandbox: RunningSwitch;
 let url: string;
 let close: () => void;
 
-let asha: SwitchClient;
+let aditya: SwitchClient;
 let bankKey: JWK;
 let agent: Awaited<ReturnType<typeof signingKey>>;
 let now: number;
@@ -36,11 +36,14 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await sandbox.reset();
-  asha = await sandbox.signIn('asha', '1111');
+  aditya = await sandbox.signIn('aditya', '1111');
   agent = await signingKey();
   const user = await signingKey();
   const { x, y } = user.publicJwk;
-  bankKey = { ...user.key, kid: (await asha.post<{ id: string }>('/me/device-keys', { x, y })).id };
+  bankKey = {
+    ...user.key,
+    kid: (await aditya.post<{ id: string }>('/me/device-keys', { x, y })).id,
+  };
   now = await sandboxTime(sandbox.admin);
 });
 afterEach(() => sandbox.verifyLedger());
@@ -65,11 +68,11 @@ const authorize = (constraints: object[], exp: number | undefined = now + 7 * DA
   return signOpenMandate(bankKey, { vct: 'mandate.payment.open.1', constraints, cnf, exp });
 };
 const askForBlock = (open_payment_mandate: string) =>
-  post('/ap2/block-requests', 'agent_sandbox_asha', { open_payment_mandate });
+  post('/ap2/block-requests', 'agent_sandbox_aditya', { open_payment_mandate });
 
 async function approvedBlock(open: string): Promise<string> {
   const { block } = (await askForBlock(open)) as { block: Block };
-  await asha.post(`/reserve/blocks/${block.id}/approve`, { pin: '1111' });
+  await aditya.post(`/reserve/blocks/${block.id}/approve`, { pin: '1111' });
   return block.id;
 }
 
@@ -127,13 +130,13 @@ test('payments that arrive together cannot pass a limit together', async () => {
   const answers = await Promise.all(orders.map((order) => pay(open, block, order, 100_00)));
   // Without agent_recurrence, a mandate is for one payment.
   expect(answers.filter(({ status }) => status === 'paid')).toHaveLength(1);
-  expect(await asha.get(`/reserve/blocks/${block}`)).toMatchObject({ used_paise: 100_00 });
+  expect(await aditya.get(`/reserve/blocks/${block}`)).toMatchObject({ used_paise: 100_00 });
 });
 
 test('the switch still has the last word', async () => {
   const open = await authorize(WEEKLY);
   const block = await approvedBlock(open);
-  await asha.post(`/reserve/blocks/${block}/revoke`);
+  await aditya.post(`/reserve/blocks/${block}/revoke`);
   expect((await pay(open, block, 'late', 100_00)).error).toMatchObject({
     code: 'block_revoked',
     rule_violation: 'reserve.block.user_revocable',
@@ -159,5 +162,5 @@ test('a mandate that cannot become a block is refused with the reason', async ()
     valid_days: 1,
   });
   expect((await pay(open, id, 'x', 100_00)).error!.message).toContain('does not name the block');
-  expect((await post('/ap2/payments', 'agent_sandbox_asha', {})).error.code).toBe('forbidden');
+  expect((await post('/ap2/payments', 'agent_sandbox_aditya', {})).error.code).toBe('forbidden');
 });

@@ -22,7 +22,7 @@ struct BankTests {
   }
 
   private func signIn() async {
-    await bank.signIn(server: server, vpa: "asha@agentpe", pin: "1111")
+    await bank.signIn(server: server, vpa: "aditya@agentpe", pin: "1111")
   }
 
   /// Waits for something that another task brings about.
@@ -43,7 +43,7 @@ struct BankTests {
     fake["/me/transactions"].body = "[\(Sample.transaction("success"))]"
     #expect(!bank.isSignedIn)
     await signIn()
-    #expect(bank.user?.name == "Asha Testuser")
+    #expect(bank.user?.name == "Aditya Testuser")
     #expect(bank.asks.map(\.id) == ["apr_1", "blk_1"])
     #expect(bank.grants.map(\.id) == ["blk_1", "del_1", "man_1"])
     #expect(bank.activity.count == 1)
@@ -53,7 +53,7 @@ struct BankTests {
   @Test func aWrongPINIsExplained() async {
     fake["/auth/sign-in"] = .init(
       status: 401, body: #"{"error":{"code":"wrong_pin","message":"Wrong PIN."}}"#)
-    #expect(await bank.signIn(server: server, vpa: "asha@agentpe", pin: "0") == false)
+    #expect(await bank.signIn(server: server, vpa: "aditya@agentpe", pin: "0") == false)
     #expect(bank.failure?.message == "Wrong PIN.")
     #expect(!bank.isSignedIn)
   }
@@ -86,7 +86,7 @@ struct BankTests {
     #expect(header["kid"] as? String == "key_1")
     let claims = try json(parts[1])
     #expect(claims["aud"] as? String == "agentpe-switch")
-    #expect(claims["sub"] as? String == "usr_asha")
+    #expect(claims["sub"] as? String == "usr_aditya")
     #expect(claims["delegation_id"] as? String == "del_1")
     #expect(claims["payee_vpa"] as? String == "demo-grocer@agentpe")
     #expect(claims["max_amount_paise"] as? Int == 32_050)

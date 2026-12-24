@@ -153,7 +153,7 @@ export async function ap2Pair(customer: SwitchClient) {
 export async function requestBlock(open_payment_mandate: string) {
   const response = await fetch(`${AP2}/ap2/block-requests`, {
     method: 'POST',
-    headers: { Authorization: 'Bearer agent_sandbox_asha' },
+    headers: { Authorization: 'Bearer agent_sandbox_aditya' },
     body: JSON.stringify({ open_payment_mandate }),
   });
   return (await response.json()) as { block: Block; error?: PaymentAnswer['error'] };

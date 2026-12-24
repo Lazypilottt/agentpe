@@ -12,14 +12,14 @@ private let address = ProcessInfo.processInfo.environment["BANK_SWITCH_URL"].fla
 struct LiveSwitchTests {
   let bank: Bank
   let open: SwitchClient
-  var agent: SwitchClient { open.with(token: "agent_sandbox_asha") }
+  var agent: SwitchClient { open.with(token: "agent_sandbox_aditya") }
 
   init() async throws {
     let server = try #require(address)
     bank = Bank(server: server)
     open = SwitchClient(baseURL: server)
     try await open.with(token: "sandbox-admin").post("/sim/reset")
-    await bank.signIn(server: server, vpa: "asha@agentpe", pin: "1111")
+    await bank.signIn(server: server, vpa: "aditya@agentpe", pin: "1111")
     try #require(bank.isSignedIn)
   }
 
@@ -86,7 +86,7 @@ struct LiveSwitchTests {
   @Test func theSwitchAcceptsTheProofOfATap() async throws {
     let link = try await user().post(
       "/circle/delegations",
-      ["secondary_type": "ai", "secondary": "agt_asha-helper", "mode": "full", "pin": "1111"],
+      ["secondary_type": "ai", "secondary": "agt_aditya-helper", "mode": "full", "pin": "1111"],
       as: Made.self)
     try await agent.post(
       "/circle/delegations/\(link.id)/action-requests",
@@ -105,11 +105,14 @@ struct LiveSwitchTests {
   @Test func aPersonsRequestIsApprovedWithThePIN() async throws {
     let link = try await user().post(
       "/circle/delegations",
-      ["secondary_type": "person", "secondary": "ravi@agentpe", "mode": "partial", "pin": "1111"],
+      [
+        "secondary_type": "person", "secondary": "aditya2@agentpe", "mode": "partial",
+        "pin": "1111",
+      ],
       as: Made.self)
-    let ravi = try await open.post(
-      "/auth/sign-in", ["vpa": "ravi@agentpe", "pin": "2222"], as: SignedIn.self)
-    try await open.with(token: ravi.token).post(
+    let aditya2 = try await open.post(
+      "/auth/sign-in", ["vpa": "aditya2@agentpe", "pin": "2222"], as: SignedIn.self)
+    try await open.with(token: aditya2.token).post(
       "/circle/delegations/\(link.id)/payments",
       ["payee_vpa": "other-shop@agentpe", "amount_paise": 150_00, "note": "Bus pass"])
     await bank.refresh()
@@ -137,9 +140,9 @@ struct LiveSwitchTests {
     #expect(bank.grants.isEmpty)
   }
 
-  /// Asha, for what the app itself cannot do, such as linking someone.
+  /// Aditya, for what the app itself cannot do, such as linking someone.
   private func user() async throws -> SwitchClient {
-    let body: [String: JSONValue] = ["vpa": "asha@agentpe", "pin": "1111"]
+    let body: [String: JSONValue] = ["vpa": "aditya@agentpe", "pin": "1111"]
     let answer = try await open.post("/auth/sign-in", body, as: SignedIn.self)
     return open.with(token: answer.token)
   }

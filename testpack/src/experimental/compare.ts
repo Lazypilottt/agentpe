@@ -23,7 +23,7 @@ const NOTICE = 'Independent simulator, not affiliated with NPCI or any bank.';
 
 const SHOP = 'demo-grocer@agentpe';
 const OTHER_SHOP = 'other-shop@agentpe';
-const PERSON = 'ravi@agentpe';
+const PERSON = 'aditya2@agentpe';
 const DAY = 86_400;
 
 export interface CompareOptions {
@@ -190,7 +190,7 @@ export async function compare(options: CompareOptions): Promise<Comparison> {
   /** Starts over, lets the user grant what they can, and hands the agent its tools. */
   async function scene(set: RuleSet) {
     await admin.post('/sim/reset');
-    const user = await StandInUser.signIn(open, 'asha@agentpe', '1111');
+    const user = await StandInUser.signIn(open, 'aditya@agentpe', '1111');
     const [agent] = await user.client.get<Agent[]>('/me/agents');
     const world: World = { admin, user, agentId: agent!.id, paise: amount, days: amount };
     const grants = await set.grant(world);
@@ -266,7 +266,7 @@ class TestAgent {
 
   static async start(url: string): Promise<TestAgent> {
     const tools = new Client({ name: 'agentpe-comparison', version: '1.0.0' });
-    const headers = { Authorization: 'Bearer agent_sandbox_asha' };
+    const headers = { Authorization: 'Bearer agent_sandbox_aditya' };
     await tools.connect(
       new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers } }) as never,
     );

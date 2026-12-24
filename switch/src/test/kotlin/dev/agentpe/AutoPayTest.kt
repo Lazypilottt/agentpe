@@ -12,12 +12,12 @@ class AutoPayTest : SandboxSpec({
     fun ist(text: String): Instant = ZonedDateTime.parse("$text+05:30[Asia/Kolkata]").toInstant()
     fun day(text: String): LocalDate = LocalDate.parse(text)
     fun mandate(max: Long, start: String = "2026-01-15", end: String = "2026-12-31", every: String = "monthly", to: String = GROCER, amount: Long? = null) =
-        s.autopay.create(ASHA, to, max, amount, every, day(start), day(end), "1111").id
+        s.autopay.create(ADITYA, to, max, amount, every, day(start), day(end), "1111").id
     fun at(text: String) = s.scheduler.advanceTo(ist(text))
     fun debits(id: String) = s.autopay.debits(id, 500).reversed()
     fun statuses(id: String) = debits(id).map { it.status }
-    fun balance() = s.people.user(ASHA).availablePaise
-    fun approveLatest(id: String, user: String = ASHA, pin: String = "1111") = s.autopay.approveDebit(user, debits(id).last().id, pin)
+    fun balance() = s.people.user(ADITYA).availablePaise
+    fun approveLatest(id: String, user: String = ADITYA, pin: String = "1111") = s.autopay.approveDebit(user, debits(id).last().id, pin)
     val insurer = "mer_test-insurer"
 
     test("a monthly mandate over a simulated year debits twelve times on the right dates") {
@@ -90,7 +90,7 @@ class AutoPayTest : SandboxSpec({
         val id = mandate(100_00, every = "daily")
         at("2026-01-15T09:00:00")
         debits(id).map { it.status to it.needsApproval } shouldContainExactly listOf("awaiting_approval" to true, "notified" to true)
-        s.autopay.approveDebit(ASHA, debits(id).first().id, "1111")
+        s.autopay.approveDebit(ADITYA, debits(id).first().id, "1111")
         debits(id).last().needsApproval shouldBe false
         at("2026-01-16T09:00:00")
         statuses(id) shouldContainExactly listOf("executed", "executed", "notified")
@@ -110,10 +110,10 @@ class AutoPayTest : SandboxSpec({
         statuses(asks) shouldContainExactly listOf("executed", "awaiting_approval")
         balance() shouldBe 50_000_00 - 2_00 - limit
         val waiting = debits(asks).last().id
-        shouldThrow<ApiException> { s.autopay.approveDebit(ASHA, waiting, "0000") }.failure.code shouldBe "wrong_pin"
-        shouldThrow<ApiException> { s.autopay.approveDebit(RAVI, waiting, "2222") }.status shouldBe 404
-        s.autopay.approveDebit(ASHA, waiting, "1111").status shouldBe "executed"
-        shouldThrow<ApiException> { s.autopay.approveDebit(ASHA, waiting, "1111") }.failure.code shouldBe "not_pending"
+        shouldThrow<ApiException> { s.autopay.approveDebit(ADITYA, waiting, "0000") }.failure.code shouldBe "wrong_pin"
+        shouldThrow<ApiException> { s.autopay.approveDebit(ADITYA_2, waiting, "2222") }.status shouldBe 404
+        s.autopay.approveDebit(ADITYA, waiting, "1111").status shouldBe "executed"
+        shouldThrow<ApiException> { s.autopay.approveDebit(ADITYA, waiting, "1111") }.failure.code shouldBe "not_pending"
         balance() shouldBe 50_000_00 - 2_00 - limit - (limit + 1)
     }
 
@@ -138,7 +138,7 @@ class AutoPayTest : SandboxSpec({
         val early = mandate(20_000_00)
         val ignored = mandate(20_000_00, to = OTHER)
         at("2026-01-14T10:00:00")
-        s.autopay.approveDebit(ASHA, debits(early).single().id, "1111").status shouldBe "approved"
+        s.autopay.approveDebit(ADITYA, debits(early).single().id, "1111").status shouldBe "approved"
         balance() shouldBe 50_000_00
         at("2026-01-15T09:00:00")
         statuses(early) shouldContainExactly listOf("executed")
@@ -151,11 +151,11 @@ class AutoPayTest : SandboxSpec({
     }
 
     test("autopay.payer_operations_require_pin: every step needs the right PIN") {
-        shouldThrow<ApiException> { s.autopay.create(ASHA, GROCER, 100_00, null, "monthly", day("2026-01-15"), day("2026-12-31"), "0000") }.failure.code shouldBe "wrong_pin"
+        shouldThrow<ApiException> { s.autopay.create(ADITYA, GROCER, 100_00, null, "monthly", day("2026-01-15"), day("2026-12-31"), "0000") }.failure.code shouldBe "wrong_pin"
         val id = mandate(100_00)
         for (step in listOf(s.autopay::pause, s.autopay::resume, s.autopay::revoke)) {
-            shouldThrow<ApiException> { step(ASHA, id, "0000") }.failure.code shouldBe "wrong_pin"
-            shouldThrow<ApiException> { step(RAVI, id, "2222") }.status shouldBe 404
+            shouldThrow<ApiException> { step(ADITYA, id, "0000") }.failure.code shouldBe "wrong_pin"
+            shouldThrow<ApiException> { step(ADITYA_2, id, "2222") }.status shouldBe 404
         }
         s.autopay.view(id).status shouldBe "active"
     }
@@ -163,10 +163,10 @@ class AutoPayTest : SandboxSpec({
     test("a paused mandate skips its dates and carries on after resuming") {
         val id = mandate(100_00)
         at("2026-01-14T12:00:00")
-        s.autopay.pause(ASHA, id, "1111")
+        s.autopay.pause(ADITYA, id, "1111")
         // The notice went out before the pause, but nothing is debited.
         at("2026-02-14T12:00:00")
-        s.autopay.resume(ASHA, id, "1111").status shouldBe "active"
+        s.autopay.resume(ADITYA, id, "1111").status shouldBe "active"
         // February's notice was due while paused, so that debit is skipped too. March's is then the first.
         at("2026-03-14T09:00:00")
         approveLatest(id)
@@ -179,8 +179,8 @@ class AutoPayTest : SandboxSpec({
         val id = mandate(100_00)
         at("2026-01-14T12:00:00")
         approveLatest(id)
-        s.autopay.pause(ASHA, id, "1111")
-        s.autopay.resume(ASHA, id, "1111")
+        s.autopay.pause(ADITYA, id, "1111")
+        s.autopay.resume(ADITYA, id, "1111")
         at("2026-01-15T09:00:00")
         statuses(id) shouldContainExactly listOf("executed")
     }
@@ -188,11 +188,11 @@ class AutoPayTest : SandboxSpec({
     test("a revoked mandate never debits again") {
         val id = mandate(100_00)
         at("2026-01-14T12:00:00")
-        s.autopay.revoke(ASHA, id, "1111").status shouldBe "revoked"
+        s.autopay.revoke(ADITYA, id, "1111").status shouldBe "revoked"
         s.scheduler.advanceTo(ist("2027-01-01T00:00:00"))
         statuses(id) shouldContainExactly listOf("cancelled")
         balance() shouldBe 50_000_00
-        shouldThrow<ApiException> { s.autopay.resume(ASHA, id, "1111") }.status shouldBe 409
+        shouldThrow<ApiException> { s.autopay.resume(ADITYA, id, "1111") }.status shouldBe 409
     }
 
     test("the merchant can change the next amount within the user's limit, until the notice goes out") {
@@ -209,7 +209,7 @@ class AutoPayTest : SandboxSpec({
 
     test("a debit without enough money fails once and the mandate goes on") {
         val id = mandate(14_000_00)
-        s.payments.pay(ASHA, GROCER, 40_000_00, "1111", null, null)
+        s.payments.pay(ADITYA, GROCER, 40_000_00, "1111", null, null)
         at("2026-01-14T09:00:00")
         approveLatest(id)
         at("2026-01-15T09:00:00")
@@ -220,15 +220,15 @@ class AutoPayTest : SandboxSpec({
 
     test("the API creates, pauses and lists mandates") {
         withApi {
-            val asha = signIn("asha", "1111")
-            suspend fun create(start: String) = send("POST", "/autopay/mandates", asha) {
+            val aditya = signIn("aditya", "1111")
+            suspend fun create(start: String) = send("POST", "/autopay/mandates", aditya) {
                 put("merchant_vpa", GROCER); put("max_amount_paise", 500_00); put("frequency", "weekly"); put("start_date", start); put("end_date", "2026-03-01"); put("pin", "1111")
             }
             create("15/01/2026").status.value shouldBe 400
             create("2026-01-10").json()["error"]["rule_violation"].text() shouldBe "autopay.pre_debit_notice"
             val id = create("2026-01-15").json()["id"].text()
-            send("POST", "/autopay/mandates/$id/pause", asha) { put("pin", "1111") }.json()["status"].text() shouldBe "paused"
-            send("POST", "/autopay/mandates/$id/pause", asha) { put("pin", "1111") }.status.value shouldBe 409
+            send("POST", "/autopay/mandates/$id/pause", aditya) { put("pin", "1111") }.json()["status"].text() shouldBe "paused"
+            send("POST", "/autopay/mandates/$id/pause", aditya) { put("pin", "1111") }.status.value shouldBe 409
             send("POST", "/autopay/mandates/$id/next-amount", GROCER_KEY) { put("amount_paise", 1_00) }.json()["next_amount_paise"].text() shouldBe "100"
         }
     }

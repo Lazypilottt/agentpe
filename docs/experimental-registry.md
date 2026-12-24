@@ -27,7 +27,7 @@ curl -X PUT localhost:8080/sim/flags -H 'Authorization: Bearer sandbox-admin' \
   -H 'Content-Type: application/json' -H 'Idempotency-Key: on-1' -d '{"agent_registry": true}'
 ```
 
-Then register the demo agent on that page, sign in to the bank app as Asha and choose **Let a registered agent pay**. An agent connected to the [payment tools](bridges.md#payment-tools-over-mcp) now has the extra tool `pay_via_registry`. A server started over stdio notices the change after a restart.
+Then register the demo agent on that page, sign in to the bank app as Aditya and choose **Let a registered agent pay**. An agent connected to the [payment tools](bridges.md#payment-tools-over-mcp) now has the extra tool `pay_via_registry`. A server started over stdio notices the change after a restart.
 
 A reset turns the mode off again and forgets all registrations and bindings.
 

@@ -16,12 +16,12 @@ The switch answers on `http://localhost:8080`. The dashboard proxies it at `/api
 
 Send a token as `Authorization: Bearer <token>`. Reading needs no token.
 
-| Token            | Can do                                                                                               | Local value                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Bank app session | Everything that needs the user: PINs, approvals, stopping permissions. From `POST /auth/sign-in`.    | asha 1111, ravi 2222, meera 3333 |
-| Agent token      | Ask for blocks and approvals, and spend within what the user allowed. It can never approve anything. | `agent_sandbox_asha`             |
-| Merchant API key | Collect requests, refunds, debits from blocks made for that merchant.                                | `mk_sandbox_demo_grocer`         |
-| Admin token      | The clock, switches, banks, people and shops under `/sim`.                                           | `sandbox-admin`                  |
+| Token            | Can do                                                                                               | Local value                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Bank app session | Everything that needs the user: PINs, approvals, stopping permissions. From `POST /auth/sign-in`.    | aditya 1111, aditya2 2222, aditya3 3333 |
+| Agent token      | Ask for blocks and approvals, and spend within what the user allowed. It can never approve anything. | `agent_sandbox_aditya`                  |
+| Merchant API key | Collect requests, refunds, debits from blocks made for that merchant.                                | `mk_sandbox_demo_grocer`                |
+| Admin token      | The clock, switches, banks, people and shops under `/sim`.                                           | `sandbox-admin`                         |
 
 ## Errors
 

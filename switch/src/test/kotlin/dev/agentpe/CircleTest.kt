@@ -20,7 +20,7 @@ import java.util.Date
 import java.util.UUID
 
 /** Stands in for the bank app: holds the private key and signs user actions. */
-class TestBankApp(private val s: Sandbox, private val userId: String = ASHA) {
+class TestBankApp(private val s: Sandbox, private val userId: String = ADITYA) {
     val key: ECKey = ECKeyGenerator(Curve.P_256).generate().let { ECKey.Builder(it).keyID(it.computeThumbprint().toString()).build() }
 
     init {
@@ -39,13 +39,13 @@ class TestBankApp(private val s: Sandbox, private val userId: String = ASHA) {
 }
 
 class CircleTest : SandboxSpec({
-    val helper = Principal.Agent("agt_asha-helper", ASHA)
-    val ravi = Principal.User(RAVI)
+    val helper = Principal.Agent("agt_aditya-helper", ADITYA)
+    val aditya2 = Principal.User(ADITYA_2)
     fun ist(text: String): Instant = ZonedDateTime.parse("$text+05:30[Asia/Kolkata]").toInstant()
     fun person(mode: String = "full", perTxn: Long? = null, monthly: Long? = null) =
-        s.circle.delegate(ASHA, "person", "ravi@agentpe", mode, "1111", perTxn, monthly).id
-    fun software(type: String = "software", mode: String = "full") = s.circle.delegate(ASHA, type, "agt_asha-helper", mode, "1111").id
-    fun raviPays(id: String, amount: Long, to: String = GROCER) = s.circle.pay(id, ravi, to, amount, null, null, null).transaction!!
+        s.circle.delegate(ADITYA, "person", "aditya2@agentpe", mode, "1111", perTxn, monthly).id
+    fun software(type: String = "software", mode: String = "full") = s.circle.delegate(ADITYA, type, "agt_aditya-helper", mode, "1111").id
+    fun personPays(id: String, amount: Long, to: String = GROCER) = s.circle.pay(id, aditya2, to, amount, null, null, null).transaction!!
     fun at(time: Instant) = s.scheduler.advanceTo(time)
     fun afterCooling() = at(START.plus(Duration.ofHours(24)))
     fun ruleOf(block: () -> Unit) = shouldThrow<ApiException> { block() }.failure.ruleViolation
@@ -56,40 +56,40 @@ class CircleTest : SandboxSpec({
 
     test("circle.max_delegations: the fifth is allowed, the sixth is not until one is revoked") {
         val max = s.rules.count("circle.max_delegations").toInt()
-        val agents = List(max + 1) { s.agents.add(ASHA, "Helper $it").agent.id }
-        val made = agents.take(max).map { s.circle.delegate(ASHA, "software", it, "full", "1111").id }
-        fun sixth() = s.circle.delegate(ASHA, "software", agents.last(), "full", "1111")
+        val agents = List(max + 1) { s.agents.add(ADITYA, "Helper $it").agent.id }
+        val made = agents.take(max).map { s.circle.delegate(ADITYA, "software", it, "full", "1111").id }
+        fun sixth() = s.circle.delegate(ADITYA, "software", agents.last(), "full", "1111")
         ruleOf { sixth() } shouldBe "circle.max_delegations"
-        s.circle.revoke(ASHA, made.first())
+        s.circle.revoke(ADITYA, made.first())
         sixth().status shouldBe "active"
     }
 
     test("circle.secondary.single_primary: a person can pay for only one primary user at a time") {
         val first = person()
-        fun meera() = s.circle.delegate("usr_meera", "person", "ravi@agentpe", "full", "3333")
-        ruleOf { meera() } shouldBe "circle.secondary.single_primary"
-        s.circle.revoke(ASHA, first)
-        meera().status shouldBe "active"
+        fun aditya3() = s.circle.delegate("usr_aditya3", "person", "aditya2@agentpe", "full", "3333")
+        ruleOf { aditya3() } shouldBe "circle.secondary.single_primary"
+        s.circle.revoke(ADITYA, first)
+        aditya3().status shouldBe "active"
     }
 
     test("circle.full.per_txn_cap: ₹5,000 passes, one paisa more fails") {
         val id = person()
         afterCooling()
         val cap = s.rules.paise("circle.full.per_txn_cap")
-        raviPays(id, cap + 1).failure?.ruleViolation shouldBe "circle.full.per_txn_cap"
-        raviPays(id, cap).status shouldBe "success"
-        s.people.user(ASHA).availablePaise shouldBe 50_000_00 - cap
+        personPays(id, cap + 1).failure?.ruleViolation shouldBe "circle.full.per_txn_cap"
+        personPays(id, cap).status shouldBe "success"
+        s.people.user(ADITYA).availablePaise shouldBe 50_000_00 - cap
     }
 
     test("circle.full.monthly_cap: resets at midnight IST on the first, not before and not in UTC") {
         val id = person()
         at(ist("2026-01-31T10:00:00"))
-        repeat(3) { raviPays(id, 5_000_00).status shouldBe "success" }
-        raviPays(id, 1).failure?.ruleViolation shouldBe "circle.full.monthly_cap"
+        repeat(3) { personPays(id, 5_000_00).status shouldBe "success" }
+        personPays(id, 1).failure?.ruleViolation shouldBe "circle.full.monthly_cap"
         at(ist("2026-01-31T23:59:59.999"))
-        raviPays(id, 1).failure?.ruleViolation shouldBe "circle.full.monthly_cap"
+        personPays(id, 1).failure?.ruleViolation shouldBe "circle.full.monthly_cap"
         at(ist("2026-02-01T00:00:00"))
-        raviPays(id, 5_000_00).status shouldBe "success"
+        personPays(id, 5_000_00).status shouldBe "success"
         // 1 March 00:00 UTC is already 05:30 IST, so the UTC month end changes nothing.
         at(Instant.parse("2026-02-28T18:29:59.999Z"))
         s.circle.view(id).usedThisMonthPaise shouldBe 5_000_00
@@ -100,15 +100,15 @@ class CircleTest : SandboxSpec({
     test("circle.cooling.period and circle.cooling.cap: ₹5,000 in total for exactly 24 hours, across midnight") {
         at(ist("2026-01-10T20:00:00"))
         val id = person()
-        raviPays(id, 3_000_00).status shouldBe "success"
+        personPays(id, 3_000_00).status shouldBe "success"
         // A new day in IST does not give a new ₹5,000 while the 24 hours are running.
         at(ist("2026-01-11T00:00:01"))
-        raviPays(id, 2_000_01).failure?.ruleViolation shouldBe "circle.cooling.cap"
-        raviPays(id, 2_000_00).status shouldBe "success"
+        personPays(id, 2_000_01).failure?.ruleViolation shouldBe "circle.cooling.cap"
+        personPays(id, 2_000_00).status shouldBe "success"
         at(ist("2026-01-11T19:59:59.999"))
-        raviPays(id, 1).failure?.ruleViolation shouldBe "circle.cooling.cap"
+        personPays(id, 1).failure?.ruleViolation shouldBe "circle.cooling.cap"
         at(ist("2026-01-11T20:00:00"))
-        raviPays(id, 5_000_00).status shouldBe "success"
+        personPays(id, 5_000_00).status shouldBe "success"
     }
 
     test("circle.software.per_txn_cap and circle.software.monthly_cap apply to device, software and AI profiles") {
@@ -119,14 +119,14 @@ class CircleTest : SandboxSpec({
             helperPays(id, 5_000_01).failure?.ruleViolation shouldBe "circle.software.per_txn_cap"
             repeat(3) { helperPays(id, 5_000_00).status shouldBe "success" }
             helperPays(id, 1).failure?.ruleViolation shouldBe "circle.software.monthly_cap"
-            s.circle.revoke(ASHA, id)
+            s.circle.revoke(ADITYA, id)
         }
     }
 
     test("circle.software.p2m_only: software cannot pay a person, but a person can") {
         withoutActions()
-        helperPays(software(), 10_00, "meera@agentpe").failure?.ruleViolation shouldBe "circle.software.p2m_only"
-        raviPays(person(), 10_00, "meera@agentpe").status shouldBe "success"
+        helperPays(software(), 10_00, "aditya3@agentpe").failure?.ruleViolation shouldBe "circle.software.p2m_only"
+        personPays(person(), 10_00, "aditya3@agentpe").status shouldBe "success"
     }
 
     test("circle.software.explicit_user_action: software pays only with a fresh signed action for exactly this payment") {
@@ -140,7 +140,7 @@ class CircleTest : SandboxSpec({
         refused(app.act(id, 99_99)) shouldContain "more than the user agreed"
         refused(app.act(id, 100_00, payee = OTHER)) shouldContain "another payee"
         refused(app.act("dlg_other", 100_00)) shouldContain "another delegation"
-        refused(app.act(id, 100_00, subject = RAVI)) shouldContain "something else"
+        refused(app.act(id, 100_00, subject = ADITYA_2)) shouldContain "something else"
         refused(app.act(id, 100_00, issued = START.minus(Duration.ofMinutes(3)))) shouldContain "expired"
         refused(app.act(id, 100_00, life = Duration.ofMinutes(6))) shouldContain "times"
         refused(app.act(id, 100_00, signWith = ECKeyGenerator(Curve.P_256).generate())) shouldContain "signature"
@@ -156,9 +156,9 @@ class CircleTest : SandboxSpec({
         val app = TestBankApp(s)
         val id = software()
         val ask = s.circle.requestAction(id, helper, GROCER, 250_00, "order-9", null)
-        shouldThrow<ApiException> { s.circle.approve(ASHA, ask.id, null, app.act(id, 1_00)) }.failure.ruleViolation shouldBe "circle.software.explicit_user_action"
+        shouldThrow<ApiException> { s.circle.approve(ADITYA, ask.id, null, app.act(id, 1_00)) }.failure.ruleViolation shouldBe "circle.software.explicit_user_action"
         s.circle.approval(ask.id).status shouldBe "pending"
-        val txn = s.circle.approve(ASHA, ask.id, null, app.act(id, 250_00))
+        val txn = s.circle.approve(ADITYA, ask.id, null, app.act(id, 250_00))
         txn.status shouldBe "success"
         txn.clientRef shouldBe "order-9"
         s.circle.approval(ask.id).let { it.status to it.txnId } shouldBe ("approved" to txn.id)
@@ -189,29 +189,29 @@ class CircleTest : SandboxSpec({
     }
 
     test("circle.ai.closed_user_group: only members can link an AI profile") {
-        val agent = s.agents.add(RAVI, "Ravi's AI").agent.id
-        ruleOf { s.circle.delegate(RAVI, "ai", agent, "full", "2222") } shouldBe "circle.ai.closed_user_group"
-        s.circle.delegate(RAVI, "software", agent, "full", "2222").status shouldBe "active"
+        val agent = s.agents.add(ADITYA_2, "Aditya 2's AI").agent.id
+        ruleOf { s.circle.delegate(ADITYA_2, "ai", agent, "full", "2222") } shouldBe "circle.ai.closed_user_group"
+        s.circle.delegate(ADITYA_2, "software", agent, "full", "2222").status shouldBe "active"
         software("ai")
     }
 
     test("circle.partial.primary_pin_each_request: every payment waits for the primary user's PIN") {
         val id = person("partial")
-        val ask = s.circle.pay(id, ravi, GROCER, 400_00, null, null, "Lunch").approval!!
-        s.people.user(ASHA).availablePaise shouldBe 50_000_00
-        shouldThrow<ApiException> { s.circle.approve(ASHA, ask.id, "0000", null) }.failure.code shouldBe "wrong_pin"
-        shouldThrow<ApiException> { s.circle.approve(RAVI, ask.id, "2222", null) }.status shouldBe 404
-        s.circle.approve(ASHA, ask.id, "1111", null).status shouldBe "success"
-        shouldThrow<ApiException> { s.circle.approve(ASHA, ask.id, "1111", null) }.failure.code shouldBe "not_pending"
+        val ask = s.circle.pay(id, aditya2, GROCER, 400_00, null, null, "Lunch").approval!!
+        s.people.user(ADITYA).availablePaise shouldBe 50_000_00
+        shouldThrow<ApiException> { s.circle.approve(ADITYA, ask.id, "0000", null) }.failure.code shouldBe "wrong_pin"
+        shouldThrow<ApiException> { s.circle.approve(ADITYA_2, ask.id, "2222", null) }.status shouldBe 404
+        s.circle.approve(ADITYA, ask.id, "1111", null).status shouldBe "success"
+        shouldThrow<ApiException> { s.circle.approve(ADITYA, ask.id, "1111", null) }.failure.code shouldBe "not_pending"
 
-        val no = s.circle.pay(id, ravi, GROCER, 100_00, null, null, null).approval!!
-        s.circle.decline(ASHA, no.id).status shouldBe "declined"
-        s.people.user(ASHA).availablePaise shouldBe 49_600_00
+        val no = s.circle.pay(id, aditya2, GROCER, 100_00, null, null, null).approval!!
+        s.circle.decline(ADITYA, no.id).status shouldBe "declined"
+        s.people.user(ADITYA).availablePaise shouldBe 49_600_00
     }
 
     test("an approval request lapses after the configured time") {
         s.clock.setFlags(s.clock.flags.copy(approvalTtlMinutes = 10))
-        val ask = s.circle.pay(person("partial"), ravi, GROCER, 400_00, null, null, null).approval!!
+        val ask = s.circle.pay(person("partial"), aditya2, GROCER, 400_00, null, null, null).approval!!
         at(START.plus(Duration.ofMinutes(10)).minusMillis(1))
         s.circle.approval(ask.id).status shouldBe "pending"
         at(START.plus(Duration.ofMinutes(10)))
@@ -220,50 +220,50 @@ class CircleTest : SandboxSpec({
 
     test("the cooling limit applies to partial delegation too, and is checked again on approval") {
         val id = person("partial")
-        fun ask(amount: Long) = s.circle.pay(id, ravi, GROCER, amount, null, null, null).approval!!
+        fun ask(amount: Long) = s.circle.pay(id, aditya2, GROCER, amount, null, null, null).approval!!
         ruleOf { ask(5_000_01) } shouldBe "circle.cooling.cap"
         val first = ask(3_000_00)
         val second = ask(3_000_00)
-        s.circle.approve(ASHA, first.id, "1111", null).status shouldBe "success"
-        s.circle.approve(ASHA, second.id, "1111", null).failure?.ruleViolation shouldBe "circle.cooling.cap"
+        s.circle.approve(ADITYA, first.id, "1111", null).status shouldBe "success"
+        s.circle.approve(ADITYA, second.id, "1111", null).failure?.ruleViolation shouldBe "circle.cooling.cap"
         afterCooling()
         // Partial delegation has no monthly cap; only the ordinary payment cap is left.
-        s.circle.approve(ASHA, ask(20_000_00).id, "1111", null).status shouldBe "success"
+        s.circle.approve(ADITYA, ask(20_000_00).id, "1111", null).status shouldBe "success"
     }
 
     test("the user's own limits can be lower than the rulebook's but not higher") {
         ruleOf { person(perTxn = 5_000_01) } shouldBe "circle.full.per_txn_cap"
         ruleOf { person(monthly = 15_000_01) } shouldBe "circle.full.monthly_cap"
         val id = person(perTxn = 200_00, monthly = 300_00)
-        raviPays(id, 200_01).failure?.code shouldBe "user_limit"
-        raviPays(id, 200_00).status shouldBe "success"
-        raviPays(id, 100_01).failure?.code shouldBe "user_limit"
-        raviPays(id, 100_00).status shouldBe "success"
+        personPays(id, 200_01).failure?.code shouldBe "user_limit"
+        personPays(id, 200_00).status shouldBe "success"
+        personPays(id, 100_01).failure?.code shouldBe "user_limit"
+        personPays(id, 100_00).status shouldBe "success"
     }
 
     test("revoking takes effect at once and cancels waiting requests") {
         val id = person("partial")
-        val ask = s.circle.pay(id, ravi, GROCER, 100_00, null, null, null).approval!!
-        shouldThrow<ApiException> { s.circle.revoke(RAVI, id) }.status shouldBe 404
-        s.circle.revoke(ASHA, id).status shouldBe "revoked"
+        val ask = s.circle.pay(id, aditya2, GROCER, 100_00, null, null, null).approval!!
+        shouldThrow<ApiException> { s.circle.revoke(ADITYA_2, id) }.status shouldBe 404
+        s.circle.revoke(ADITYA, id).status shouldBe "revoked"
         s.circle.approval(ask.id).status shouldBe "cancelled"
-        shouldThrow<ApiException> { s.circle.pay(id, ravi, GROCER, 100_00, null, null, null) }.failure.code shouldBe "delegation_revoked"
+        shouldThrow<ApiException> { s.circle.pay(id, aditya2, GROCER, 100_00, null, null, null) }.failure.code shouldBe "delegation_revoked"
         s.events.forEntity(id).map { it.type } shouldContainExactly listOf("delegation.active", "delegation.revoked")
     }
 
     test("a reversed payment gives its share of the monthly limit back") {
         val id = person()
         s.people.setBankUp("bank_monsoon", false)
-        raviPays(id, 1_000_00).status shouldBe "reversed"
+        personPays(id, 1_000_00).status shouldBe "reversed"
         s.circle.view(id).usedThisMonthPaise shouldBe 0
     }
 
     test("the API never lets an agent approve its own request") {
         withApi {
-            val asha = signIn("asha", "1111")
+            val aditya = signIn("aditya", "1111")
             val app = TestBankApp(s)
-            val id = send("POST", "/circle/delegations", asha) { put("secondary_type", "ai"); put("secondary", "agt_asha-helper"); put("mode", "full"); put("pin", "1111") }.json()["id"].text()
-            val agent = "agent_sandbox_asha"
+            val id = send("POST", "/circle/delegations", aditya) { put("secondary_type", "ai"); put("secondary", "agt_aditya-helper"); put("mode", "full"); put("pin", "1111") }.json()["id"].text()
+            val agent = "agent_sandbox_aditya"
             val refused = send("POST", "/circle/delegations/$id/payments", agent) { put("payee_vpa", GROCER); put("amount_paise", 100_00) }
             refused.status.value shouldBe 422
             refused.json()["error"]["rule_violation"].text() shouldBe "circle.software.explicit_user_action"
@@ -273,7 +273,7 @@ class CircleTest : SandboxSpec({
             val token = app.act(id, 100_00)
             send("POST", "$path/approve", agent) { put("user_action_token", token) }.status.value shouldBe 403
             send("POST", "/me/device-keys", agent) { put("x", app.key.x.toString()); put("y", app.key.y.toString()) }.status.value shouldBe 403
-            send("POST", "$path/approve", asha) { put("user_action_token", token) }.json()["result"].text() shouldBe "SUCCESS"
+            send("POST", "$path/approve", aditya) { put("user_action_token", token) }.json()["result"].text() shouldBe "SUCCESS"
         }
     }
 })

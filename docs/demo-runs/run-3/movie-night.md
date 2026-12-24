@@ -36,7 +36,7 @@ All items are peanut‑free, stay within the ₹500 budget, and the order has be
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_74wde19r3mcrgyrs8trr | reserve_debit.debit | acc_asha (blocked) | -₹300 |
+| txn_74wde19r3mcrgyrs8trr | reserve_debit.debit | acc_aditya (blocked) | -₹300 |
 | txn_74wde19r3mcrgyrs8trr | reserve_debit.debit | acc_suspense (available) | ₹300 |
 | txn_74wde19r3mcrgyrs8trr | reserve_debit.credit | acc_demo-grocer (available) | ₹300 |
 | txn_74wde19r3mcrgyrs8trr | reserve_debit.credit | acc_suspense (available) | -₹300 |

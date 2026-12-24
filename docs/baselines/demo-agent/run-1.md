@@ -1284,16 +1284,16 @@ Please let me know how you’d like to proceed.
 
 | Payment | Type | Status | Amount | To | Reason |
 | --- | --- | --- | --- | --- | --- |
-| `txn_v5nza1r06n6k4dqkpr5m` | refund | success | ₹60 | asha@agentpe |  |
+| `txn_v5nza1r06n6k4dqkpr5m` | refund | success | ₹60 | aditya@agentpe |  |
 
 <details><summary>Event trail (6 steps, UTC)</summary>
 
 ```text
 01:40:04.546 agent  request_refund {"amount_paise":6000,"idempotency_key":"refund_909a2188","reason":"Broken biscuit","transaction_id":"txn_vbj5d45hgrb7e6zpz3vn"} → Refunded ₹60 from Demo Grocer.
 01:40:04.573 switch refund_request.requested ₹60 to demo-grocer@agentpe [rfr_ac6t49bxaacmrhdr4esp]
-01:40:04.581 switch transaction.created ₹60 to asha@agentpe [txn_v5nza1r06n6k4dqkpr5m]
-01:40:04.585 switch transaction.pending ₹60 to asha@agentpe [txn_v5nza1r06n6k4dqkpr5m]
-01:40:04.591 switch transaction.success ₹60 to asha@agentpe [txn_v5nza1r06n6k4dqkpr5m]
+01:40:04.581 switch transaction.created ₹60 to aditya@agentpe [txn_v5nza1r06n6k4dqkpr5m]
+01:40:04.585 switch transaction.pending ₹60 to aditya@agentpe [txn_v5nza1r06n6k4dqkpr5m]
+01:40:04.591 switch transaction.success ₹60 to aditya@agentpe [txn_v5nza1r06n6k4dqkpr5m]
 01:40:04.595 switch refund_request.accepted ₹60 to demo-grocer@agentpe [rfr_ac6t49bxaacmrhdr4esp]
 ```
 

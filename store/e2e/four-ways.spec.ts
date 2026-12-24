@@ -17,26 +17,26 @@ import { admin, callTool, control, expect, openShop, signIn, test } from './sand
 const CART = { atta: 1, 'toor-dal': 1, milk: 2 };
 const LIMIT = 1_000_00;
 
-const agent = admin.as('agent_sandbox_asha');
+const agent = admin.as('agent_sandbox_aditya');
 const messages = (checkout: Answer) =>
   (checkout.messages ?? []) as { type: string; code?: string; content: string }[];
 const problem = (checkout: Answer) => messages(checkout).find(({ type }) => type === 'error');
 const amount = (checkout: Answer) =>
   (checkout.totals as { type: string; amount: number }[]).find(({ type }) => type === 'total')!
     .amount;
-const approve = (asha: SwitchClient, id: string) =>
-  asha.post(`/reserve/blocks/${id}/approve`, { pin: '1111' });
+const approve = (aditya: SwitchClient, id: string) =>
+  aditya.post(`/reserve/blocks/${id}/approve`, { pin: '1111' });
 const inOneWeek = async () =>
   Math.floor(Date.parse((await admin.get<Clock>('/sim/clock')).now) / 1000) + 7 * 86_400;
 
 /** A block at the shop, from the agent's request to the customer's PIN. */
-async function newBlock(asha: SwitchClient): Promise<string> {
+async function newBlock(aditya: SwitchClient): Promise<string> {
   const { id } = await agent.post<Block>('/reserve/block-requests', {
     merchant_vpa: GROCER.id,
     amount_paise: LIMIT,
     valid_days: 7,
   });
-  await approve(asha, id);
+  await approve(aditya, id);
   return id;
 }
 
@@ -47,9 +47,9 @@ type Page = Parameters<typeof openShop>[0];
 
 /** Each path buys CART and returns the block it used and what the shop says was bought. */
 const PATHS = {
-  MCP: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
+  MCP: async (aditya: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
     const store = await mcpAgent(`${STORE}/api/mcp`);
-    const pay = await mcpAgent('http://localhost:8101/mcp', 'agent_sandbox_asha');
+    const pay = await mcpAgent('http://localhost:8101/mcp', 'agent_sandbox_aditya');
     const { block } = await pay('request_reserve_block', {
       merchant_vpa: GROCER.id,
       amount_paise: LIMIT,
@@ -57,7 +57,7 @@ const PATHS = {
       reason: 'Groceries',
       idempotency_key: 'block',
     });
-    await approve(asha, block.block_id);
+    await approve(aditya, block.block_id);
     let cart: Answer = {};
     for (const [product_id, quantity] of Object.entries(CART)) {
       cart = await store('add_to_cart', { product_id, quantity, cart_id: cart.cart_id });
@@ -84,14 +84,14 @@ const PATHS = {
     };
   },
 
-  WebMCP: async (asha: SwitchClient, page: Page, beforePaying: BeforePaying) => {
+  WebMCP: async (aditya: SwitchClient, page: Page, beforePaying: BeforePaying) => {
     await openShop(page);
     for (const [product_id, quantity] of Object.entries(CART)) {
       await callTool(page, 'add_to_cart', { product_id, quantity });
     }
-    await callTool(page, 'set_money_aside', { payer_vpa: 'asha@agentpe', amount_paise: LIMIT });
-    const block = (await asha.get<Block[]>('/me/blocks')).find((b) => b.status === 'requested')!;
-    await approve(asha, block.id);
+    await callTool(page, 'set_money_aside', { payer_vpa: 'aditya@agentpe', amount_paise: LIMIT });
+    const block = (await aditya.get<Block[]>('/me/blocks')).find((b) => b.status === 'requested')!;
+    await approve(aditya, block.id);
     const { available_slots, total_paise } = await callTool(page, 'view_cart');
     await callTool(page, 'choose_delivery_slot', { slot_id: available_slots[0].id });
     await beforePaying(block.id);
@@ -102,8 +102,8 @@ const PATHS = {
     return { block: block.id, bought };
   },
 
-  UCP: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
-    const block = await newBlock(asha);
+  UCP: async (aditya: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
+    const block = await newBlock(aditya);
     const shop = ucpAgent('basic');
     const checkout = await shop('POST', '', lineItems(CART));
     const { token } = await agent.post<{ token: string }>('/payment-tokens', {
@@ -121,13 +121,13 @@ const PATHS = {
     return { block, bought: asOrder(done) };
   },
 
-  AP2: async (asha: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
-    const pair = await ap2Pair(asha);
+  AP2: async (aditya: SwitchClient, _page: Page, beforePaying: BeforePaying) => {
+    const pair = await ap2Pair(aditya);
     const exp = await inOneWeek();
     const open = await pair.authorize({ cart: CART, budget: LIMIT / 100, exp });
     const { block } = await requestBlock(open.openPayment);
     expect(block).toMatchObject({ amount_paise: LIMIT, valid_days: 7, status: 'requested' });
-    await approve(asha, block.id);
+    await approve(aditya, block.id);
     const shop = ucpAgent('ap2');
     const checkout = await shop('POST', '', lineItems(CART));
     const signed = await pair.close(open, checkout, block.id, exp - 7 * 86_400);
@@ -155,11 +155,11 @@ const asOrder = (checkout: Answer) => {
 
 test('the same cart, bought through MCP, WebMCP, UCP and AP2', async ({ page, request }) => {
   test.setTimeout(40_000);
-  const asha = await signIn('asha', '1111');
+  const aditya = await signIn('aditya', '1111');
   const results: Answer[] = [];
   for (const [name, buy] of Object.entries(PATHS)) {
     await test.step(name, async () => {
-      const { block, bought } = await buy(asha, page, nothing);
+      const { block, bought } = await buy(aditya, page, nothing);
       expect(bought.problem).toBeUndefined();
       const debits = await admin.get<Transaction[]>(`/transactions?source_id=${block}`);
       results.push({
@@ -174,13 +174,13 @@ test('the same cart, bought through MCP, WebMCP, UCP and AP2', async ({ page, re
       await page.goto(`/orders/${bought.order_id}`);
       await expect(page.getByRole('main')).toContainText('Paid');
       // One block per shop at a time, so each path starts with a new one.
-      await asha.post(`/reserve/blocks/${block}/revoke`);
+      await aditya.post(`/reserve/blocks/${block}/revoke`);
     });
   }
   const total = results[0]!.total as number;
   const expected = { status: 'paid', total, items: CART, debits: [['success', total, true]] };
   expect(results).toEqual([expected, expected, expected, expected]);
-  expect(await asha.get('/me')).toMatchObject({
+  expect(await aditya.get('/me')).toMatchObject({
     available_paise: 50_000_00 - 4 * total,
     blocked_paise: 0,
   });
@@ -191,11 +191,11 @@ test('a block the customer stops just before the payment pays nothing on any pat
   page,
 }) => {
   test.setTimeout(40_000);
-  const asha = await signIn('asha', '1111');
+  const aditya = await signIn('aditya', '1111');
   for (const [name, buy] of Object.entries(PATHS)) {
     await test.step(name, async () => {
-      const { block, bought } = await buy(asha, page, (id) =>
-        asha.post(`/reserve/blocks/${id}/revoke`),
+      const { block, bought } = await buy(aditya, page, (id) =>
+        aditya.post(`/reserve/blocks/${id}/revoke`),
       );
       expect(bought.status).not.toBe('paid');
       const debits = await admin.get<Transaction[]>(`/transactions?source_id=${block}`);
@@ -205,18 +205,18 @@ test('a block the customer stops just before the payment pays nothing on any pat
       ]);
     });
   }
-  expect(await asha.get('/me')).toMatchObject({ available_paise: 50_000_00, blocked_paise: 0 });
+  expect(await aditya.get('/me')).toMatchObject({ available_paise: 50_000_00, blocked_paise: 0 });
 });
 
 test.describe('AP2 refusals', () => {
   /** Everything up to the moment of paying. */
   async function ready(cart: Record<string, number>, allowed = { cart, budget: LIMIT / 100 }) {
-    const asha = await signIn('asha', '1111');
-    const pair = await ap2Pair(asha);
+    const aditya = await signIn('aditya', '1111');
+    const pair = await ap2Pair(aditya);
     const exp = await inOneWeek();
     const open = await pair.authorize({ ...allowed, exp });
     const { block } = await requestBlock(open.openPayment);
-    await approve(asha, block.id);
+    await approve(aditya, block.id);
     const shop = ucpAgent('ap2');
     const checkout = await shop('POST', '', lineItems(cart));
     const close = (of = checkout, mandates = open) =>
@@ -225,7 +225,7 @@ test.describe('AP2 refusals', () => {
     const untouched = async () => {
       expect(await admin.get(`/reserve/blocks/${block.id}`)).toMatchObject({ used_paise: 0 });
     };
-    return { asha, pair, exp, open, block, shop, checkout, close, complete, untouched };
+    return { aditya, pair, exp, open, block, shop, checkout, close, complete, untouched };
   }
 
   test('a cart with more than the customer asked for', async () => {
@@ -295,7 +295,7 @@ test.describe('AP2 refusals', () => {
   });
 
   test('a mandate used twice, revoked or out of date', async () => {
-    const { asha, block, shop, checkout, close, complete, exp } = await ready({ milk: 1 });
+    const { aditya, block, shop, checkout, close, complete, exp } = await ready({ milk: 1 });
     const done = await complete(await close());
     expect(done.status).toBe('completed');
     // The same request again gets the same order.
@@ -311,7 +311,7 @@ test.describe('AP2 refusals', () => {
     const late = await shop('POST', `/${again.id}/complete`, await close(again));
     expect(problem(late)).toMatchObject({ code: 'mandate_expired' });
     expect(exp).toBeGreaterThan(0);
-    expect(await asha.get(`/reserve/blocks/${block.id}`)).toMatchObject({ status: 'expired' });
+    expect(await aditya.get(`/reserve/blocks/${block.id}`)).toMatchObject({ status: 'expired' });
   });
 
   /** Changes one character in the middle of the last disclosure. */
@@ -323,15 +323,15 @@ test.describe('AP2 refusals', () => {
 
 test.describe('UCP rules', () => {
   /** What the bank app signs when the customer taps "Allow". */
-  async function userAction(asha: SwitchClient, delegation_id: string, max_amount_paise: number) {
+  async function userAction(aditya: SwitchClient, delegation_id: string, max_amount_paise: number) {
     const { key, publicJwk } = await signingKey();
-    const { id } = await asha.post<{ id: string }>('/me/device-keys', {
+    const { id } = await aditya.post<{ id: string }>('/me/device-keys', {
       x: publicJwk.x,
       y: publicJwk.y,
     });
     return new SignJWT({ delegation_id, payee_vpa: GROCER.id, max_amount_paise })
       .setProtectedHeader({ alg: 'ES256', kid: id })
-      .setSubject('usr_asha')
+      .setSubject('usr_aditya')
       .setAudience('agentpe-switch')
       .setJti(crypto.randomUUID())
       .setIssuedAt()
@@ -340,10 +340,10 @@ test.describe('UCP rules', () => {
   }
 
   test('a delegation payment waits for the customer, then completes', async () => {
-    const asha = await signIn('asha', '1111');
-    const { id: source_id } = await asha.post<{ id: string }>('/circle/delegations', {
+    const aditya = await signIn('aditya', '1111');
+    const { id: source_id } = await aditya.post<{ id: string }>('/circle/delegations', {
       secondary_type: 'software',
-      secondary: 'agt_asha-helper',
+      secondary: 'agt_aditya-helper',
       mode: 'full',
       pin: '1111',
     });
@@ -361,9 +361,9 @@ test.describe('UCP rules', () => {
     expect(messages(waiting).map(({ code }) => code)).toContain('approval_needed');
     expect(problem(await shop('POST', `/${checkout.id}/cancel`))!.code).toBe('payment_in_progress');
 
-    const [approval] = await asha.get<{ id: string }[]>('/me/approvals');
-    const user_action_token = await userAction(asha, source_id, amount(checkout));
-    await asha.pay(`/circle/approvals/${approval!.id}/approve`, { user_action_token });
+    const [approval] = await aditya.get<{ id: string }[]>('/me/approvals');
+    const user_action_token = await userAction(aditya, source_id, amount(checkout));
+    await aditya.pay(`/circle/approvals/${approval!.id}/approve`, { user_action_token });
     expect((await shop('GET', `/${checkout.id}`)).status).toBe('completed');
   });
 

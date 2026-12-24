@@ -40,8 +40,8 @@ fun Sandbox.fresh(at: Instant = START) {
     clock.set(at)
 }
 
-const val ASHA = "usr_asha"
-const val RAVI = "usr_ravi"
+const val ADITYA = "usr_aditya"
+const val ADITYA_2 = "usr_aditya2"
 const val GROCER = "demo-grocer@agentpe"
 const val GROCER_ID = "mer_demo-grocer"
 const val GROCER_KEY = "mk_sandbox_demo_grocer"

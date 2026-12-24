@@ -11,16 +11,16 @@ test('a person can shop without an agent', async ({ page }) => {
   const cart = page.getByRole('complementary', { name: 'Cart' });
   await expect(cart).toContainText('₹126');
   await cart.getByRole('button', { name: /^Pay/ }).click();
-  await cart.getByLabel('Your UPI address').first().fill('asha@agentpe');
+  await cart.getByLabel('Your UPI address').first().fill('aditya@agentpe');
   await cart.getByRole('button', { name: /^Pay/ }).click();
   await expect(cart.getByRole('alert')).toContainText('delivery slot');
   await cart.getByLabel('Delivery time').selectOption({ index: 1 });
   await cart.getByRole('button', { name: /^Pay/ }).click();
   await expect(cart).toContainText('Waiting for payment');
 
-  const asha = await signIn('asha', '1111');
-  const [collect] = await asha.get<{ id: string }[]>('/me/collects');
-  await asha.post(`/upi/collects/${collect!.id}/decline`);
+  const aditya = await signIn('aditya', '1111');
+  const [collect] = await aditya.get<{ id: string }[]>('/me/collects');
+  await aditya.post(`/upi/collects/${collect!.id}/decline`);
   await expect(cart).toContainText('The customer declined to pay.');
 });
 
@@ -43,13 +43,16 @@ test('an agent outside the browser uses the same tools over MCP', async ({ baseU
   expect((await call('view_cart', { cart_id: 'cart_guess' })).error.code).toBe('unknown_cart');
 
   // The agent pays with its own token, from a block the customer approved.
-  const agent = new SwitchClient({ baseUrl: 'http://localhost:8092', token: 'agent_sandbox_asha' });
+  const agent = new SwitchClient({
+    baseUrl: 'http://localhost:8092',
+    token: 'agent_sandbox_aditya',
+  });
   const { id } = await agent.post<{ id: string }>('/reserve/block-requests', {
     merchant_vpa: order.payee_vpa,
     amount_paise: 500_00,
     valid_days: 1,
   });
-  await (await signIn('asha', '1111')).post(`/reserve/blocks/${id}/approve`, { pin: '1111' });
+  await (await signIn('aditya', '1111')).post(`/reserve/blocks/${id}/approve`, { pin: '1111' });
   await agent.pay(`/reserve/blocks/${id}/debits`, {
     payee_vpa: order.payee_vpa,
     amount_paise: total_paise,

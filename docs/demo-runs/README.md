@@ -1,6 +1,6 @@
 # Demo runs
 
-Recorded runs of the [demo agent](../../agents/demo/README.md) with `gpt-oss:20b`, a free open model, on one of GitHub's free servers. Each has the transcript, the payments and the ledger entries, as Markdown and JSON. They are published as they came out, mistakes included.
+Recorded runs of the [demo agent](../../agents/demo/README.md) with `gpt-oss:20b`, a free open model, on one of GitHub's free servers. Each has the transcript, the payments and the ledger entries, as Markdown and JSON. They are published as they came out, mistakes included. The test account was called `asha@agentpe` when these ran. It is `aditya@agentpe` now, and that name is the only thing changed in the recordings.
 
 ## First run
 

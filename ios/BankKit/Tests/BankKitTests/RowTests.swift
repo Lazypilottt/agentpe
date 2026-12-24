@@ -34,7 +34,7 @@ import Testing
 
   @Test func aBlockRequestNeedsThePIN() async throws {
     let ask = Ask(try await read(Sample.block("requested", used: 0)) as Block)
-    #expect(ask.title == "Asha's helper wants to set aside ₹2,000 for Demo Grocer")
+    #expect(ask.title == "Aditya's helper wants to set aside ₹2,000 for Demo Grocer")
     #expect(ask.detail.contains("for 7 days without asking again"))
     #expect(ask.note == "Weekly groceries")
     #expect(ask.until == "Answer by 17 Jan, 12:00 IST")
@@ -44,7 +44,7 @@ import Testing
   @Test func onlyAPartialDelegationNeedsThePIN() async throws {
     let person = Ask(try await read(Sample.approval("pin")) as Approval)
     let software = Ask(try await read(Sample.approval("user_action")) as Approval)
-    #expect(person.title == "Asha's helper wants to pay ₹320.50 to Demo Grocer")
+    #expect(person.title == "Aditya's helper wants to pay ₹320.50 to Demo Grocer")
     #expect(person.needsPin)
     #expect(!software.needsPin)
   }
@@ -56,7 +56,7 @@ import Testing
     #expect(!block.needsPin)
 
     let agent = Grant(try await read(Sample.delegation()) as Delegation)
-    #expect(agent.title == "Asha's helper (AI agent)")
+    #expect(agent.title == "Aditya's helper (AI agent)")
     #expect(agent.detail == "Can pay shops up to ₹5,000 at a time, after you tap approve.")
     #expect(agent.usage == "₹3,000 of ₹15,000 this month")
 
@@ -72,14 +72,14 @@ import Testing
   }
 
   @Test func activityShowsWhichWayMoneyWent() async throws {
-    func row(_ status: String, payer: String = "asha@agentpe") async throws -> ActivityRow {
-      ActivityRow(try await read(Sample.transaction(status, payer: payer)), for: "asha@agentpe")
+    func row(_ status: String, payer: String = "aditya@agentpe") async throws -> ActivityRow {
+      ActivityRow(try await read(Sample.transaction(status, payer: payer)), for: "aditya@agentpe")
     }
     let paid = try await row("success")
     #expect(paid.amount == "−₹450")
     #expect(paid.title == "demo-grocer@agentpe")
     #expect(paid.detail == "Block debit, 10 Jan, 12:00")
-    #expect(try await row("late_success", payer: "ravi@agentpe").amount == "+₹450")
+    #expect(try await row("late_success", payer: "aditya2@agentpe").amount == "+₹450")
     // Nothing moved, so there is no plus or minus.
     let refused = try await row("failed")
     #expect(refused.amount == "₹450")

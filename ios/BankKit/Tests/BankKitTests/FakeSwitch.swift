@@ -80,7 +80,7 @@ final class FakeSwitch: Transport {
 
 enum Sample {
   static let user = """
-    {"id":"usr_asha","name":"Asha Testuser","vpa":"asha@agentpe","mobile":"0000000001",
+    {"id":"usr_aditya","name":"Aditya Testuser","vpa":"aditya@agentpe","mobile":"0000000001",
      "bank":"Banyan Test Bank","available_paise":4800000,"blocked_paise":200000}
     """
 
@@ -88,7 +88,7 @@ enum Sample {
     """
     {"id":"blk_1","status":"\(status)","merchant_name":"Demo Grocer","amount_paise":200000,
      "used_paise":\(used),"remaining_paise":\(200_000 - used),"valid_days":7,
-     "requester_name":"Asha's helper","note":"Weekly groceries",
+     "requester_name":"Aditya's helper","note":"Weekly groceries",
      "expires_at":"2026-01-17T06:30:00.250Z"}
     """
   }
@@ -96,7 +96,7 @@ enum Sample {
   static func approval(_ kind: String, _ status: String = "pending") -> String {
     """
     {"id":"apr_1","kind":"\(kind)","status":"\(status)","delegation_id":"del_1",
-     "secondary_name":"Asha's helper","payee_vpa":"demo-grocer@agentpe",
+     "secondary_name":"Aditya's helper","payee_vpa":"demo-grocer@agentpe",
      "payee_name":"Demo Grocer","amount_paise":32050,"expires_at":"2026-01-10T06:40:00Z"}
     """
   }
@@ -105,7 +105,7 @@ enum Sample {
     -> String
   {
     """
-    {"id":"del_1","status":"active","secondary_type":"\(type)","secondary_name":"Asha's helper",
+    {"id":"del_1","status":"active","secondary_type":"\(type)","secondary_name":"Aditya's helper",
      "mode":"\(mode)","needs_user_action":\(type != "person"),"per_txn_limit_paise":500000,
      \(monthly.map { "\"monthly_limit_paise\":\($0)," } ?? "")"used_this_month_paise":300000}
     """
@@ -116,7 +116,7 @@ enum Sample {
      "next_amount_paise":99900,"frequency":"monthly","next_due_at":"2026-02-01T03:30:00Z"}
     """
 
-  static func transaction(_ status: String, payer: String = "asha@agentpe") -> String {
+  static func transaction(_ status: String, payer: String = "aditya@agentpe") -> String {
     """
     {"id":"txn_\(status)","kind":"reserve_debit","status":"\(status)","amount_paise":45000,
      "payer_vpa":"\(payer)","payee_vpa":"demo-grocer@agentpe","created_at":"2026-01-10T06:30:00Z"

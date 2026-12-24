@@ -4,7 +4,7 @@ import { expect, sandbox, signIn, test } from './sandbox.ts';
 const GROCER = 'demo-grocer@agentpe';
 
 test('approve a block an agent asked for, watch it being spent, then stop it', async ({ page }) => {
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   const waiting = page.getByRole('region', { name: 'Waiting for you' });
   await expect(waiting).toContainText('Nothing needs your approval.');
 
@@ -14,7 +14,7 @@ test('approve a block an agent asked for, watch it being spent, then stop it', a
     valid_days: 7,
     note: 'Weekly groceries',
   });
-  await expect(waiting).toContainText("Asha's helper wants to set aside ₹2,000 for Demo Grocer");
+  await expect(waiting).toContainText("Aditya's helper wants to set aside ₹2,000 for Demo Grocer");
   await expect(waiting).toContainText('Weekly groceries');
   await waiting.getByRole('button', { name: 'Approve' }).click();
 
@@ -43,10 +43,10 @@ test('approve a block an agent asked for, watch it being spent, then stop it', a
 });
 
 test('link an AI agent, then approve its payment with a signed tap', async ({ page }) => {
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   const setUp = page.getByRole('group').filter({ hasText: 'Let someone pay from this account' });
   await setUp.getByText('Let someone pay from this account').click();
-  await setUp.getByLabel('Who').selectOption({ label: "Asha's helper" });
+  await setUp.getByLabel('Who').selectOption({ label: "Aditya's helper" });
   await setUp.getByLabel('Test PIN').fill('1111');
   await setUp.getByRole('button', { name: 'Link' }).click();
   const allowed = page.getByRole('region', { name: 'What you have allowed' });
@@ -70,17 +70,17 @@ test('link an AI agent, then approve its payment with a signed tap', async ({ pa
 });
 
 test('approve and decline what a person with partial delegation asks for', async ({ page }) => {
-  const asha = await sandbox.signedIn('asha', '1111');
-  const { id } = await asha.post<Delegation>('/circle/delegations', {
+  const aditya = await sandbox.signedIn('aditya', '1111');
+  const { id } = await aditya.post<Delegation>('/circle/delegations', {
     secondary_type: 'person',
-    secondary: 'ravi@agentpe',
+    secondary: 'aditya2@agentpe',
     mode: 'partial',
     pin: '1111',
   });
-  const ravi = await sandbox.signedIn('ravi', '2222');
-  await signIn(page, 'asha', '1111');
+  const aditya2 = await sandbox.signedIn('aditya2', '2222');
+  await signIn(page, 'aditya', '1111');
   const ask = (amount_paise: number) =>
-    ravi.pay(`/circle/delegations/${id}/payments`, { payee_vpa: GROCER, amount_paise });
+    aditya2.pay(`/circle/delegations/${id}/payments`, { payee_vpa: GROCER, amount_paise });
 
   await ask(150_00);
   await page.getByRole('button', { name: 'Approve' }).click();
@@ -96,7 +96,7 @@ test('approve and decline what a person with partial delegation asks for', async
 });
 
 test('set up, pause and stop AutoPay, and see a rule explain a refusal', async ({ page }) => {
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   const setUp = page.getByRole('group').filter({ hasText: 'Set up AutoPay' });
   await setUp.getByText('Set up AutoPay').click();
   const start = async (first: string) => {
@@ -128,7 +128,7 @@ test('set up, pause and stop AutoPay, and see a rule explain a refusal', async (
 });
 
 test('approve the first AutoPay debit, whatever its amount', async ({ page }) => {
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   const now = Date.parse((await sandbox.admin.get<{ now: string }>('/sim/clock')).now);
   const first = new Date(now + 5 * 86_400_000).toISOString().slice(0, 10);
   const setUp = page.getByRole('group').filter({ hasText: 'Set up AutoPay' });
@@ -156,7 +156,7 @@ test('approve the first AutoPay debit, whatever its amount', async ({ page }) =>
 });
 
 test('a reset signs the bank app out instead of leaving it broken', async ({ page }) => {
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   await sandbox.admin.post('/sim/reset');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();

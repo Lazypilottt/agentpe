@@ -24,7 +24,7 @@ Independent simulator, not affiliated with NPCI or any bank. All money is test m
 
 Each step takes a few seconds with a graphics card or an Apple chip, and about 20 seconds without one.
 
-When the agent asks for money, open the bank app at http://localhost:5173/bank, sign in as `asha@agentpe` with PIN `1111`, and approve.
+When the agent asks for money, open the bank app at http://localhost:5173/bank, sign in as `aditya@agentpe` with PIN `1111`, and approve.
 
 | Option              | What it does                                                              |
 | ------------------- | ------------------------------------------------------------------------- |

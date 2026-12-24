@@ -38,11 +38,11 @@ beforeEach(async () => {
 afterEach(() => sandbox.verifyLedger());
 
 /** Runs the real agent with the real tools. Only the model's decisions are scripted. */
-async function run(goal: string, script: Script, user: User = asha(2000)) {
+async function run(goal: string, script: Script, user: User = aditya(2000)) {
   const store = new Client({ name: 'test', version: '1' });
   const [ours, theirs] = InMemoryTransport.createLinkedPair();
   await Promise.all([createStoreServer(shop).connect(theirs), store.connect(ours)]);
-  const payments = await connect(mcpUrl, 'agent_sandbox_asha');
+  const payments = await connect(mcpUrl, 'agent_sandbox_aditya');
   const callTool = payments.callTool.bind(payments);
   payments.callTool = async (...args) => {
     const result = await callTool(...args);
@@ -58,8 +58,8 @@ async function run(goal: string, script: Script, user: User = asha(2000)) {
   return { ...result, requests };
 }
 
-const asha = (rupees: number) =>
-  standIn(sandbox.admin.as(undefined), 'asha@agentpe', '1111', rupees * 100);
+const aditya = (rupees: number) =>
+  standIn(sandbox.admin.as(undefined), 'aditya@agentpe', '1111', rupees * 100);
 const spent = async () =>
   (await sandbox.admin.get<Transaction[]>('/transactions'))
     .filter(({ status }) => status === 'success')

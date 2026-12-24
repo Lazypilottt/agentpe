@@ -1,13 +1,13 @@
 package dev.agentpe.experimental
 
-import dev.agentpe.ASHA
+import dev.agentpe.ADITYA
 import dev.agentpe.Api
 import dev.agentpe.ApiException
 import dev.agentpe.GROCER
 import dev.agentpe.GROCER_KEY
 import dev.agentpe.OTHER
 import dev.agentpe.Principal
-import dev.agentpe.RAVI
+import dev.agentpe.ADITYA_2
 import dev.agentpe.Rulebook
 import dev.agentpe.Sandbox
 import dev.agentpe.SandboxSpec
@@ -37,21 +37,21 @@ import java.util.concurrent.Executors
 import kotlin.io.path.extension
 import kotlin.io.path.readLines
 
-private const val HELPER = "agt_asha-helper"
-private const val HELPER_TOKEN = "agent_sandbox_asha"
+private const val HELPER = "agt_aditya-helper"
+private const val HELPER_TOKEN = "agent_sandbox_aditya"
 private const val HEADER = "Experimental-Notice"
 
 class RegistryTest : SandboxSpec({
-    val helper = Principal.Agent(HELPER, ASHA)
+    val helper = Principal.Agent(HELPER, ADITYA)
     fun turn(on: Boolean, box: Sandbox = s) = box.clock.setFlags(box.clock.flags.copy(agentRegistry = on))
-    fun bind(perPayment: Long = 2_000_00, monthly: Long = 5_000_00) = s.registry.bind(ASHA, HELPER, perPayment, monthly, "1111").id
+    fun bind(perPayment: Long = 2_000_00, monthly: Long = 5_000_00) = s.registry.bind(ADITYA, HELPER, perPayment, monthly, "1111").id
     fun ready(perPayment: Long = 2_000_00, monthly: Long = 5_000_00): String {
         turn(true)
         s.registry.register(HELPER, null)
         return bind(perPayment, monthly)
     }
     fun pay(binding: String, amount: Long, to: String = GROCER) = s.registry.pay(helper, binding, to, amount, null, null)
-    fun block(amount: Long = 5_000_00) = s.reserve.create(ASHA, GROCER, amount, 30, "1111", null).id
+    fun block(amount: Long = 5_000_00) = s.reserve.create(ADITYA, GROCER, amount, 30, "1111", null).id
     fun debit(block: String, amount: Long) = s.reserve.debit(block, helper, GROCER, amount, null, null)
     fun codeOf(run: () -> Unit) = shouldThrow<ApiException> { run() }.failure.code
 
@@ -120,11 +120,11 @@ class RegistryTest : SandboxSpec({
         val id = block()
         val binding = ready()
         val phone = TestBankApp(s)
-        val delegation = s.circle.delegate(ASHA, "ai", HELPER, "full", "1111").id
+        val delegation = s.circle.delegate(ADITYA, "ai", HELPER, "full", "1111").id
         fun circle() = s.circle.pay(delegation, helper, GROCER, 100_00, phone.act(delegation, 100_00), null, null).transaction!!
         circle().status shouldBe "success"
-        shouldThrow<ApiException> { s.registry.unbind(RAVI, binding) }.status shouldBe 404
-        s.registry.unbind(ASHA, binding).status shouldBe "revoked"
+        shouldThrow<ApiException> { s.registry.unbind(ADITYA_2, binding) }.status shouldBe 404
+        s.registry.unbind(ADITYA, binding).status shouldBe "revoked"
         listOf(pay(binding, 100_00), debit(id, 100_00), circle()).forEach {
             it.failure!!.ruleViolation shouldBe "registry.binding.required"
         }
@@ -137,22 +137,22 @@ class RegistryTest : SandboxSpec({
     test("a user can take a binding back even after the mode is turned off") {
         val binding = ready()
         turn(false)
-        s.registry.unbind(ASHA, binding).status shouldBe "revoked"
+        s.registry.unbind(ADITYA, binding).status shouldBe "revoked"
     }
 
     test("only a person's own agent can be bound, and only once at a time") {
         val binding = ready()
         codeOf { bind() } shouldBe "already_bound"
-        shouldThrow<ApiException> { s.registry.bind(RAVI, HELPER, 100, 100, "2222") }.status shouldBe 404
-        shouldThrow<ApiException> { s.registry.bind(ASHA, HELPER, 200, 100, "1111") }.status shouldBe 400
-        val other = s.agents.add(ASHA, "Another").agent.id
-        shouldThrow<ApiException> { s.registry.pay(Principal.Agent(other, ASHA), binding, GROCER, 100, null, null) }.status shouldBe 404
+        shouldThrow<ApiException> { s.registry.bind(ADITYA_2, HELPER, 100, 100, "2222") }.status shouldBe 404
+        shouldThrow<ApiException> { s.registry.bind(ADITYA, HELPER, 200, 100, "1111") }.status shouldBe 400
+        val other = s.agents.add(ADITYA, "Another").agent.id
+        shouldThrow<ApiException> { s.registry.pay(Principal.Agent(other, ADITYA), binding, GROCER, 100, null, null) }.status shouldBe 404
     }
 
     test("payments by people and shops are not checked, but every transaction has a liability field") {
         val id = block()
         turn(true)
-        val byUser = s.payments.pay(ASHA, OTHER, 100_00, "1111", null, null)
+        val byUser = s.payments.pay(ADITYA, OTHER, 100_00, "1111", null, null)
         val byShop = s.reserve.debit(id, Principal.Merchant("mer_demo-grocer"), null, 100_00, null, null)
         listOf(byUser, byShop).map { it.status to it.liability } shouldBe List(2) { "success" to "undetermined" }
         s.registry.audit(null, null, 10).shouldBeEmpty()
@@ -162,7 +162,7 @@ class RegistryTest : SandboxSpec({
         val binding = ready()
         val paid = pay(binding, 100_00)
         val refused = pay(binding, 9_000_00)
-        s.registry.unbind(ASHA, binding)
+        s.registry.unbind(ADITYA, binding)
         val late = pay(binding, 100_00)
         val trail = s.registry.audit(HELPER, null, 10).reversed()
         trail.map { it.txnId } shouldContainExactly listOf(paid.id, refused.id, late.id)
@@ -210,8 +210,8 @@ class RegistryTest : SandboxSpec({
             flag(true).status shouldBe HttpStatusCode.OK
             send("POST", "/experimental/registry/agents", HELPER_TOKEN) { put("agent_id", HELPER) }.status shouldBe HttpStatusCode.Forbidden
             send("POST", "/experimental/registry/agents", "sandbox-admin") { put("agent_id", HELPER) }.status shouldBe HttpStatusCode.Created
-            val asha = signIn("asha", "1111")
-            val bound = send("POST", "/experimental/registry/bindings", asha) {
+            val aditya = signIn("aditya", "1111")
+            val bound = send("POST", "/experimental/registry/bindings", aditya) {
                 put("agent_id", HELPER); put("per_payment_limit_paise", 1_000_00); put("monthly_limit_paise", 3_000_00); put("pin", "1111")
             }
             bound.status shouldBe HttpStatusCode.Created
@@ -227,10 +227,10 @@ class RegistryTest : SandboxSpec({
 
             val mine = send("GET", "/experimental/registry", HELPER_TOKEN).json()
             mine["bindings"].toString() shouldContain "\"used_this_month_paise\":50000"
-            send("GET", "/experimental/registry", signIn("ravi", "2222")).json()["bindings"].toString() shouldBe "[]"
-            send("POST", "/experimental/registry/bindings/$id/revoke", asha).status shouldBe HttpStatusCode.OK
+            send("GET", "/experimental/registry", signIn("aditya2", "2222")).json()["bindings"].toString() shouldBe "[]"
+            send("POST", "/experimental/registry/bindings/$id/revoke", aditya).status shouldBe HttpStatusCode.OK
             pays("next").json()["error"]["rule_violation"].text() shouldBe "registry.binding.required"
-            send("GET", "/experimental/registry/audit", asha).json()["checks"].toString() shouldContain "\"allowed\":false"
+            send("GET", "/experimental/registry/audit", aditya).json()["checks"].toString() shouldContain "\"allowed\":false"
         }
     }
 

@@ -34,13 +34,13 @@ class StateMachineTest : FunSpec({
 class PaymentsTest : SandboxSpec({
     fun balance(user: String) = s.people.user(user).availablePaise
     fun shop(id: String = GROCER_ID) = s.people.merchants().single { it.id == id }.availablePaise
-    fun pay(amount: Long, to: String = GROCER, pin: String = "1111") = s.payments.pay(ASHA, to, amount, pin, null, null)
+    fun pay(amount: Long, to: String = GROCER, pin: String = "1111") = s.payments.pay(ADITYA, to, amount, pin, null, null)
 
     test("a payment moves money and leaves a full timeline") {
         val before = shop()
         val txn = pay(250_00)
         txn.status shouldBe "success"
-        balance(ASHA) shouldBe 49_750_00
+        balance(ADITYA) shouldBe 49_750_00
         shop() shouldBe before + 250_00
         s.events.forTransaction(txn.id).map { it.type } shouldContainExactly
             listOf("transaction.created", "transaction.pending", "transaction.success")
@@ -59,7 +59,7 @@ class PaymentsTest : SandboxSpec({
         val txn = pay(50_000_01)
         txn.status shouldBe "failed"
         txn.failure?.code shouldBe "insufficient_funds"
-        balance(ASHA) shouldBe 50_000_00
+        balance(ADITYA) shouldBe 50_000_00
         s.ledger.journals(txnId = txn.id) shouldBe emptyList()
     }
 
@@ -69,7 +69,7 @@ class PaymentsTest : SandboxSpec({
         s.people.setBankUp("bank_banyan", true)
         s.people.setBankUp("bank_monsoon", false)
         pay(100_00).status shouldBe "reversed"
-        balance(ASHA) shouldBe 50_000_00
+        balance(ADITYA) shouldBe 50_000_00
     }
 
     test("a held payment is pending, then succeeds late or is reversed") {
@@ -77,33 +77,33 @@ class PaymentsTest : SandboxSpec({
         val first = pay(100_00)
         val second = pay(200_00)
         first.status shouldBe "pending"
-        balance(ASHA) shouldBe 49_700_00
+        balance(ADITYA) shouldBe 49_700_00
         s.shouldBalance()
         s.payments.finish(first.id, "success").status shouldBe "late_success"
         s.payments.finish(second.id, "reverse").status shouldBe "reversed"
-        balance(ASHA) shouldBe 49_900_00
+        balance(ADITYA) shouldBe 49_900_00
         shouldThrow<ApiException> { s.payments.finish(first.id, "reverse") }.failure.code shouldBe "not_pending"
     }
 
     test("wrong PINs are refused and lock after five tries") {
-        repeat(5) { shouldThrow<ApiException> { s.auth.signIn("asha@agentpe", "0000") }.failure.code shouldBe "wrong_pin" }
-        shouldThrow<ApiException> { s.auth.signIn("asha@agentpe", "1111") }.failure.code shouldBe "pin_locked"
+        repeat(5) { shouldThrow<ApiException> { s.auth.signIn("aditya@agentpe", "0000") }.failure.code shouldBe "wrong_pin" }
+        shouldThrow<ApiException> { s.auth.signIn("aditya@agentpe", "1111") }.failure.code shouldBe "pin_locked"
         s.scheduler.advanceTo(s.clock.now().plus(Duration.ofMinutes(16)))
-        s.auth.signIn("asha@agentpe", "1111").second shouldBe ASHA
+        s.auth.signIn("aditya@agentpe", "1111").second shouldBe ADITYA
     }
 
     test("a collect request is paid when approved, and expires if ignored") {
-        fun ask(amount: Long) = s.payments.requestCollect("merchant", GROCER_ID, "asha@agentpe", amount, "order-1", null, 30)
+        fun ask(amount: Long) = s.payments.requestCollect("merchant", GROCER_ID, "aditya@agentpe", amount, "order-1", null, 30)
         val paid = ask(300_00)
         val declined = ask(100_00)
         val ignored = ask(100_00)
-        s.payments.approveCollect(ASHA, paid.id, "1111").status shouldBe "success"
-        shouldThrow<ApiException> { s.payments.approveCollect(ASHA, paid.id, "1111") }.failure.code shouldBe "not_pending"
-        shouldThrow<ApiException> { s.payments.approveCollect(RAVI, declined.id, "2222") }.status shouldBe 404
-        s.payments.declineCollect(ASHA, declined.id).status shouldBe "declined"
+        s.payments.approveCollect(ADITYA, paid.id, "1111").status shouldBe "success"
+        shouldThrow<ApiException> { s.payments.approveCollect(ADITYA, paid.id, "1111") }.failure.code shouldBe "not_pending"
+        shouldThrow<ApiException> { s.payments.approveCollect(ADITYA_2, declined.id, "2222") }.status shouldBe 404
+        s.payments.declineCollect(ADITYA, declined.id).status shouldBe "declined"
         s.scheduler.advanceTo(s.clock.now().plus(Duration.ofMinutes(31)))
         s.payments.collect(ignored.id).status shouldBe "expired"
-        balance(ASHA) shouldBe 49_700_00
+        balance(ADITYA) shouldBe 49_700_00
     }
 
     test("refunds can be partial but never add up to more than the payment") {
@@ -111,7 +111,7 @@ class PaymentsTest : SandboxSpec({
         s.payments.refund(GROCER_ID, txn.id, 60_00, null).status shouldBe "success"
         shouldThrow<ApiException> { s.payments.refund(GROCER_ID, txn.id, 40_01, null) }.failure.code shouldBe "refund_too_large"
         s.payments.refund(GROCER_ID, txn.id, null, null).amountPaise shouldBe 40_00
-        balance(ASHA) shouldBe 50_000_00
+        balance(ADITYA) shouldBe 50_000_00
         s.payments.view(txn.id).refundedPaise shouldBe 100_00
         shouldThrow<ApiException> { s.payments.refund("mer_other-shop", txn.id, 1, null) }.status shouldBe 404
     }
@@ -121,13 +121,13 @@ class PaymentsTest : SandboxSpec({
         shouldThrow<Exception> { s.store.tx { exec("update ledger_entries set amount = 1 where id = 1") } }
         shouldThrow<Exception> { s.store.tx { exec("delete from ledger_journals") } }
         shouldThrow<Exception> {
-            s.store.tx { exec("insert into ledger_entries (journal_id, account_id, bucket, amount) values (1, 'acc_asha', 'available', 5)") }
+            s.store.tx { exec("insert into ledger_entries (journal_id, account_id, bucket, amount) values (1, 'acc_aditya', 'available', 5)") }
         }
     }
 
     test("ledger verify notices a balance that was changed behind its back") {
-        s.store.tx { exec("update accounts set available = available + 100 where id = 'acc_asha'") }
+        s.store.tx { exec("update accounts set available = available + 100 where id = 'acc_aditya'") }
         s.ledger.verify().balanced shouldBe false
-        s.store.tx { exec("update accounts set available = available - 100 where id = 'acc_asha'") }
+        s.store.tx { exec("update accounts set available = available - 100 where id = 'acc_aditya'") }
     }
 })

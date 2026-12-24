@@ -20,18 +20,18 @@ test('an agent in the page buys groceries, and the customer approves in the bank
   const order = await callTool(page, 'checkout', {
     expected_total_paise: cart.total_paise,
     pay_by: 'payment_request',
-    payer_vpa: 'asha@agentpe',
+    payer_vpa: 'aditya@agentpe',
   });
   expect(order.status).toBe('awaiting_payment');
 
-  const asha = await signIn('asha', '1111');
-  const [collect] = await asha.get<{ id: string }[]>('/me/collects');
-  await asha.pay(`/upi/collects/${collect!.id}/approve`, { pin: '1111' });
+  const aditya = await signIn('aditya', '1111');
+  const [collect] = await aditya.get<{ id: string }[]>('/me/collects');
+  await aditya.pay(`/upi/collects/${collect!.id}/approve`, { pin: '1111' });
   // The switch tells the shop, and the page shows it without a reload.
   await expect(page.getByRole('region', { name: 'Orders' })).toContainText('Paid');
   const done = await callTool(page, 'check_order', { order_id: order.order_id });
   expect(done).toMatchObject({ status: 'paid', total: '₹419.70' });
-  expect(await asha.get('/me')).toMatchObject({ available_paise: 50_000_00 - 419_70 });
+  expect(await aditya.get('/me')).toMatchObject({ available_paise: 50_000_00 - 419_70 });
 });
 
 test('money set aside once pays for several orders', async ({ page }) => {
@@ -50,13 +50,13 @@ test('money set aside once pays for several orders', async ({ page }) => {
   expect((await buy('milk')).error.code).toBe('nothing_set_aside');
   await callTool(page, 'update_cart', { product_id: 'milk', quantity: 0 });
 
-  await callTool(page, 'set_money_aside', { payer_vpa: 'asha@agentpe', amount_paise: 300_00 });
+  await callTool(page, 'set_money_aside', { payer_vpa: 'aditya@agentpe', amount_paise: 300_00 });
   expect((await buy('milk')).error.code).toBe('block_requested');
   await callTool(page, 'update_cart', { product_id: 'milk', quantity: 0 });
 
-  const asha = await signIn('asha', '1111');
-  const [block] = await asha.get<{ id: string }[]>('/me/blocks');
-  await asha.post(`/reserve/blocks/${block!.id}/approve`, { pin: '1111' });
+  const aditya = await signIn('aditya', '1111');
+  const [block] = await aditya.get<{ id: string }[]>('/me/blocks');
+  await aditya.post(`/reserve/blocks/${block!.id}/approve`, { pin: '1111' });
   expect((await buy('tea')).status).toBe('paid');
   expect((await buy('milk')).status).toBe('paid');
   // ₹165 and ₹86 are gone, so ₹49 is left.
@@ -74,7 +74,7 @@ test('a price that rose after the customer agreed is not charged', async ({ page
   const refused = await callTool(page, 'checkout', {
     expected_total_paise: total_paise,
     pay_by: 'payment_request',
-    payer_vpa: 'asha@agentpe',
+    payer_vpa: 'aditya@agentpe',
   });
   expect(refused.error).toMatchObject({ code: 'total_changed', total_paise: 500_00 });
 });

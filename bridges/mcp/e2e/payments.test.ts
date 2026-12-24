@@ -28,8 +28,8 @@ test('a block request, the user’s approval, two payments and a refund', async 
     });
   expect((await pay('early', 100_00)).error.code).toBe('block_requested');
 
-  const asha = await sandbox.signIn('asha', '1111');
-  await asha.post(`/reserve/blocks/${block.block_id}/approve`, { pin: '1111' });
+  const aditya = await sandbox.signIn('aditya', '1111');
+  await aditya.post(`/reserve/blocks/${block.block_id}/approve`, { pin: '1111' });
   expect((await call('check_payment_status', { id: block.block_id })).$text).toContain(
     '₹1,000 left',
   );
@@ -69,17 +69,17 @@ test('a block request, the user’s approval, two payments and a refund', async 
   expect(again.$text).toContain('Paid ₹350');
   expect(again.payments).toHaveLength(2);
   // 50,000 less 750 spent and 250 still set aside, plus the refund.
-  expect(await asha.get('/me')).toMatchObject({
+  expect(await aditya.get('/me')).toMatchObject({
     available_paise: 49_050_00,
     blocked_paise: 250_00,
   });
 });
 
 test('a delegated payment waits for the user', async () => {
-  const asha = await sandbox.signIn('asha', '1111');
-  await asha.post('/circle/delegations', {
+  const aditya = await sandbox.signIn('aditya', '1111');
+  await aditya.post('/circle/delegations', {
     secondary_type: 'ai',
-    secondary: 'agt_asha-helper',
+    secondary: 'agt_aditya-helper',
     mode: 'partial',
     pin: '1111',
   });
@@ -99,17 +99,17 @@ test('a delegated payment waits for the user', async () => {
   expect((await call('check_payment_status', { order_reference: 'order-9' })).$text).toContain(
     'Waiting for the user',
   );
-  await asha.pay(`/circle/approvals/${request.approval_id}/approve`, { pin: '1111' });
+  await aditya.pay(`/circle/approvals/${request.approval_id}/approve`, { pin: '1111' });
   expect((await call('check_payment_status', { id: request.approval_id })).$text).toContain(
     'Approved. Paid ₹120',
   );
 });
 
 test('software under full delegation asks for a tap instead of failing', async () => {
-  const asha = await sandbox.signIn('asha', '1111');
-  await asha.post('/circle/delegations', {
+  const aditya = await sandbox.signIn('aditya', '1111');
+  await aditya.post('/circle/delegations', {
     secondary_type: 'software',
-    secondary: 'agt_asha-helper',
+    secondary: 'agt_aditya-helper',
     mode: 'full',
     pin: '1111',
   });
@@ -122,7 +122,7 @@ test('software under full delegation asks for a tap instead of failing', async (
     idempotency_key: 'c',
   });
   expect(paid.result).toBe('NEEDS_APPROVAL');
-  expect(await asha.get('/me/approvals')).toMatchObject([
+  expect(await aditya.get('/me/approvals')).toMatchObject([
     { kind: 'user_action', status: 'pending' },
   ]);
 });
@@ -141,7 +141,7 @@ test('the same tools work over stdio', async () => {
     new StdioClientTransport({
       command: process.execPath,
       args: [fileURLToPath(new URL('../src/stdio.ts', import.meta.url))],
-      env: { AGENTPE_SWITCH_URL: sandbox.baseUrl, AGENTPE_AGENT_TOKEN: 'agent_sandbox_asha' },
+      env: { AGENTPE_SWITCH_URL: sandbox.baseUrl, AGENTPE_AGENT_TOKEN: 'agent_sandbox_aditya' },
     }),
   );
   expect((await calls(client)('list_funding_options')).blocks).toEqual([]);

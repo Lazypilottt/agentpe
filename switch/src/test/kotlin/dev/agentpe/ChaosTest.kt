@@ -24,25 +24,25 @@ import java.util.concurrent.Executors
 import kotlin.system.measureTimeMillis
 
 class ChaosTest : SandboxSpec({
-    val helper = Principal.Agent("agt_asha-helper", ASHA)
+    val helper = Principal.Agent("agt_aditya-helper", ADITYA)
     fun wait(seconds: Long) = s.scheduler.advanceTo(s.clock.now().plusSeconds(seconds))
-    fun block(amount: Long = 2_000_00) = s.reserve.create(ASHA, GROCER, amount, 30, "1111").id
+    fun block(amount: Long = 2_000_00) = s.reserve.create(ADITYA, GROCER, amount, 30, "1111").id
     fun debit(id: String, amount: Long = 100_00) = s.reserve.debit(id, helper, GROCER, amount, null, null)
     fun plan(vararg faults: PlannedFault) = s.chaos.start(ChaosBody(schedule = faults.toList(), responseDelayMs = 400))
-    fun asha() = s.people.user(ASHA).let { it.availablePaise to it.blockedPaise }
+    fun aditya() = s.people.user(ADITYA).let { it.availablePaise to it.blockedPaise }
 
     /** Pays from a block a few times, as a shopping agent would, and notes everything that happened. */
     fun story(): List<String> {
-        s.payments.pay(ASHA, GROCER, 50_00, "1111", null, null)
+        s.payments.pay(ADITYA, GROCER, 50_00, "1111", null, null)
         wait(1)
         repeat(6) {
-            val id = s.reserve.list(ASHA).firstOrNull { it.status == "active" }?.id ?: block()
+            val id = s.reserve.list(ADITYA).firstOrNull { it.status == "active" }?.id ?: block()
             debit(id)
             wait(20)
         }
         wait(600)
         // The IDs are random, so they are left out of the comparison.
-        return s.events.after(0, limit = 500).map { "${it.at} ${it.type}" } + "${asha()}" + s.payments.list(50).map { "${it.kind} ${it.status} ${it.failure?.code}" }
+        return s.events.after(0, limit = 500).map { "${it.at} ${it.type}" } + "${aditya()}" + s.payments.list(50).map { "${it.kind} ${it.status} ${it.failure?.code}" }
     }
 
     test("the same seed always gives the same schedule") {
@@ -101,10 +101,10 @@ class ChaosTest : SandboxSpec({
         val id = block()
         plan(PlannedFault(1, FaultType.LATE_SUCCESS, lastsSeconds = 30))
         debit(id)
-        s.reserve.revoke(ASHA, id)
-        asha() shouldBe (50_000_00L - 100_00 to 0L)
+        s.reserve.revoke(ADITYA, id)
+        aditya() shouldBe (50_000_00L - 100_00 to 0L)
         wait(30)
-        asha() shouldBe (50_000_00L - 100_00 to 0L)
+        aditya() shouldBe (50_000_00L - 100_00 to 0L)
     }
 
     test("bank_down: payments fail while the bank is down and work again afterwards") {
@@ -130,7 +130,7 @@ class ChaosTest : SandboxSpec({
         debit(id).status shouldBe "success"
         debit(id).failure!!.code shouldBe "block_expired"
         s.reserve.view(id).status shouldBe "expired"
-        asha() shouldBe (50_000_00L - 100_00 to 0L)
+        aditya() shouldBe (50_000_00L - 100_00 to 0L)
     }
 
     test("revocation: the user stops a block or a delegation between two payments") {
@@ -140,7 +140,7 @@ class ChaosTest : SandboxSpec({
         debit(id).failure!!.ruleViolation shouldBe "reserve.block.user_revocable"
 
         s.clock.setFlags(s.clock.flags.copy(explicitUserAction = false))
-        val delegation = s.circle.delegate(ASHA, "software", helper.id, "full", "1111").id
+        val delegation = s.circle.delegate(ADITYA, "software", helper.id, "full", "1111").id
         wait(24 * 3600)
         s.circle.pay(delegation, helper, GROCER, 10_00, null, null, null).transaction!!.status shouldBe "success"
         s.circle.view(delegation).status shouldBe "revoked"
@@ -148,9 +148,9 @@ class ChaosTest : SandboxSpec({
 
     test("a fault that cannot apply is skipped, and refused payments do not use up a number") {
         val run = plan(PlannedFault(1, FaultType.BLOCK_EXPIRY), PlannedFault(2, FaultType.LATE_SUCCESS))
-        s.payments.pay(ASHA, GROCER, 1_00_000_01, "1111", null, null).status shouldBe "failed"
-        s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null).status shouldBe "success"
-        s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null).status shouldBe "pending"
+        s.payments.pay(ADITYA, GROCER, 1_00_000_01, "1111", null, null).status shouldBe "failed"
+        s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null).status shouldBe "success"
+        s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null).status shouldBe "pending"
         val seen = s.chaos.view(run.id)
         seen.payments shouldBe 2
         seen.fired.map { it.plan.payment } shouldBe listOf(2)
@@ -158,9 +158,9 @@ class ChaosTest : SandboxSpec({
 
     test("stopping a run lets what it started finish") {
         val run = plan(PlannedFault(1, FaultType.LATE_SUCCESS, lastsSeconds = 30), PlannedFault(2, FaultType.LATE_SUCCESS))
-        val held = s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null)
+        val held = s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null)
         s.chaos.stop(run.id).status shouldBe "stopped"
-        s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null).status shouldBe "success"
+        s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null).status shouldBe "success"
         wait(30)
         s.payments.view(held.id).status shouldBe "late_success"
     }
@@ -178,7 +178,7 @@ class ChaosTest : SandboxSpec({
         try {
             s.people.setWebhook(GROCER_ID, "http://127.0.0.1:${server.address.port}/hook")
             plan(PlannedFault(1, FaultType.DUPLICATE_WEBHOOK, copies = 3))
-            repeat(2) { s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null) }
+            repeat(2) { s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null) }
             s.webhooks.deliverDue()
             received.groupingBy { it.substringAfter(" ") }.eachCount() shouldBe mapOf("transaction.pending" to 4, "transaction.success" to 4)
             received.toSet().size shouldBe 4
@@ -189,33 +189,33 @@ class ChaosTest : SandboxSpec({
 
     test("late answers come late, once: sending the same request again gives the same payment at once") {
         withApi {
-            val asha = signIn("asha", "1111")
+            val aditya = signIn("aditya", "1111")
             val body: JsonObjectBuilder.() -> Unit = { put("payee_vpa", GROCER); put("amount_paise", 100_00); put("pin", "1111") }
             plan(PlannedFault(1, FaultType.LATE_SUCCESS), PlannedFault(2, FaultType.SLOW_STATUS, checks = 1))
-            measureTimeMillis { send("POST", "/upi/ReqPay", asha, "k1", body).status.value shouldBe 202 } shouldBeGreaterThanOrEqual 400
-            measureTimeMillis { send("POST", "/upi/ReqPay", asha, "k1", body).headers["Idempotent-Replayed"] shouldBe "true" } shouldBeLessThan 400
+            measureTimeMillis { send("POST", "/upi/ReqPay", aditya, "k1", body).status.value shouldBe 202 } shouldBeGreaterThanOrEqual 400
+            measureTimeMillis { send("POST", "/upi/ReqPay", aditya, "k1", body).headers["Idempotent-Replayed"] shouldBe "true" } shouldBeLessThan 400
 
-            val txn = send("POST", "/upi/ReqPay", asha, "k2", body).json()["transaction"]["id"].text()
+            val txn = send("POST", "/upi/ReqPay", aditya, "k2", body).json()["transaction"]["id"].text()
             // The dashboard is never slowed, and does not use up the slow check.
             measureTimeMillis { send("GET", "/transactions/$txn") } shouldBeLessThan 400
-            measureTimeMillis { send("GET", "/upi/ReqChkTxn/$txn", asha).json()["result"].text() shouldBe "SUCCESS" } shouldBeGreaterThanOrEqual 400
-            measureTimeMillis { send("GET", "/upi/ReqChkTxn/$txn", asha) } shouldBeLessThan 400
+            measureTimeMillis { send("GET", "/upi/ReqChkTxn/$txn", aditya).json()["result"].text() shouldBe "SUCCESS" } shouldBeGreaterThanOrEqual 400
+            measureTimeMillis { send("GET", "/upi/ReqChkTxn/$txn", aditya) } shouldBeLessThan 400
             s.payments.list(10).size shouldBe 2
         }
     }
 
     test("only the admin starts and stops runs, and a bad schedule is refused") {
         withApi {
-            val asha = signIn("asha", "1111")
+            val aditya = signIn("aditya", "1111")
             val admin = Config.DEV_ADMIN_TOKEN
-            send("POST", "/sim/chaos/runs", asha) { put("seed", 1) }.status.value shouldBe 403
+            send("POST", "/sim/chaos/runs", aditya) { put("seed", 1) }.status.value shouldBe 403
             send("POST", "/sim/chaos/runs", admin) { put("rate", 2) }.status.value shouldBe 400
             send("POST", "/sim/chaos/runs", admin) { put("faults", AppJson.parseToJsonElement("""["no_such_fault"]""")) }.status.value shouldBe 400
             send("POST", "/sim/chaos/runs", admin) { put("schedule", AppJson.parseToJsonElement("""[{"payment":0,"fault":"bank_down"}]""")) }.status.value shouldBe 400
             send("POST", "/sim/chaos/runs", admin) { put("replay_of", "chr_missing") }.status.value shouldBe 404
             val run = send("POST", "/sim/chaos/runs", admin) { put("seed", 1) }
             run.status.value shouldBe 201
-            send("POST", "/sim/chaos/runs/${run.json()["id"].text()}/stop", asha).status.value shouldBe 403
+            send("POST", "/sim/chaos/runs/${run.json()["id"].text()}/stop", aditya).status.value shouldBe 403
             send("POST", "/sim/chaos/runs/${run.json()["id"].text()}/stop", admin).json()["status"].text() shouldBe "stopped"
         }
     }
@@ -230,17 +230,17 @@ class ChaosTest : SandboxSpec({
         checkAll(40, Arb.long(), moves) { seed, plan ->
             s.fresh()
             s.clock.setFlags(s.clock.flags.copy(explicitUserAction = false))
-            s.circle.delegate(ASHA, "software", helper.id, "full", "1111")
+            s.circle.delegate(ADITYA, "software", helper.id, "full", "1111")
             wait(24 * 3600)
             s.chaos.start(ChaosBody(seed = seed, rate = 0.8))
             for (move in plan) {
                 try {
                     when (move.action) {
-                        "pay" -> s.payments.pay(ASHA, GROCER, move.amount, "1111", null, null)
-                        "debit" -> debit(s.reserve.list(ASHA).firstOrNull { it.status == "active" }?.id ?: block(1_000_00), move.amount)
-                        "circle" -> s.circle.pay(s.circle.list(ASHA).first().id, helper, GROCER, move.amount, null, null, null)
+                        "pay" -> s.payments.pay(ADITYA, GROCER, move.amount, "1111", null, null)
+                        "debit" -> debit(s.reserve.list(ADITYA).firstOrNull { it.status == "active" }?.id ?: block(1_000_00), move.amount)
+                        "circle" -> s.circle.pay(s.circle.list(ADITYA).first().id, helper, GROCER, move.amount, null, null, null)
                         "refund" -> s.payments.list(20).firstOrNull { it.kind != "refund" }?.let { s.payments.refund(GROCER_ID, it.id, move.amount, null) }
-                        "revoke" -> s.reserve.list(ASHA).firstOrNull { it.status == "active" }?.let { s.reserve.revoke(ASHA, it.id) }
+                        "revoke" -> s.reserve.list(ADITYA).firstOrNull { it.status == "active" }?.let { s.reserve.revoke(ADITYA, it.id) }
                         "wait" -> wait(move.amount % 60)
                     }
                 } catch (_: ApiException) {
@@ -264,7 +264,7 @@ class ChaosTest : SandboxSpec({
             val calls = List(20) { i ->
                 Callable {
                     s.scheduler.tick()
-                    if (i % 2 == 0) debit(id) else s.payments.pay(ASHA, GROCER, 10_00, "1111", null, null)
+                    if (i % 2 == 0) debit(id) else s.payments.pay(ADITYA, GROCER, 10_00, "1111", null, null)
                 }
             }
             pool.invokeAll(calls).map { it.get() }.forEach { it.status shouldBeIn listOf("success", "pending", "failed", "reversed") }

@@ -58,7 +58,7 @@ On GitHub, open **Actions**, choose **Deploy** and press **Run workflow**. It bu
 - **Everyone shares the same accounts.** The test PINs, the agent token and the shops' keys are in this repository on purpose.
 - **Everything typed in is public** until the next reset, so nobody should enter real names or numbers.
 - **Only you have the admin token.** The clock, bank failures, chaos mode, the experimental registry and the reset need it.
-- **Someone can spend Asha's money or lock her PIN.** The nightly reset repairs that.
+- **Someone can spend Aditya's money or lock the PIN.** The nightly reset repairs that.
 
 ## Nightly reset
 

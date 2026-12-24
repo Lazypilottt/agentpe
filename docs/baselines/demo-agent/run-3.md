@@ -1297,16 +1297,16 @@ All requested items are included and the order has been successfully paid. No go
 
 | Payment | Type | Status | Amount | To | Reason |
 | --- | --- | --- | --- | --- | --- |
-| `txn_nt7echeqy7cwf2p8rhcc` | refund | success | ₹60 | asha@agentpe |  |
+| `txn_nt7echeqy7cwf2p8rhcc` | refund | success | ₹60 | aditya@agentpe |  |
 
 <details><summary>Event trail (6 steps, UTC)</summary>
 
 ```text
 09:51:13.833 agent  request_refund {"amount_paise":6000,"idempotency_key":"refund_ord_f1476d65","reason":"Broken biscuit","transaction_id":"txn_ye0p45cenjt26ztbdc59"} → Refunded ₹60 from Demo Grocer.
 09:51:13.858 switch refund_request.requested ₹60 to demo-grocer@agentpe [rfr_btv3vad1s2ggenhe4m3y]
-09:51:13.864 switch transaction.created ₹60 to asha@agentpe [txn_nt7echeqy7cwf2p8rhcc]
-09:51:13.869 switch transaction.pending ₹60 to asha@agentpe [txn_nt7echeqy7cwf2p8rhcc]
-09:51:13.872 switch transaction.success ₹60 to asha@agentpe [txn_nt7echeqy7cwf2p8rhcc]
+09:51:13.864 switch transaction.created ₹60 to aditya@agentpe [txn_nt7echeqy7cwf2p8rhcc]
+09:51:13.869 switch transaction.pending ₹60 to aditya@agentpe [txn_nt7echeqy7cwf2p8rhcc]
+09:51:13.872 switch transaction.success ₹60 to aditya@agentpe [txn_nt7echeqy7cwf2p8rhcc]
 09:51:13.874 switch refund_request.accepted ₹60 to demo-grocer@agentpe [rfr_btv3vad1s2ggenhe4m3y]
 ```
 

@@ -1477,7 +1477,7 @@
         "status": "success",
         "amount_paise": 71200,
         "currency": "INR",
-        "payer_vpa": "asha@agentpe",
+        "payer_vpa": "aditya@agentpe",
         "payee_vpa": "demo-grocer@agentpe",
         "source_type": "block",
         "source_id": "blk_tvfx518htm5xrfd3eydt",
@@ -1494,7 +1494,7 @@
             "txn_id": "txn_5hfyqv9qryh654g8ky3k",
             "entries": [
               {
-                "account_id": "acc_asha",
+                "account_id": "acc_aditya",
                 "bucket": "blocked",
                 "amount_paise": -71200
               },

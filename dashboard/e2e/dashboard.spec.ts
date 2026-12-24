@@ -14,9 +14,9 @@ test('a payment appears live with its timeline and ledger entries', async ({ pag
   await expect(page.getByText('No payments yet.')).toBeVisible();
   await expect(page.getByText('Live', { exact: true })).toBeVisible();
 
-  const asha = await sandbox.signedIn('asha', '1111');
+  const aditya = await sandbox.signedIn('aditya', '1111');
   const body = { payee_vpa: 'demo-grocer@agentpe', amount_paise: 123_450, pin: '1111' };
-  await asha.pay('/upi/ReqPay', body);
+  await aditya.pay('/upi/ReqPay', body);
 
   const row = page.getByRole('row', { name: /demo-grocer/ });
   await expect(row).toContainText('₹1,234.50');
@@ -25,16 +25,16 @@ test('a payment appears live with its timeline and ledger entries', async ({ pag
   const details = page.getByRole('complementary');
   await expect(details.getByRole('listitem')).toHaveCount(3);
   await expect(details).toContainText('The payee was paid');
-  await expect(details).toContainText('acc_asha');
+  await expect(details).toContainText('acc_aditya');
 
   await page.getByRole('link', { name: 'Ledger' }).click();
   await expect(page.getByText(/The ledger balances/)).toBeVisible();
 });
 
 test('a refused payment links to the rule that stopped it', async ({ page }) => {
-  const asha = await sandbox.signedIn('asha', '1111');
+  const aditya = await sandbox.signedIn('aditya', '1111');
   const body = { payee_vpa: 'demo-grocer@agentpe', amount_paise: 1_00_000_01, pin: '1111' };
-  const { transaction } = await asha.pay('/upi/ReqPay', body);
+  const { transaction } = await aditya.pay('/upi/ReqPay', body);
   await page.goto(`/?txn=${transaction!.id}`);
   await page.getByRole('link', { name: 'upi.per_txn_cap' }).click();
   await expect(page.locator('[id="upi.per_txn_cap"]')).toBeInViewport();
@@ -72,9 +72,9 @@ test('an injected fault shows on the timeline of its payment', async ({ page }) 
     response_delay_ms: 0,
     schedule: [{ payment: 1, fault: 'late_success', lasts_seconds: 60 }],
   });
-  const asha = await sandbox.signedIn('asha', '1111');
+  const aditya = await sandbox.signedIn('aditya', '1111');
   const body = { payee_vpa: 'demo-grocer@agentpe', amount_paise: 100_00, pin: '1111' };
-  const { transaction } = await asha.pay('/upi/ReqPay', body);
+  const { transaction } = await aditya.pay('/upi/ReqPay', body);
   await page.goto(`/?txn=${transaction!.id}`);
   const steps = page.getByRole('complementary').getByRole('listitem');
   await expect(steps.nth(2)).toContainText('Injected fault: The answer was held back');

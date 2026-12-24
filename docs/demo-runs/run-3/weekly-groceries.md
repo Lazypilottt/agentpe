@@ -37,7 +37,7 @@ All items are within the ₹2,000 budget, no sugar drinks were added, and the or
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_989ybefb7etr36s71ab6 | reserve_debit.debit | acc_asha (blocked) | -₹319 |
+| txn_989ybefb7etr36s71ab6 | reserve_debit.debit | acc_aditya (blocked) | -₹319 |
 | txn_989ybefb7etr36s71ab6 | reserve_debit.debit | acc_suspense (available) | ₹319 |
 | txn_989ybefb7etr36s71ab6 | reserve_debit.credit | acc_demo-grocer (available) | ₹319 |
 | txn_989ybefb7etr36s71ab6 | reserve_debit.credit | acc_suspense (available) | -₹319 |

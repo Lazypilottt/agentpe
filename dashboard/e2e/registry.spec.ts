@@ -1,7 +1,7 @@
 import { EXPERIMENTAL_NOTICE, type Transaction } from '@agentpe/client';
 import { expect, sandbox, signIn, test } from './sandbox.ts';
 
-const HELPER = 'agt_asha-helper';
+const HELPER = 'agt_aditya-helper';
 
 test('the agent registry is off until someone turns it on, and then every screen says so', async ({
   page,
@@ -16,7 +16,7 @@ test('the agent registry is off until someone turns it on, and then every screen
     await page.goto(path);
     await expect(banner).toContainText(EXPERIMENTAL_NOTICE);
   }
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   await expect(banner).toContainText(EXPERIMENTAL_NOTICE);
   // Another tab turned it off. The screens follow by themselves.
   await sandbox.admin.put('/sim/flags', { agent_registry: false });
@@ -29,9 +29,9 @@ test('register an agent, bind it with limits, watch it pay, then stop it', async
   await page.goto('/registry');
   await expect(page.getByText('No agent is registered.')).toBeVisible();
   await page.getByRole('button', { name: 'Register as its payment app' }).click();
-  await expect(page.getByRole('row', { name: /Asha's helper/ })).toContainText('Active');
+  await expect(page.getByRole('row', { name: /Aditya's helper/ })).toContainText('Active');
 
-  await signIn(page, 'asha', '1111');
+  await signIn(page, 'aditya', '1111');
   const agents = page.getByRole('region', { name: 'Registered agents' });
   await agents.getByText('Let a registered agent pay').click();
   await agents.getByLabel('Most for one payment').fill('500');

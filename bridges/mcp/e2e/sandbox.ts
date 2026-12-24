@@ -29,7 +29,7 @@ export function setUp() {
 /** Calls a tool and returns its data. `$text` is what the agent reads. */
 type Call = (name: string, args?: Record<string, unknown>) => Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export async function connect(token = 'agent_sandbox_asha') {
+export async function connect(token = 'agent_sandbox_aditya') {
   const client = new Client({ name: 'test-agent', version: '1' });
   const headers = { Authorization: `Bearer ${token}` };
   await client.connect(

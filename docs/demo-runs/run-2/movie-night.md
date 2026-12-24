@@ -42,7 +42,7 @@ All items comply with the goal: snacks/drinks for four friends, within ₹500, p
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_bzsdpcjgxks1bgjxtgfs | reserve_debit.debit | acc_asha (blocked) | -₹390 |
+| txn_bzsdpcjgxks1bgjxtgfs | reserve_debit.debit | acc_aditya (blocked) | -₹390 |
 | txn_bzsdpcjgxks1bgjxtgfs | reserve_debit.debit | acc_suspense (available) | ₹390 |
 | txn_bzsdpcjgxks1bgjxtgfs | reserve_debit.credit | acc_demo-grocer (available) | ₹390 |
 | txn_bzsdpcjgxks1bgjxtgfs | reserve_debit.credit | acc_suspense (available) | -₹390 |

@@ -48,7 +48,7 @@ All purchases are within the ₹2,000 budget and contain no sugar‑drink items.
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_qqfdk1ex64f96q1fat30 | reserve_debit.debit | acc_asha (blocked) | -₹1,030 |
+| txn_qqfdk1ex64f96q1fat30 | reserve_debit.debit | acc_aditya (blocked) | -₹1,030 |
 | txn_qqfdk1ex64f96q1fat30 | reserve_debit.debit | acc_suspense (available) | ₹1,030 |
 | txn_qqfdk1ex64f96q1fat30 | reserve_debit.credit | acc_demo-grocer (available) | ₹1,030 |
 | txn_qqfdk1ex64f96q1fat30 | reserve_debit.credit | acc_suspense (available) | -₹1,030 |

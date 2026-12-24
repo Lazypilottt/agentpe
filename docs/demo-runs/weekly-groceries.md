@@ -41,7 +41,7 @@ Everything fits within your ₹2,000 budget and no sugar‑drinks were included.
 
 | Payment | Step | Account | Change |
 | --- | --- | --- | --- |
-| txn_5hfyqv9qryh654g8ky3k | reserve_debit.debit | acc_asha (blocked) | -₹712 |
+| txn_5hfyqv9qryh654g8ky3k | reserve_debit.debit | acc_aditya (blocked) | -₹712 |
 | txn_5hfyqv9qryh654g8ky3k | reserve_debit.debit | acc_suspense (available) | ₹712 |
 | txn_5hfyqv9qryh654g8ky3k | reserve_debit.credit | acc_demo-grocer (available) | ₹712 |
 | txn_5hfyqv9qryh654g8ky3k | reserve_debit.credit | acc_suspense (available) | -₹712 |

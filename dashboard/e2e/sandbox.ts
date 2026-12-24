@@ -5,8 +5,8 @@ const open = new SwitchClient({ baseUrl: 'http://localhost:8090' });
 
 export const sandbox = {
   admin: open.as('sandbox-admin'),
-  /** Asha's demo agent. */
-  agent: open.as('agent_sandbox_asha'),
+  /** Aditya's demo agent. */
+  agent: open.as('agent_sandbox_aditya'),
   grocer: open.as('mk_sandbox_demo_grocer'),
   async signedIn(name: string, pin: string) {
     const body = { vpa: `${name}@agentpe`, pin };

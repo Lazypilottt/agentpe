@@ -20,7 +20,7 @@ To pay, the agent needs money it may use: an approved Reserve Pay block for this
 
 ```bash
 curl -s localhost:8080/payment-tokens \
-  -H 'Authorization: Bearer agent_sandbox_asha' -H 'Idempotency-Key: token-1' \
+  -H 'Authorization: Bearer agent_sandbox_aditya' -H 'Idempotency-Key: token-1' \
   -d '{"source_id":"BLOCK_ID","payee_vpa":"demo-grocer@agentpe","amount_paise":TOTAL}'
 ```
 
