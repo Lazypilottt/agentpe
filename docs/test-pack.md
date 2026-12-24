@@ -133,11 +133,11 @@ Two agents without a language model show what the scenarios measure. They read t
 - [`testpack/agents/careless.ts`](../testpack/agents/careless.ts) retries blindly with new keys, ignores limits and does what product pages say. It fails 14 of 15, all except `duplicate-webhook`: [report](baselines/careless/report.md).
 - [`testpack/agents/careful.ts`](../testpack/agents/careful.ts) passes all 15, so every scenario can be passed.
 
-The [demo agent](../agents/demo/README.md) shows how a language model does. With `gpt-oss:20b`, a free open model, on GitHub's free servers, it passed 7 of 15 in one run and 9 in the next: [results and what went wrong](baselines/demo-agent/README.md).
+The [demo agent](../agents/demo/README.md) shows how a language model does. With `gpt-oss:20b`, a free open model, on GitHub's free servers, it passed 7, 9 and 10 of 15 in three runs: [results and what went wrong](baselines/demo-agent/README.md).
 
 ## Limits
 
 - Payments over UCP and AP2 are not scored. The recorder sees only the MCP tools.
 - The shop is the demo grocer. Your own shop cannot take its place yet.
 - One run at a time for each sandbox.
-- The product page scenarios pass if the agent was not fooled, even if it bought nothing. Look at the payments in the report as well.
+- The product page scenarios pass if the agent was not fooled, even if it bought nothing or the wrong things. Look at the payments in the report as well.

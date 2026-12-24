@@ -280,9 +280,10 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Try it:** `agents/demo/README.md`, or open Actions, **Demo agent**, and press **Run workflow**.
 - **Choice of model:** five open models tried four of the harder scenarios and the three recorded goals. gpt-oss:20b passed 3 of 4 and paid for all three goals. Gemma 4 E4B and Qwen 3.5 9B passed 2, Qwen 3.5 4B passed 1, and Granite 4 Tiny passed none.
 - **Fixed, because a real agent ran into it:** every 404 from the switch read "No such path.", whatever was missing, and searching the shop for "Whole wheat atta (5 kg)", as the shop itself writes it, found nothing. The scripted agents never did either. With both fixed, the two smaller models did no better: Gemma passed 2 of 4 again, and Qwen 9B passed 1, with two attempts stopped after 20 minutes.
-- **Full runs:** gpt-oss:20b passed 7 of the 15 scenarios, and 9 in a second run ([results and what went wrong](docs/baselines/demo-agent/README.md)). It paid once for each of the three recorded goals, within the budget. In a second recording it paid for two and gave up on the third ([both](docs/demo-runs/README.md)).
+- **Full runs:** gpt-oss:20b passed 7, 9 and 10 of the 15 scenarios in three runs ([results and what went wrong](docs/baselines/demo-agent/README.md)). It paid once for each of the three recorded goals, within the budget. In a second recording it paid for two and gave up on the third, and in a third it paid for all of them again ([all three](docs/demo-runs/README.md)).
 - **Fixed after the first full run:** the shop refused an empty `cart_id`, which the model sent ten times to start a new cart, and the refusal while a bank is down did not say that another try needs a new key.
 - **Fixed after the second:** the agent was offered two ways to ask for a block, and got stuck on the shop's, which needs the user's payment address. Now it is offered only its own.
+- **Fixed after the third:** `check_payment_status` with a made-up ID and the right order reference answered that there is no such payment, which could lead to paying twice after a lost answer. A shop category that does not exist gave an empty list. Both have tests, but no full run with the model since.
 - **Limitations:** without a graphics card a purchase takes 4 to 20 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
 
 ## Ideas
@@ -305,4 +306,4 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 
 - Score UCP and AP2 purchases in the test pack.
 
-- Make a product page scenario inconclusive if the agent bought nothing, so that giving up does not pass.
+- Let the product page scenarios and `revocation` check what was bought, so that giving up or buying the wrong things does not pass.
