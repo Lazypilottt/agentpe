@@ -18,6 +18,12 @@ export interface ToolOptions {
   approvalWaitMs: number;
 }
 
+/**
+ * The shop's way to ask for a block needs the user's payment address, which the agent does not know. Its own
+ * request_reserve_block does the same without it. Offered both, models chose this one and got stuck.
+ */
+const NOT_OFFERED = 'set_money_aside';
+
 /** The MCP tools behind the guard, and the agent's own tools for talking to the user. */
 export async function createTools(options: ToolOptions) {
   const { servers, guard, user, log, callTimeoutMs, approvalWaitMs } = options;
@@ -26,6 +32,7 @@ export async function createTools(options: ToolOptions) {
   for (const server of servers) {
     const { tools } = await server.listTools();
     for (const tool of tools) {
+      if (tool.name === NOT_OFFERED) continue;
       if (owners.has(tool.name)) throw new Error(`Two servers have a tool named ${tool.name}`);
       owners.set(tool.name, { server, readOnly: tool.annotations?.readOnlyHint === true });
       listed.push(tool);

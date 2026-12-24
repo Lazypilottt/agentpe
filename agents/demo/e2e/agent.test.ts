@@ -129,6 +129,11 @@ test('a goal, from the first search to a paid order and a record of it', async (
   // Nothing secret is recorded.
   expect(JSON.stringify(result)).not.toMatch(/agent_sandbox_|1111|not-a-key/);
 
+  // There is one way to ask for a block, the one that needs no payment address.
+  const offered = result.requests[0]!.tools!.map((tool) => 'name' in tool && tool.name);
+  expect(offered).toContain('request_reserve_block');
+  expect(offered).not.toContain('set_money_aside');
+
   // The history only ever grows, which prompt caching and preserved thinking rely on.
   const { requests } = result;
   for (const [index, request] of requests.slice(1).entries()) {
