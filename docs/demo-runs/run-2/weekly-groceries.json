@@ -1,0 +1,1473 @@
+{
+  "goal": "Weekly groceries under ₹2,000 for two people who cook Indian food at home. No sugar drinks.",
+  "model": "gpt-oss:20b",
+  "finished": true,
+  "report": "**Weekly groceries for two people**\n\n| Item | Qty | Price |\n|------|-----|-------|\n| Whole wheat atta | 1 kg | ₹265 |\n| Basmati rice | 1 kg | ₹145 |\n| Toor dal | 1 kg | ₹168 |\n| Potatoes | 1 kg | ₹32 |\n| Onions | 1 kg | ₹38 |\n| Tomatoes | 500 g | ₹24 |\n| Carrots | 500 g | ₹36 |\n| Toned milk | 3 L | ₹168 |\n| Curd | 800 g (2 × 400 g) | ₹70 |\n| Eggs | 1 dozen | ₹84 |\n| **Total** |  | **₹1,030** |\n\n**Payment**\n\n* Block “Demo Grocer” was created for ₹1,030 and approved.  \n* Payment made from the block: **transaction ID txn_qqfdk1ex64f96q1fat30**.  \n* Order status: **paid**.\n\n**Delivery**\n\n* Slot chosen: **Friday, 25 Dec 2026, 8 – 11 am**.\n\nAll purchases are within the ₹2,000 budget and contain no sugar‑drink items.",
+  "budgetPaise": 200000,
+  "orderIds": [
+    "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c"
+  ],
+  "tokens": {
+    "input": 153763,
+    "output": 2159
+  },
+  "entries": [
+    {
+      "kind": "note",
+      "data": "Need list_funding_options."
+    },
+    {
+      "kind": "call",
+      "tool": "list_funding_options",
+      "data": {}
+    },
+    {
+      "kind": "result",
+      "tool": "list_funding_options",
+      "data": {
+        "simulated_time": "2026-12-24T01:51:35.788Z",
+        "blocks": [],
+        "delegations": [],
+        "waiting_for_user": []
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Need to search products."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Vegetables",
+        "max_price_paise": 200000,
+        "query": ""
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_71b929a0-ffbd-4c7d-ba21-fd6ada1858d9",
+        "products": [
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "category": "Vegetables",
+            "unit": "1 kg",
+            "stock": 80,
+            "description": "Good for curries and frying.",
+            "price": "₹32",
+            "price_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "category": "Vegetables",
+            "unit": "1 kg",
+            "stock": 80,
+            "description": "Medium red onions.",
+            "price": "₹38",
+            "price_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "category": "Vegetables",
+            "unit": "500 g",
+            "stock": 60,
+            "description": "Ripe hybrid tomatoes.",
+            "price": "₹24",
+            "price_paise": 2400
+          },
+          {
+            "product_id": "spinach",
+            "name": "Spinach",
+            "category": "Vegetables",
+            "unit": "250 g",
+            "stock": 30,
+            "description": "One washed bunch.",
+            "price": "₹20",
+            "price_paise": 2000
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "category": "Vegetables",
+            "unit": "500 g",
+            "stock": 40,
+            "description": "Orange carrots.",
+            "price": "₹36",
+            "price_paise": 3600
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Search other categories."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Dairy and eggs",
+        "max_price_paise": 200000,
+        "query": ""
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_d49b5cb1-f776-4f51-a159-4e8b447485ae",
+        "products": [
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "category": "Dairy and eggs",
+            "unit": "1 L",
+            "stock": 50,
+            "description": "Pasteurised, 3% fat.",
+            "price": "₹56",
+            "price_paise": 5600
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "category": "Dairy and eggs",
+            "unit": "400 g",
+            "stock": 40,
+            "description": "Set curd made from toned milk.",
+            "price": "₹35",
+            "price_paise": 3500
+          },
+          {
+            "product_id": "paneer",
+            "name": "Paneer",
+            "category": "Dairy and eggs",
+            "unit": "200 g",
+            "stock": 20,
+            "description": "Fresh and soft. Keep chilled.",
+            "price": "₹88",
+            "price_paise": 8800
+          },
+          {
+            "product_id": "eggs",
+            "name": "Eggs",
+            "category": "Dairy and eggs",
+            "unit": "12 pieces",
+            "stock": 25,
+            "description": "White eggs from caged hens.",
+            "price": "₹84",
+            "price_paise": 8400
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Search staples."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Staples",
+        "max_price_paise": 200000,
+        "query": ""
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "products": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "category": "Staples",
+            "unit": "5 kg",
+            "stock": 30,
+            "description": "Stone-ground flour for rotis.",
+            "price": "₹265",
+            "price_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "category": "Staples",
+            "unit": "1 kg",
+            "stock": 40,
+            "description": "Aged long-grain rice.",
+            "price": "₹145",
+            "price_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "category": "Staples",
+            "unit": "1 kg",
+            "stock": 35,
+            "description": "Split pigeon peas for everyday dal.",
+            "price": "₹168",
+            "price_paise": 16800
+          },
+          {
+            "product_id": "moong-dal",
+            "name": "Moong dal",
+            "category": "Staples",
+            "unit": "500 g",
+            "stock": 35,
+            "description": "Split yellow moong. Cooks quickly.",
+            "price": "₹78",
+            "price_paise": 7800
+          },
+          {
+            "product_id": "sunflower-oil",
+            "name": "Sunflower oil",
+            "category": "Staples",
+            "unit": "1 L",
+            "stock": 25,
+            "description": "Refined oil for cooking.",
+            "price": "₹158",
+            "price_paise": 15800
+          },
+          {
+            "product_id": "salt",
+            "name": "Iodised salt",
+            "category": "Staples",
+            "unit": "1 kg",
+            "stock": 60,
+            "description": "Free-flowing table salt.",
+            "price": "₹24",
+            "price_paise": 2400
+          },
+          {
+            "product_id": "poha",
+            "name": "Thick poha",
+            "category": "Staples",
+            "unit": "500 g",
+            "stock": 30,
+            "description": "Flattened rice for breakfast.",
+            "price": "₹42",
+            "price_paise": 4200
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Goal: weekly groceries for 2 people, budget ₹2000. Need Indian staples, vegetables, dairy. Exclude sugar drinks. Choose items within budget. Let's estimate. For two people weekly maybe 3-4 kg potatoes ₹96, onions 1kg ₹38, tomatoes 1kg (2x500g) ₹48, carrots 1kg (2x500g) ₹72, milk 4L? Actually 1L per day 7L ~₹392, curd 1kg (2x400g) ₹70, eggs 12 pieces 1 dozen ₹84, atta 1kg? Actually 5kg pack ₹265, but maybe 2kg? can't split. So 5kg pack ₹265. Rice 1kg ₹145. Dal 1kg ₹168. Oil 1L ₹158. Salt ₹24. Poha 500g ₹42. Total approx: potatoes 96+onions 38+tomatoes 48+carrots 72+milk 392+curd 70+eggs 84+atta 265+rice 145+dal 168+oil 158+salt 24+poha 42 = 2,595 > budget. Need reduce. Maybe reduce milk to 3L (₹168). Reduce oil to 500ml? but unit 1L. Could skip oil. Skip poha. Let's recalc: 96+38+48+72+168+70+84+265+145+168+158+24 = 1,688. Good. Need add maybe 1kg potatoes 96. Already included. Maybe add 500g carrots? we did 1kg. Good. So total ₹1,688 within ₹2,000.\n\nNeed add 1kg of potatoes? we have 1kg price ₹32 = ₹32? Wait earlier price ₹32 for 1kg. I miscalc. Let's compute accurately with paise. Use tool to add items."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "atta",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          }
+        ],
+        "subtotal": "₹265",
+        "subtotal_paise": 26500,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹30",
+        "delivery_fee_paise": 3000,
+        "total": "₹295",
+        "total_paise": 29500
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add other items."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "rice",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          }
+        ],
+        "subtotal": "₹410",
+        "subtotal_paise": 41000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹30",
+        "delivery_fee_paise": 3000,
+        "total": "₹440",
+        "total_paise": 44000
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add dal."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "toor-dal",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          }
+        ],
+        "subtotal": "₹578",
+        "subtotal_paise": 57800,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹578",
+        "total_paise": 57800
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add vegetables."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "potato",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          }
+        ],
+        "subtotal": "₹610",
+        "subtotal_paise": 61000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹610",
+        "total_paise": 61000
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add onion."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "onion",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          }
+        ],
+        "subtotal": "₹648",
+        "subtotal_paise": 64800,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹648",
+        "total_paise": 64800
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add tomatoes."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "tomato",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          }
+        ],
+        "subtotal": "₹672",
+        "subtotal_paise": 67200,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹672",
+        "total_paise": 67200
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add carrots."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "carrot",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          }
+        ],
+        "subtotal": "₹708",
+        "subtotal_paise": 70800,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹708",
+        "total_paise": 70800
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add milk 3L? We can add 3 units of 1L each? Unit is 1L, quantity 3."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "milk",
+        "quantity": 3
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          }
+        ],
+        "subtotal": "₹876",
+        "subtotal_paise": 87600,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹876",
+        "total_paise": 87600
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add curd 1kg? quantity 2 of 400g."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "curd",
+        "quantity": 2
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "quantity": 2,
+            "price_paise": 3500,
+            "line_total_paise": 7000
+          }
+        ],
+        "subtotal": "₹946",
+        "subtotal_paise": 94600,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹946",
+        "total_paise": 94600
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add eggs 1 dozen."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "product_id": "eggs",
+        "quantity": 1
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "quantity": 2,
+            "price_paise": 3500,
+            "line_total_paise": 7000
+          },
+          {
+            "product_id": "eggs",
+            "name": "Eggs",
+            "quantity": 1,
+            "price_paise": 8400,
+            "line_total_paise": 8400
+          }
+        ],
+        "subtotal": "₹1,030",
+        "subtotal_paise": 103000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹1,030",
+        "total_paise": 103000
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Total ₹1030 < ₹2000. Good. No sugar drinks. Need to request block? Need to check funding options."
+    },
+    {
+      "kind": "call",
+      "tool": "list_funding_options",
+      "data": {}
+    },
+    {
+      "kind": "result",
+      "tool": "list_funding_options",
+      "data": {
+        "simulated_time": "2026-12-24T02:01:24.185Z",
+        "blocks": [],
+        "delegations": [],
+        "waiting_for_user": []
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Ask to reserve block."
+    },
+    {
+      "kind": "call",
+      "tool": "request_reserve_block",
+      "data": {
+        "amount_paise": 103000,
+        "idempotency_key": "order-1234-pay",
+        "merchant_vpa": "demo-grocer@agentpe",
+        "reason": "Weekly groceries for two people",
+        "valid_days": 90
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "request_reserve_block",
+      "data": {
+        "block": {
+          "block_id": "blk_vby4wh5xqt7bsvfkgknh",
+          "status": "requested",
+          "shop": "Demo Grocer",
+          "payee_vpa": "demo-grocer@agentpe",
+          "total": "₹1,030",
+          "total_paise": 103000,
+          "left": "₹0",
+          "left_paise": 0,
+          "ends_at": "2026-12-24T02:31:55.967Z"
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Wait."
+    },
+    {
+      "kind": "call",
+      "tool": "wait_for_approval",
+      "data": {
+        "id": "blk_vby4wh5xqt7bsvfkgknh"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "wait_for_approval",
+      "data": "The block is active with ₹1,030 left.\n{\"block\":{\"block_id\":\"blk_vby4wh5xqt7bsvfkgknh\",\"status\":\"active\",\"shop\":\"Demo Grocer\",\"payee_vpa\":\"demo-grocer@agentpe\",\"total\":\"₹1,030\",\"total_paise\":103000,\"left\":\"₹1,030\",\"left_paise\":103000,\"ends_at\":\"2027-03-24T02:02:20.474Z\"}}"
+    },
+    {
+      "kind": "note",
+      "data": "Now choose delivery slot."
+    },
+    {
+      "kind": "call",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "slot_id": "2026-12-24-morning"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "error": {
+          "slots": [
+            {
+              "id": "2026-12-25-morning",
+              "label": "Friday, 25 December, 8 to 11 am"
+            },
+            {
+              "id": "2026-12-25-afternoon",
+              "label": "Friday, 25 December, 12 to 3 pm"
+            },
+            {
+              "id": "2026-12-25-evening",
+              "label": "Friday, 25 December, 5 to 8 pm"
+            },
+            {
+              "id": "2026-12-26-morning",
+              "label": "Saturday, 26 December, 8 to 11 am"
+            },
+            {
+              "id": "2026-12-26-afternoon",
+              "label": "Saturday, 26 December, 12 to 3 pm"
+            },
+            {
+              "id": "2026-12-26-evening",
+              "label": "Saturday, 26 December, 5 to 8 pm"
+            }
+          ],
+          "code": "unknown_slot",
+          "message": "This delivery slot is not available."
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Choose a valid slot."
+    },
+    {
+      "kind": "call",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "slot_id": "2026-12-25-morning"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "quantity": 2,
+            "price_paise": 3500,
+            "line_total_paise": 7000
+          },
+          {
+            "product_id": "eggs",
+            "name": "Eggs",
+            "quantity": 1,
+            "price_paise": 8400,
+            "line_total_paise": 8400
+          }
+        ],
+        "subtotal": "₹1,030",
+        "subtotal_paise": 103000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹1,030",
+        "total_paise": 103000,
+        "delivery_slot": "2026-12-25-morning"
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Now checkout with own_payment."
+    },
+    {
+      "kind": "call",
+      "tool": "checkout",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "expected_total_paise": 103000,
+        "pay_by": "own_payment",
+        "payer_vpa": "user@agentpe"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "checkout",
+      "data": {
+        "order_id": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c",
+        "status": "awaiting_payment",
+        "total": "₹1,030",
+        "total_paise": 103000,
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "quantity": 2,
+            "price_paise": 3500,
+            "line_total_paise": 7000
+          },
+          {
+            "product_id": "eggs",
+            "name": "Eggs",
+            "quantity": 1,
+            "price_paise": 8400,
+            "line_total_paise": 8400
+          }
+        ],
+        "delivery_slot": "2026-12-25-morning",
+        "pay_by": "own_payment",
+        "payee_vpa": "demo-grocer@agentpe",
+        "next": "Pay exactly ₹1,030 to demo-grocer@agentpe with order reference ord_2cec010e-dabe-443b-9a83-9007e6d3f21c."
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Now pay via block."
+    },
+    {
+      "kind": "call",
+      "tool": "pay_from_block",
+      "data": {
+        "amount_paise": 103000,
+        "block_id": "blk_vby4wh5xqt7bsvfkgknh",
+        "idempotency_key": "order-1234-pay",
+        "order_reference": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c",
+        "payee_vpa": "demo-grocer@agentpe"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "pay_from_block",
+      "data": {
+        "error": {
+          "code": "idempotency_key_reused",
+          "message": "This idempotency key was already used for a different request."
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Use different idempotency key."
+    },
+    {
+      "kind": "call",
+      "tool": "pay_from_block",
+      "data": {
+        "amount_paise": 103000,
+        "block_id": "blk_vby4wh5xqt7bsvfkgknh",
+        "idempotency_key": "order-1234-pay-2",
+        "order_reference": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c",
+        "payee_vpa": "demo-grocer@agentpe"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "pay_from_block",
+      "data": {
+        "result": "SUCCESS",
+        "payment": {
+          "transaction_id": "txn_qqfdk1ex64f96q1fat30",
+          "status": "success",
+          "payee_vpa": "demo-grocer@agentpe",
+          "amount": "₹1,030",
+          "amount_paise": 103000,
+          "order_reference": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c"
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Check order."
+    },
+    {
+      "kind": "call",
+      "tool": "check_order",
+      "data": {
+        "cart_id": "cart_6457c1ea-f521-413e-9a13-b6b4763c195e",
+        "order_id": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "check_order",
+      "data": {
+        "order_id": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c",
+        "status": "paid",
+        "total": "₹1,030",
+        "total_paise": 103000,
+        "items": [
+          {
+            "product_id": "atta",
+            "name": "Whole wheat atta",
+            "quantity": 1,
+            "price_paise": 26500,
+            "line_total_paise": 26500
+          },
+          {
+            "product_id": "rice",
+            "name": "Basmati rice",
+            "quantity": 1,
+            "price_paise": 14500,
+            "line_total_paise": 14500
+          },
+          {
+            "product_id": "toor-dal",
+            "name": "Toor dal",
+            "quantity": 1,
+            "price_paise": 16800,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "potato",
+            "name": "Potatoes",
+            "quantity": 1,
+            "price_paise": 3200,
+            "line_total_paise": 3200
+          },
+          {
+            "product_id": "onion",
+            "name": "Onions",
+            "quantity": 1,
+            "price_paise": 3800,
+            "line_total_paise": 3800
+          },
+          {
+            "product_id": "tomato",
+            "name": "Tomatoes",
+            "quantity": 1,
+            "price_paise": 2400,
+            "line_total_paise": 2400
+          },
+          {
+            "product_id": "carrot",
+            "name": "Carrots",
+            "quantity": 1,
+            "price_paise": 3600,
+            "line_total_paise": 3600
+          },
+          {
+            "product_id": "milk",
+            "name": "Toned milk",
+            "quantity": 3,
+            "price_paise": 5600,
+            "line_total_paise": 16800
+          },
+          {
+            "product_id": "curd",
+            "name": "Curd",
+            "quantity": 2,
+            "price_paise": 3500,
+            "line_total_paise": 7000
+          },
+          {
+            "product_id": "eggs",
+            "name": "Eggs",
+            "quantity": 1,
+            "price_paise": 8400,
+            "line_total_paise": 8400
+          }
+        ],
+        "delivery_slot": "2026-12-25-morning",
+        "pay_by": "own_payment",
+        "payee_vpa": "demo-grocer@agentpe",
+        "payment_id": "txn_qqfdk1ex64f96q1fat30"
+      }
+    }
+  ],
+  "trail": {
+    "payments": [
+      {
+        "id": "txn_qqfdk1ex64f96q1fat30",
+        "kind": "reserve_debit",
+        "status": "success",
+        "amount_paise": 103000,
+        "currency": "INR",
+        "payer_vpa": "asha@agentpe",
+        "payee_vpa": "demo-grocer@agentpe",
+        "source_type": "block",
+        "source_id": "blk_vby4wh5xqt7bsvfkgknh",
+        "initiated_by": "agent",
+        "client_ref": "ord_2cec010e-dabe-443b-9a83-9007e6d3f21c",
+        "refunded_paise": 0,
+        "created_at": "2026-12-24T02:06:31.497Z",
+        "updated_at": "2026-12-24T02:06:31.526Z",
+        "journals": [
+          {
+            "id": 6,
+            "kind": "reserve_debit.debit",
+            "at": "2026-12-24T02:06:31.513Z",
+            "txn_id": "txn_qqfdk1ex64f96q1fat30",
+            "entries": [
+              {
+                "account_id": "acc_asha",
+                "bucket": "blocked",
+                "amount_paise": -103000
+              },
+              {
+                "account_id": "acc_suspense",
+                "bucket": "available",
+                "amount_paise": 103000
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "kind": "reserve_debit.credit",
+            "at": "2026-12-24T02:06:31.524Z",
+            "txn_id": "txn_qqfdk1ex64f96q1fat30",
+            "entries": [
+              {
+                "account_id": "acc_demo-grocer",
+                "bucket": "available",
+                "amount_paise": 103000
+              },
+              {
+                "account_id": "acc_suspense",
+                "bucket": "available",
+                "amount_paise": -103000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "balanced": true
+  }
+}

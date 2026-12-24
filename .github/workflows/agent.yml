@@ -49,7 +49,11 @@ jobs:
           nohup ollama serve > ollama.log 2>&1 &
           curl -fs --retry 30 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
           ollama pull "$AGENTPE_DEMO_MODEL"
-      - run: docker compose up --build --wait
+      - name: Start the sandbox
+        # Maven Central sometimes answers "Too Many Requests" to GitHub's shared servers, so a failed build is tried again.
+        run: |
+          for pause in 60 180 300; do docker compose build && break; sleep $pause; done
+          docker compose up --build --wait
       - name: Recorded goals
         if: matrix.part == 'demo-runs'
         run: pnpm demo --record results
