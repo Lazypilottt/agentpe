@@ -243,7 +243,16 @@ export function createPaymentServer(
       annotations: reads,
     },
     async ({ id, order_reference }) => {
-      if (id) return lookUp(client, id);
+      if (id) {
+        const found = await lookUp(client, id).catch((error: unknown) => {
+          // Some models make up an ID and send it next to a good reference. "No such transaction" would then
+          // hide a payment that went through, so look the reference up instead.
+          if (order_reference && error instanceof SwitchError && error.failure.code === 'not_found')
+            return undefined;
+          throw error;
+        });
+        if (found && !(found.isError && order_reference)) return found;
+      }
       if (!order_reference) {
         return refused({ code: 'invalid_request', message: 'Give an id or an order_reference.' });
       }

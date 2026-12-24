@@ -76,6 +76,22 @@ test('search finds a product by the name and size on its page', () => {
   expect(found('Whole wheat atta (50 kg)')).toEqual([]);
 });
 
+test('a category that does not exist is refused with the ones that do', async () => {
+  const search = (input: object) => runTool(shop, cart, 'search_products', input);
+  expect(await search({ category: 'Oil', query: 'sunflower' })).toMatchObject({
+    error: {
+      code: 'unknown_category',
+      message: expect.stringContaining('Staples, Dairy and eggs'),
+    },
+  });
+  expect(await search({ category: 'staples', query: 'sunflower' })).toMatchObject({
+    products: [{ product_id: 'sunflower-oil' }],
+  });
+  expect(await search({ category: '', query: 'sunflower' })).toMatchObject({
+    products: [{ product_id: 'sunflower-oil' }],
+  });
+});
+
 test('a price that changed after the customer agreed is refused', async () => {
   shop.setPrice('atta', 400_00);
   await expect(checkout()).rejects.toMatchObject({ code: 'total_changed' });

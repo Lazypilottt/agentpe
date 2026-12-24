@@ -92,3 +92,24 @@ test('an ID cannot reach another path in the switch', async () => {
   });
   expect(path).toBe('/reserve/blocks/..%2F..%2Fupi%2FReqPay%3F/debits');
 });
+
+test('a made-up ID next to a good order reference does not hide the payment', async () => {
+  const sent = { id: 'txn_9', status: 'success', amount_paise: 100, payee_vpa: 'shop@agentpe' };
+  const mcp = await connect((request) => {
+    const { pathname, search } = new URL(request.url);
+    if (pathname === '/me/transactions') {
+      return Response.json(search === '?client_ref=order-1' ? [{ ...sent, kind: 'pay' }] : []);
+    }
+    if (pathname === '/me/approvals') return Response.json([]);
+    const error = { code: 'not_found', message: 'No such transaction.' };
+    return Response.json({ error }, { status: 404 });
+  });
+  const check = (args: object) =>
+    mcp.callTool({ name: 'check_payment_status', arguments: args as Record<string, unknown> });
+  for (const id of ['txn_', 'order-1']) {
+    expect(text(await check({ id, order_reference: 'order-1' }))).toContain(
+      'Paid ₹1 to shop@agentpe.',
+    );
+    expect((await check({ id })).isError).toBe(true);
+  }
+});

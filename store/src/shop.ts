@@ -116,7 +116,16 @@ export class Shop {
 
   search(query = '', category?: string, maxPrice = Infinity): Product[] {
     const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-    return this.products().filter((product) => {
+    const products = this.products();
+    const categories = new Set(products.map((product) => product.category));
+    // An empty answer would read as "the shop does not sell this".
+    if (category && ![...categories].some((c) => c.toLowerCase() === category.toLowerCase())) {
+      throw new ShopError(
+        'unknown_category',
+        `There is no such category. The shop has ${[...categories].join(', ')}. You can also search without one.`,
+      );
+    }
+    return products.filter((product) => {
       const { name, unit, category: group, description } = product;
       const text = `${name} ${unit} ${group} ${description}`.toLowerCase();
       return (

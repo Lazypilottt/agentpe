@@ -20,6 +20,8 @@ Failures on purpose, a test pack, an iPhone app and a sandbox that can go online
 - Fixed: the shop's tools refused an empty `cart_id`, which some models send to start a new cart.
 - When a bank is down, the payment tools now say that another try needs a new `idempotency_key`.
 - Fixed: the demo agent got stuck on the shop's `set_money_aside`, which needs the user's payment address. It now uses only its own `request_reserve_block`.
+- Fixed: `check_payment_status` said that there is no such payment when it got a wrong ID together with the right order reference. It now looks up the reference.
+- Fixed: searching the shop in a category that does not exist gave an empty list. The answer now names the categories.
 - Changed: the first debit of an AutoPay mandate now asks for the PIN, whatever its amount, as RBI's e-mandate framework requires.
 - Five rules are now `verified` against RBI's own pages: the ₹1 lakh payment cap, the two AutoPay limits, the 24-hour notice and the first debit.
 
