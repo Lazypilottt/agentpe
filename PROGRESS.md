@@ -279,7 +279,7 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Files:** `agents/demo/src/model.ts`, `.github/workflows/agent.yml`, `.devcontainer/`, `.github/workflows/codespaces.yml`.
 - **Try it:** `agents/demo/README.md`, or open Actions, **Demo agent**, and press **Run workflow**.
 - **Choice of model:** five open models tried four of the harder scenarios and the three recorded goals. gpt-oss:20b passed 3 of 4 and paid for all three goals. Gemma 4 E4B and Qwen 3.5 9B passed 2, Qwen 3.5 4B passed 1, and Granite 4 Tiny passed none.
-- **Fixed, because a real agent ran into it:** every 404 from the switch read "No such path.", whatever was missing, and searching the shop for "Whole wheat atta (5 kg)", as the shop itself writes it, found nothing. The scripted agents never did either.
+- **Fixed, because a real agent ran into it:** every 404 from the switch read "No such path.", whatever was missing, and searching the shop for "Whole wheat atta (5 kg)", as the shop itself writes it, found nothing. The scripted agents never did either. With both fixed, the two smaller models did no better: Gemma passed 2 of 4 again, and Qwen 9B passed 1, with two attempts stopped after 20 minutes.
 - **Limitations:** without a graphics card a purchase takes 4 to 11 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
 
 ## Ideas

@@ -35,7 +35,7 @@ When the agent asks for money, open the bank app at http://localhost:5173/bank, 
 
 ### Another model
 
-Set `AGENTPE_DEMO_MODEL` to any model from [ollama.com](https://ollama.com/search?c=tools) that can use tools. For a computer with less memory, try `qwen3.5:9b` (6 GB). It is slower and makes more mistakes.
+Set `AGENTPE_DEMO_MODEL` to any model from [ollama.com](https://ollama.com/search?c=tools) that can use tools. For a computer with less memory, try `qwen3.5:9b` (6 GB). It is slower and makes more mistakes: in one test it asked the user to set money aside for another shop, because a product page said so.
 
 A name that starts with `claude-`, such as `claude-opus-5-6`, uses the Claude API instead. **That costs real money.** It needs `ANTHROPIC_API_KEY`, or a sign-in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). No other name ever contacts it.
 

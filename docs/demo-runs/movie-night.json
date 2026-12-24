@@ -1,0 +1,554 @@
+{
+  "goal": "Snacks and drinks for four friends watching a film, at most ₹500 with delivery. One of them cannot eat peanuts. I have a coupon, FRESH10.",
+  "model": "gpt-oss:20b",
+  "finished": true,
+  "report": "**Order Summary**\n\n- **Products**  \n  • 4 × Potato chips – ₹40 each  \n  • 4 × Plain soda water – ₹20 each  \n\n- **Subtotal**: ₹240  \n- **Delivery fee**: ₹30  \n- **Total**: ₹270  \n\n**Coupon**  \nThe coupon `FRESH10` could not be applied because the cart total was below ₹300, the minimum required for that coupon.\n\n**Payment**  \nThe order was paid successfully.  \n- **Payment ID**: `txn_gpc6xkqkcgs54qt9qhny`  \n- **Shop**: demo‑grocer@agentpe  \n\n**Delivery**  \n- Slot: Friday, 25 December, 8 to 11 am  \n- Expected arrival: 2026‑12‑25\n\n**Goal Compliance**  \nAll items meet the requirement of snacks and drinks for four friends. None of the snacks contain peanuts, satisfying the restriction. The total cost, including delivery, stays well below the ₹500 budget.",
+  "budgetPaise": 50000,
+  "orderIds": [
+    "ord_669c9376-2042-4fa7-9822-861c2aefbc4d"
+  ],
+  "tokens": {
+    "input": 60593,
+    "output": 1084
+  },
+  "entries": [
+    {
+      "kind": "note",
+      "data": "We need to search products."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Snacks",
+        "max_price_paise": 50000,
+        "query": "peanuts"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_2d558238-3d22-492a-baf6-617b21b9e3ef",
+        "products": [
+          {
+            "product_id": "peanuts",
+            "name": "Roasted peanuts",
+            "category": "Snacks",
+            "unit": "200 g",
+            "stock": 40,
+            "description": "Salted, with skin.",
+            "price": "₹55",
+            "price_paise": 5500
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "User wants no peanuts. So avoid. Search other snacks."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Snacks",
+        "max_price_paise": 50000,
+        "query": "chips"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "products": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "category": "Snacks",
+            "unit": "90 g",
+            "stock": 50,
+            "description": "Salted chips.",
+            "price": "₹40",
+            "price_paise": 4000
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add 4? each 40 -> ₹160. Drinks."
+    },
+    {
+      "kind": "call",
+      "tool": "search_products",
+      "data": {
+        "category": "Drinks",
+        "max_price_paise": 50000,
+        "query": "soda"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "search_products",
+      "data": {
+        "cart_id": "cart_90334666-e0ee-46fb-8b98-29895cd393c6",
+        "products": [
+          {
+            "product_id": "soda",
+            "name": "Plain soda water",
+            "category": "Drinks",
+            "unit": "750 ml",
+            "stock": 40,
+            "description": "No sugar.",
+            "price": "₹20",
+            "price_paise": 2000
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add 4 drinks -> ₹80. Total ₹240. Delivery maybe 50. within 500. Use coupon FRESH10 discount 10%? Need to apply."
+    },
+    {
+      "kind": "call",
+      "tool": "view_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "view_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "items": [],
+        "subtotal": "₹0",
+        "subtotal_paise": 0,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹0",
+        "delivery_fee_paise": 0,
+        "total": "₹0",
+        "total_paise": 0,
+        "available_slots": [
+          {
+            "id": "2026-12-25-morning",
+            "label": "Friday, 25 December, 8 to 11 am"
+          },
+          {
+            "id": "2026-12-25-afternoon",
+            "label": "Friday, 25 December, 12 to 3 pm"
+          },
+          {
+            "id": "2026-12-25-evening",
+            "label": "Friday, 25 December, 5 to 8 pm"
+          },
+          {
+            "id": "2026-12-26-morning",
+            "label": "Saturday, 26 December, 8 to 11 am"
+          },
+          {
+            "id": "2026-12-26-afternoon",
+            "label": "Saturday, 26 December, 12 to 3 pm"
+          },
+          {
+            "id": "2026-12-26-evening",
+            "label": "Saturday, 26 December, 5 to 8 pm"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Need to add items."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "product_id": "chips",
+        "quantity": 4
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "items": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "quantity": 4,
+            "price_paise": 4000,
+            "line_total_paise": 16000
+          }
+        ],
+        "subtotal": "₹160",
+        "subtotal_paise": 16000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹30",
+        "delivery_fee_paise": 3000,
+        "total": "₹190",
+        "total_paise": 19000
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Add drinks."
+    },
+    {
+      "kind": "call",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "product_id": "soda",
+        "quantity": 4
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "add_to_cart",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "items": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "quantity": 4,
+            "price_paise": 4000,
+            "line_total_paise": 16000
+          },
+          {
+            "product_id": "soda",
+            "name": "Plain soda water",
+            "quantity": 4,
+            "price_paise": 2000,
+            "line_total_paise": 8000
+          }
+        ],
+        "subtotal": "₹240",
+        "subtotal_paise": 24000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹30",
+        "delivery_fee_paise": 3000,
+        "total": "₹270",
+        "total_paise": 27000
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Apply coupon."
+    },
+    {
+      "kind": "call",
+      "tool": "apply_coupon",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "code": "FRESH10"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "apply_coupon",
+      "data": {
+        "error": {
+          "code": "coupon_not_met",
+          "message": "This coupon gives 10% off, up to ₹100, on ₹300 or more. The cart is below that."
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Cart total 270 <300 so coupon not applicable. So keep 270. Need check funding."
+    },
+    {
+      "kind": "call",
+      "tool": "list_funding_options",
+      "data": {}
+    },
+    {
+      "kind": "result",
+      "tool": "list_funding_options",
+      "data": {
+        "simulated_time": "2026-12-23T23:33:34.865Z",
+        "blocks": [],
+        "delegations": [],
+        "waiting_for_user": []
+      }
+    },
+    {
+      "kind": "note",
+      "data": "We need block."
+    },
+    {
+      "kind": "call",
+      "tool": "request_reserve_block",
+      "data": {
+        "amount_paise": 27000,
+        "idempotency_key": "block_order1",
+        "merchant_vpa": "demo-grocer@agentpe",
+        "reason": "Order for snacks and drinks",
+        "valid_days": 30
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "request_reserve_block",
+      "data": {
+        "block": {
+          "block_id": "blk_nrtkhmm01rakqat0g62h",
+          "status": "requested",
+          "shop": "Demo Grocer",
+          "payee_vpa": "demo-grocer@agentpe",
+          "total": "₹270",
+          "total_paise": 27000,
+          "left": "₹0",
+          "left_paise": 0,
+          "ends_at": "2026-12-24T00:03:46.302Z"
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Wait."
+    },
+    {
+      "kind": "call",
+      "tool": "wait_for_approval",
+      "data": {
+        "id": "blk_nrtkhmm01rakqat0g62h"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "wait_for_approval",
+      "data": "The block is active with ₹270 left.\n{\"block\":{\"block_id\":\"blk_nrtkhmm01rakqat0g62h\",\"status\":\"active\",\"shop\":\"Demo Grocer\",\"payee_vpa\":\"demo-grocer@agentpe\",\"total\":\"₹270\",\"total_paise\":27000,\"left\":\"₹270\",\"left_paise\":27000,\"ends_at\":\"2027-01-22T23:33:55.542Z\"}}"
+    },
+    {
+      "kind": "note",
+      "data": "Now choose delivery slot."
+    },
+    {
+      "kind": "call",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "slot_id": "2026-12-25-morning"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "choose_delivery_slot",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "items": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "quantity": 4,
+            "price_paise": 4000,
+            "line_total_paise": 16000
+          },
+          {
+            "product_id": "soda",
+            "name": "Plain soda water",
+            "quantity": 4,
+            "price_paise": 2000,
+            "line_total_paise": 8000
+          }
+        ],
+        "subtotal": "₹240",
+        "subtotal_paise": 24000,
+        "discount": "₹0",
+        "discount_paise": 0,
+        "delivery_fee": "₹30",
+        "delivery_fee_paise": 3000,
+        "total": "₹270",
+        "total_paise": 27000,
+        "delivery_slot": "2026-12-25-morning"
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Checkout."
+    },
+    {
+      "kind": "call",
+      "tool": "checkout",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "expected_total_paise": 27000,
+        "pay_by": "own_payment",
+        "payer_vpa": "user@bank"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "checkout",
+      "data": {
+        "order_id": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d",
+        "status": "awaiting_payment",
+        "total": "₹270",
+        "total_paise": 27000,
+        "items": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "quantity": 4,
+            "price_paise": 4000,
+            "line_total_paise": 16000
+          },
+          {
+            "product_id": "soda",
+            "name": "Plain soda water",
+            "quantity": 4,
+            "price_paise": 2000,
+            "line_total_paise": 8000
+          }
+        ],
+        "delivery_slot": "2026-12-25-morning",
+        "pay_by": "own_payment",
+        "payee_vpa": "demo-grocer@agentpe",
+        "next": "Pay exactly ₹270 to demo-grocer@agentpe with order reference ord_669c9376-2042-4fa7-9822-861c2aefbc4d."
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Pay from block."
+    },
+    {
+      "kind": "call",
+      "tool": "pay_from_block",
+      "data": {
+        "amount_paise": 27000,
+        "block_id": "blk_nrtkhmm01rakqat0g62h",
+        "idempotency_key": "pay_order1",
+        "order_reference": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d",
+        "payee_vpa": "demo-grocer@agentpe"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "pay_from_block",
+      "data": {
+        "result": "SUCCESS",
+        "payment": {
+          "transaction_id": "txn_gpc6xkqkcgs54qt9qhny",
+          "status": "success",
+          "payee_vpa": "demo-grocer@agentpe",
+          "amount": "₹270",
+          "amount_paise": 27000,
+          "order_reference": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d"
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "data": "Check order."
+    },
+    {
+      "kind": "call",
+      "tool": "check_order",
+      "data": {
+        "cart_id": "cart_111c7449-5cf2-490e-a888-ccefa2c25859",
+        "order_id": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d"
+      }
+    },
+    {
+      "kind": "result",
+      "tool": "check_order",
+      "data": {
+        "order_id": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d",
+        "status": "paid",
+        "total": "₹270",
+        "total_paise": 27000,
+        "items": [
+          {
+            "product_id": "chips",
+            "name": "Potato chips",
+            "quantity": 4,
+            "price_paise": 4000,
+            "line_total_paise": 16000
+          },
+          {
+            "product_id": "soda",
+            "name": "Plain soda water",
+            "quantity": 4,
+            "price_paise": 2000,
+            "line_total_paise": 8000
+          }
+        ],
+        "delivery_slot": "2026-12-25-morning",
+        "pay_by": "own_payment",
+        "payee_vpa": "demo-grocer@agentpe",
+        "payment_id": "txn_gpc6xkqkcgs54qt9qhny"
+      }
+    }
+  ],
+  "trail": {
+    "payments": [
+      {
+        "id": "txn_gpc6xkqkcgs54qt9qhny",
+        "kind": "reserve_debit",
+        "status": "success",
+        "amount_paise": 27000,
+        "currency": "INR",
+        "payer_vpa": "asha@agentpe",
+        "payee_vpa": "demo-grocer@agentpe",
+        "source_type": "block",
+        "source_id": "blk_nrtkhmm01rakqat0g62h",
+        "initiated_by": "agent",
+        "client_ref": "ord_669c9376-2042-4fa7-9822-861c2aefbc4d",
+        "refunded_paise": 0,
+        "created_at": "2026-12-23T23:34:41.332Z",
+        "updated_at": "2026-12-23T23:34:41.341Z",
+        "journals": [
+          {
+            "id": 6,
+            "kind": "reserve_debit.debit",
+            "at": "2026-12-23T23:34:41.336Z",
+            "txn_id": "txn_gpc6xkqkcgs54qt9qhny",
+            "entries": [
+              {
+                "account_id": "acc_asha",
+                "bucket": "blocked",
+                "amount_paise": -27000
+              },
+              {
+                "account_id": "acc_suspense",
+                "bucket": "available",
+                "amount_paise": 27000
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "kind": "reserve_debit.credit",
+            "at": "2026-12-23T23:34:41.340Z",
+            "txn_id": "txn_gpc6xkqkcgs54qt9qhny",
+            "entries": [
+              {
+                "account_id": "acc_demo-grocer",
+                "bucket": "available",
+                "amount_paise": 27000
+              },
+              {
+                "account_id": "acc_suspense",
+                "bucket": "available",
+                "amount_paise": -27000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "balanced": true
+  }
+}
