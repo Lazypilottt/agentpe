@@ -22,6 +22,12 @@ An AI agent that shops has to pay, and paying is where small mistakes cost money
 | **Ledger: every movement adds up to zero**                                                                                                                               | **Rulebook: every limit with its source**                                                                                                                 |
 | [![The ledger with the entries of each movement](docs/media/ledger.png)](docs/media/ledger.png)                                                                          | [![The rulebook with values, quotes and sources](docs/media/rules.png)](docs/media/rules.png)                                                             |
 
+The bank app also comes as an iPhone app ([how to build it](ios/README.md)), here in the iPhone simulator:
+
+| The agent asks                                                                                                                    | It shops                                                                                               | Aditya stops it                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| ![iPhone screen: Aditya's helper wants to set aside ₹2,000 for Demo Grocer, with Decline and Approve](docs/media/iphone-asks.png) | ![iPhone screen: ₹10 spent and ₹1,990 left of ₹2,000, with a Stop button](docs/media/iphone-shops.png) | ![iPhone screen: the next payment failed because the user revoked the block](docs/media/iphone-stopped.png) |
+
 ## Quick start
 
 **In your browser:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Lazypilottt/agentpe) starts your own private copy. It uses your free GitHub allowance, and the first start takes about five minutes.
