@@ -98,7 +98,9 @@ struct LiveSwitchTests {
     #expect(bank.activity.first?.amount == "−₹320.50")
     #expect(bank.activity.first?.status == "Success")
     #expect(bank.asks.isEmpty)
-    #expect(await bank.stop(try #require(bank.grants.first)))
+    let grant = try #require(bank.grants.first)
+    #expect(await !bank.stop(grant, pin: "0000"))
+    #expect(await bank.stop(grant, pin: "1111"))
     #expect(bank.grants.isEmpty)
   }
 

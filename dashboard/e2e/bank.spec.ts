@@ -67,6 +67,11 @@ test('link an AI agent, then approve its payment with a signed tap', async ({ pa
     await dialog.getByRole('button', { name: 'Approve' }).click();
     await expect(allowed).toContainText(`${spent} of ₹15,000`);
   }
+
+  await allowed.getByRole('button', { name: 'Stop' }).click();
+  await page.getByRole('dialog').getByLabel('Test PIN').fill('1111');
+  await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
+  await expect(allowed).toContainText('No money is set aside');
 });
 
 test('approve and decline what a person with partial delegation asks for', async ({ page }) => {
@@ -93,6 +98,13 @@ test('approve and decline what a person with partial delegation asks for', async
   await page.getByRole('dialog').getByRole('button', { name: 'Decline' }).click();
   await expect(page.getByText('Nothing needs your approval.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Account' })).toContainText('₹49,850');
+
+  // Someone who can only ask is stopped without the PIN.
+  const allowed = page.getByRole('region', { name: 'What you have allowed' });
+  await allowed.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByRole('dialog').getByLabel('Test PIN')).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
+  await expect(allowed).toContainText('No money is set aside');
 });
 
 test('set up, pause and stop AutoPay, and see a rule explain a refusal', async ({ page }) => {

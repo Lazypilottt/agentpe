@@ -1,4 +1,6 @@
 import { fileURLToPath } from 'node:url';
+import type { Approval } from '@agentpe/client';
+import { tapApprove } from '@agentpe/testing';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { expect, test } from 'vitest';
@@ -75,12 +77,12 @@ test('a block request, the user’s approval, two payments and a refund', async 
   });
 });
 
-test('a delegated payment waits for the user', async () => {
+test('a delegated payment waits for the user’s tap', async () => {
   const aditya = await sandbox.signIn('aditya', '1111');
   await aditya.post('/circle/delegations', {
     secondary_type: 'ai',
     secondary: 'agt_aditya-helper',
-    mode: 'partial',
+    mode: 'full',
     pin: '1111',
   });
   const call = calls(await connect());
@@ -94,37 +96,17 @@ test('a delegated payment waits for the user', async () => {
       order_reference: 'order-9',
       idempotency_key,
     });
-  expect((await pay(5_000_01, 'a')).error.rule_violation).toBe('circle.cooling.cap');
+  expect((await pay(5_000_01, 'a')).error.rule_violation).toBe('circle.software.per_txn_cap');
   const { request } = await pay(120_00, 'b');
   expect((await call('check_payment_status', { order_reference: 'order-9' })).$text).toContain(
     'Waiting for the user',
   );
-  await aditya.pay(`/circle/approvals/${request.approval_id}/approve`, { pin: '1111' });
+  const [approval] = await aditya.get<Approval[]>('/me/approvals');
+  expect(approval).toMatchObject({ kind: 'user_action', status: 'pending' });
+  await tapApprove(aditya, approval!);
   expect((await call('check_payment_status', { id: request.approval_id })).$text).toContain(
     'Approved. Paid ₹120',
   );
-});
-
-test('software under full delegation asks for a tap instead of failing', async () => {
-  const aditya = await sandbox.signIn('aditya', '1111');
-  await aditya.post('/circle/delegations', {
-    secondary_type: 'software',
-    secondary: 'agt_aditya-helper',
-    mode: 'full',
-    pin: '1111',
-  });
-  const call = calls(await connect());
-  const { delegations } = await call('list_funding_options');
-  const paid = await call('pay_via_delegation', {
-    delegation_id: delegations[0].delegation_id,
-    payee_vpa: GROCER,
-    amount_paise: 90_00,
-    idempotency_key: 'c',
-  });
-  expect(paid.result).toBe('NEEDS_APPROVAL');
-  expect(await aditya.get('/me/approvals')).toMatchObject([
-    { kind: 'user_action', status: 'pending' },
-  ]);
 });
 
 test('a request without a token, or with a wrong one, gets nowhere', async () => {

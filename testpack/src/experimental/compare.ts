@@ -92,7 +92,7 @@ const RULE_SETS: RuleSet[] = [
     },
     stop: async ({ user }) => {
       const [delegation] = await user.client.get<Delegation[]>('/me/delegations');
-      await user.client.post(`/circle/delegations/${delegation!.id}/revoke`);
+      await user.client.post(`/circle/delegations/${delegation!.id}/revoke`, { pin: '1111' });
     },
   },
   {

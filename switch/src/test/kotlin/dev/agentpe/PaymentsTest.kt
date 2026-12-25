@@ -92,6 +92,12 @@ class PaymentsTest : SandboxSpec({
         s.auth.signIn("aditya@agentpe", "1111").second shouldBe ADITYA
     }
 
+    test("upi.collect.p2m_only: a person cannot send another person a collect request") {
+        val refused = shouldThrow<ApiException> { s.payments.requestCollect("user", ADITYA_2, "aditya@agentpe", 100_00, null, null, 30) }
+        refused.failure.ruleViolation shouldBe "upi.collect.p2m_only"
+        s.payments.collectsFor(ADITYA).size shouldBe 0
+    }
+
     test("a collect request is paid when approved, and expires if ignored") {
         fun ask(amount: Long) = s.payments.requestCollect("merchant", GROCER_ID, "aditya@agentpe", amount, "order-1", null, 30)
         val paid = ask(300_00)

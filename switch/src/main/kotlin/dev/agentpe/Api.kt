@@ -129,6 +129,10 @@ data class DelegationBody(
 @Serializable
 data class CirclePayBody(val payeeVpa: String, val amountPaise: Long, val userActionToken: String? = null, val clientRef: String? = null, val note: String? = null)
 
+/** The PIN is needed for a full delegation only. */
+@Serializable
+data class EndDelegationBody(val pin: String? = null)
+
 @Serializable
 data class ApproveBody(val pin: String? = null, val userActionToken: String? = null)
 
@@ -413,7 +417,7 @@ private fun Route.circleRoutes(on: Router, s: Sandbox) {
         val b = c.read<DelegationBody>()
         Reply.ok(s.circle.delegate(c.user(), b.secondaryType, b.secondary, b.mode, b.pin, b.perTxnLimitPaise, b.monthlyLimitPaise), 201)
     }
-    on.write(this, "/circle/delegations/{id}/revoke") { c -> Reply.ok(s.circle.revoke(c.user(), c.path("id"))) }
+    on.write(this, "/circle/delegations/{id}/revoke") { c -> Reply.ok(s.circle.revoke(c.user(), c.path("id"), c.read<EndDelegationBody>().pin)) }
     on.write(this, "/circle/delegations/{id}/payments") { c ->
         val b = c.read<CirclePayBody>()
         circleReply(s.circle.pay(c.path("id"), c.who!!, b.payeeVpa, b.amountPaise, b.userActionToken, b.clientRef, b.note))

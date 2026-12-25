@@ -245,6 +245,9 @@ importers:
       '@agentpe/client':
         specifier: workspace:*
         version: link:../../bridges/client
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
 
 packages:
 

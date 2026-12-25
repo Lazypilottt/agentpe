@@ -6,12 +6,13 @@ Everything that could be built and tested without your accounts or a camera is d
 
 - [x] **Push the repository to GitHub.** Done: <https://github.com/Lazypilottt/agentpe>.
 - [ ] **Push the v0.1.0 tag.** The build machine may only push branches. In a clone: `git tag -a v0.1.0 -m "v0.1.0: rulebook and simulated rails" COMMIT && git push origin v0.1.0`, where COMMIT is the one named "Task 7: Web bank app, dashboard and the v0.1 review".
-- [ ] **Check the remaining rules against NPCI's circulars.** NPCI's site refuses automated downloads, so open the documents in a browser. Six PDFs cover the 24 rules, and [`docs/rules.md`](docs/rules.md) links each rule to its document and clause. The other 3 unchecked rules are the experimental ones, which have only press reports. After a change, run `pnpm rules:docs`.
+- [x] **Check the remaining rules against NPCI's circulars.** Done from the six PDFs: 31 of the 35 rules are verified. See "Rules checked against NPCI" below.
+- [ ] **Look at one NPCI page.** Open <https://www.npci.org.in/product/upi-reserve-pay> in a browser and see whether it says that a block is created with the UPI PIN. If it does, `reserve.block.pin_at_creation` can become `verified`. No circular says it.
 - [ ] **Tag v0.2.0.** The recorded goals in [`docs/demo-runs/`](docs/demo-runs/README.md) complete the v0.2 review: `git tag -a v0.2.0 -m "v0.2.0: agents can shop and pay" COMMIT && git push origin v0.2.0`, where COMMIT is the one named "Task 12: v0.2 review".
 - [ ] **Judge the look of the iPhone app (Task 16).** CI keeps pictures of its screens: open a run under Actions, **CI**, and download `ios-screens`. The obvious flaws are fixed, so what is left is taste. To try it yourself, see `ios/README.md`.
 - [x] **Put the public sandbox online (Task 17).** Not needed: the button in the README starts a private copy in GitHub Codespaces, on the visitor's own free allowance. [`docs/hosting.md`](docs/hosting.md) still describes a shared one, which costs money.
 - [x] **Record the demo video (Task 18).** Two short ones are in the README, with a script as the agent and no voice. For a longer one with a real model and your voice, follow [`docs/demo-script.md`](docs/demo-script.md).
-- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) and [`docs/launch-posts.md`](docs/launch-posts.md) are complete. Change the words until they sound like you, and check the rules first.
+- [ ] **Finish the article and the launch posts (Task 18).** [`docs/blog-draft.md`](docs/blog-draft.md) and [`docs/launch-posts.md`](docs/launch-posts.md) are complete. Change the words until they sound like you.
 - [ ] **Tag v1.0.0.** CI is green, the iPhone app builds and the demo agent's report is in, which were the three conditions: `git tag -a v1.0.0 -m "v1.0.0"`.
 
 ## Task log
@@ -71,7 +72,7 @@ Everything that could be built and tested without your accounts or a camera is d
   - The rule can be switched off with the `explicit_user_action` flag.
   - `nimbus-jose-jwt` checks the signatures.
 - **Defaults used:** OQ-1 to OQ-6 and OQ-10.
-- **Limitation:** the circular describes software profiles under full delegation only. The simulator also allows partial delegation for them, as the roadmap asks.
+- **Limitation:** the circular describes software profiles under full delegation only. The simulator also allowed partial delegation for them, as the roadmap asks. This changed when the circulars were read: see "Rules checked against NPCI".
 
 ### Task 6. AutoPay mandates
 
@@ -212,7 +213,7 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Not run:** the app and its UI test in Xcode, because that needs a Mac. The screens were only type-checked against a stand-in for SwiftUI. See **Needs you**.
 - **Choices:**
   - No third-party code in the app. On Linux only, the tests use Apple's own `swift-crypto`, because CryptoKit does not exist there.
-  - AutoPay needs the PIN to stop, as in the web app. Blocks and delegations do not, so one tap is enough.
+  - AutoPay needs the PIN to stop, as in the web app. Blocks do not, so one tap is enough. Full delegations needed no PIN at first, and do since the circulars were read.
   - The UI test plays the agent through its own token, so it needs no language model and no key.
 - **Limitations:** allowing something new, collect requests, AutoPay approvals and bound agents are only in the web bank app. The app asks you to sign in again after it is closed.
 
@@ -285,6 +286,21 @@ Not built yet: chaos mode, the test pack, the experimental registry, the iOS app
 - **Fixed after the second:** the agent was offered two ways to ask for a block, and got stuck on the shop's, which needs the user's payment address. Now it is offered only its own.
 - **Fixed after the third:** `check_payment_status` with a made-up ID and the right order reference answered that there is no such payment, which could lead to paying twice after a lost answer. A shop category that does not exist gave an empty list. Both have tests, but no full run with the model since.
 - **Limitations:** without a graphics card a purchase takes 4 to 20 minutes. Codespaces was tested by starting the same container on a GitHub server, not by opening a codespace.
+
+### After Task 18. Rules checked against NPCI
+
+- **Built:** the six NPCI documents behind the last 24 rules (OC-200, 201, 201B, 223, 228 and the Consolidated Circular of 18 September 2026) were read in full, from copies downloaded in a browser. 23 of the 24 rules hold with the same values and are now `verified`, each with its clause and an exact quote. The five older circulars are not on the Consolidated Circular's list of withdrawn ones, so they still apply.
+- **Still not verified:** `reserve.block.pin_at_creation`. No circular names the PIN there; the notes report it from NPCI's product page. The three `registry.*` rules have only press reports behind them.
+- **Quotes corrected:** the notes had cut the quote for `reserve.block.user_revocable` short: OC-200 lets a merchant's use case decide whether a block can be revoked. The Consolidated Circular settles it, because it asks for a way to revoke without that condition. `reserve.block.release_unused` pointed to the wrong paragraphs.
+- **Source against roadmap and defaults.** The source wins, so three things changed, each with its own `verified` rule:
+  - Device, software and AI profiles can hold only full delegation (`circle.software.full_only`). The roadmap asked for partial delegation too.
+  - Ending a full delegation needs the PIN (`circle.full.lifecycle_requires_pin`). It took one tap before (OQ-8). A block still stops with one tap.
+  - People cannot send each other collect requests (`upi.collect.p2m_only`).
+- **New open question:** NPCI describes a debit from a block as started by the user's action in the merchant's app. Whether an agent acting for the user counts is not said (OQ-19).
+- **Files:** `rules/`, `docs/open-questions.md`, `docs/sources/manifest.json`, `Circle.kt`, `Payments.kt`, `Api.kt`, the web and iPhone bank apps. The PDFs themselves are not in the repository.
+- **Try it:** in the bank app, link the demo agent and press **Stop**. It asks for the PIN.
+- **Tests:** 134 in the switch, 107 unit tests, 52 end-to-end tests and the iPhone app's 24 pass.
+- **Fixed on the way:** the iPhone app's tests sometimes hung on Linux after their last check. Linux's version of Apple's networking library can lock up when a request is cancelled just as it ends. `Transport.swift` avoids that, on Linux only. 12 runs in a row then finished.
 
 ## Ideas
 

@@ -317,6 +317,9 @@ class Payments(
         val payee = partyOf(payeeType, payeeId)
         if (payer.isMerchant) badRequest("Only people can be asked to pay.")
         if (payer.accountId == payee.accountId) badRequest("The payer and payee are the same account.")
+        if (!payee.isMerchant && rules.flag("upi.collect.p2m_only")) {
+            ruleViolation("upi.collect.p2m_only", "Only merchants can send collect requests. Ask the person to pay you instead.")
+        }
         val id = Ids.new("col")
         val now = clock.now()
         Collects.insert {

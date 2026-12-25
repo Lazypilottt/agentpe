@@ -1,6 +1,5 @@
-import { signingKey } from '@agentpe/ap2';
-import type { Block, Clock, SwitchClient, Transaction } from '@agentpe/client';
-import { SignJWT, importJWK } from 'jose';
+import type { Approval, Block, Clock, SwitchClient, Transaction } from '@agentpe/client';
+import { tapApprove } from '@agentpe/testing';
 import {
   GROCER,
   STORE,
@@ -322,23 +321,6 @@ test.describe('AP2 refusals', () => {
 });
 
 test.describe('UCP rules', () => {
-  /** What the bank app signs when the customer taps "Allow". */
-  async function userAction(aditya: SwitchClient, delegation_id: string, max_amount_paise: number) {
-    const { key, publicJwk } = await signingKey();
-    const { id } = await aditya.post<{ id: string }>('/me/device-keys', {
-      x: publicJwk.x,
-      y: publicJwk.y,
-    });
-    return new SignJWT({ delegation_id, payee_vpa: GROCER.id, max_amount_paise })
-      .setProtectedHeader({ alg: 'ES256', kid: id })
-      .setSubject('usr_aditya')
-      .setAudience('agentpe-switch')
-      .setJti(crypto.randomUUID())
-      .setIssuedAt()
-      .setExpirationTime('2m')
-      .sign(await importJWK(key, 'ES256'));
-  }
-
   test('a delegation payment waits for the customer, then completes', async () => {
     const aditya = await signIn('aditya', '1111');
     const { id: source_id } = await aditya.post<{ id: string }>('/circle/delegations', {
@@ -361,9 +343,8 @@ test.describe('UCP rules', () => {
     expect(messages(waiting).map(({ code }) => code)).toContain('approval_needed');
     expect(problem(await shop('POST', `/${checkout.id}/cancel`))!.code).toBe('payment_in_progress');
 
-    const [approval] = await aditya.get<{ id: string }[]>('/me/approvals');
-    const user_action_token = await userAction(aditya, source_id, amount(checkout));
-    await aditya.pay(`/circle/approvals/${approval!.id}/approve`, { user_action_token });
+    const [approval] = await aditya.get<Approval[]>('/me/approvals');
+    await tapApprove(aditya, approval!);
     expect((await shop('GET', `/${checkout.id}`)).status).toBe('completed');
   });
 

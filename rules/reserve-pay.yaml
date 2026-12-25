@@ -7,130 +7,95 @@ rules:
     description: 'Most one block can hold.'
     value: { amount: 1000000, unit: paise }
     scope: [block]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    source_title: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 5'
     quote: 'The block created to be maximum of Rs.10,000 of block limit and up to 90 days.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-      clause: 'Issuer Banks §5'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.block.max_validity
     description: 'Longest a block can last.'
     value: { amount: 90, unit: days }
     scope: [block]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    source_title: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 5'
     quote: 'The block created to be maximum of Rs.10,000 of block limit and up to 90 days.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-      clause: 'Issuer Banks §5'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.block.one_active_per_merchant
     description: 'Active blocks one mobile number can hold for the same merchant.'
     value: { amount: 1, unit: count }
     scope: [block]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-    quote: 'One mobile number (assumed as one customer) is allowed to create only one block at a time for the particular merchant.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-      clause: 'Issuer Banks §4'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    source_url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+    source_title: 'NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.4'
+    quote: 'Remitter Bank shall ensure that a User, identified through a unique mobile number, is permitted to create only one active block at a time for a particular Merchant.'
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.block.pin_at_creation
     description: 'The user approves a block once, with their PIN, when it is created.'
     value: { flag: true, unit: boolean }
     scope: [block]
     source_url: https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md
-    source_title: 'BACP payment rails specification, summarising NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026'
+    source_title: 'BACP payment rails specification, summarising NPCI UPI Reserve Pay product page'
     quote: 'UPI PIN at block creation.'
     retrieved: '2026-12-22'
     confidence: secondary
     primary_ref:
-      document: 'NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026'
-      clause: 'Product page'
-      url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+      document: 'NPCI UPI Reserve Pay product page'
+      clause: 'UPI PIN at block creation'
+      url: https://www.npci.org.in/product/upi-reserve-pay
   - id: reserve.block.p2m_only
     description: 'Blocks can be created only for merchants.'
     value: { flag: true, unit: boolean }
     scope: [block]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf
+    source_title: 'NPCI/UPI/OC.No200/2024-25, 31 Jul 2024, para (g)'
     quote: 'The Single Block Multiple Debit mandates shall be only applicable for P2M category of transactions.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
-      clause: '§(g)'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.block.user_revocable
-    description: 'The user can see and revoke a block at any time.'
+    description: 'The user can revoke a block.'
     value: { flag: true, unit: boolean }
     scope: [block]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
-    quote: 'Customer shall also be provided with an option of revoking the mandate'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
-      clause: '§(e)'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf
+    source_url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+    source_title: 'NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.10'
+    quote: 'Payee PSP and UPI Application Provider shall ensure to provide the User with a facility to revoke UPI Reserve Pay Mandates.'
+    retrieved: '2026-12-24'
+    confidence: verified
     open_question: OQ-8
   - id: reserve.block.release_unused
     description: 'Money still blocked goes back to the user when a block expires or is revoked.'
     value: { flag: true, unit: boolean }
     scope: [block]
-    source_url: https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md
-    source_title: 'BACP payment rails specification, summarising NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026'
-    quote: 'Unused money is released on expiry or cancellation.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026'
-      clause: 'Paras 16.9 and 16.10, and product page'
-      url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+    source_url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+    source_title: 'NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.3'
+    quote: 'the fund shall remain blocked in the account till the time mandate is expired, revoked or the mandate amount is exhausted.'
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.debit.no_pin
     description: 'Debits inside an approved block need no further PIN.'
     value: { flag: true, unit: boolean }
     scope: [debit]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf
+    source_title: 'NPCI/UPI/OC.No200/2024-25, 31 Jul 2024, para 3'
     quote: 'All the necessary validation should be at the time of mandate creation only.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC.No200/2024-25, 31 Jul 2024'
-      clause: '§3'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
+    open_question: OQ-19
   - id: reserve.debit.within_remaining
-    description: 'A debit cannot exceed what is left in the block. There is no separate per-debit cap.'
+    description: 'A debit cannot exceed what is left in the block. The circulars name no separate cap for one debit.'
     value: { flag: true, unit: boolean }
     scope: [debit]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    source_title: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Acquiring entities para 5(d)'
     quote: 'The current block limits (unutilised) are always checked before initiating a debit.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-      clause: 'Acquiring entities §5(d)'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: reserve.debit.merchant_scoped
     description: 'Only the merchant the block was made for can be paid from it.'
     value: { flag: true, unit: boolean }
     scope: [debit]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    source_title: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 4'
     quote: 'One mobile number (assumed as one customer) is allowed to create only one block at a time for the particular merchant.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-228/2025-26, 8 Oct 2025'
-      clause: 'Issuer Banks §4'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf
+    retrieved: '2026-12-24'
+    confidence: verified

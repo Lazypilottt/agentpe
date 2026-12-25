@@ -59,9 +59,12 @@ export function Granted() {
           <div className="actions">
             <Action
               quiet
+              pin={delegation.mode === 'full'}
               label="Stop"
               title={`Stop ${delegation.secondary_name} paying from your account?`}
-              run={() => client.post(`/circle/delegations/${delegation.id}/revoke`)}
+              run={(pin) =>
+                client.post(`/circle/delegations/${delegation.id}/revoke`, pin ? { pin } : {})
+              }
             >
               <p>This takes effect at once. Waiting requests are cancelled.</p>
             </Action>

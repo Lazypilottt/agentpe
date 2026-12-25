@@ -60,7 +60,7 @@ public struct Grant: Identifiable, Sendable, Equatable {
   /// How much of the limit is used, from 0 to 1.
   public let used: Double?
   public let usage: String?
-  /// Only AutoPay needs the PIN to stop.
+  /// Money set aside, and people who can only ask, are stopped with one tap.
   public let needsPin: Bool
   let path: String
 
@@ -94,7 +94,7 @@ public struct Grant: Identifiable, Sendable, Equatable {
       used = nil
       usage = "\(rupees(delegation.usedThisMonthPaise)) this month"
     }
-    needsPin = false
+    needsPin = delegation.mode == "full"
     path = "/circle/delegations/\(delegation.id)"
   }
 

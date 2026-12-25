@@ -59,12 +59,14 @@ import Testing
     #expect(agent.title == "Aditya's helper (AI agent)")
     #expect(agent.detail == "Can pay shops up to ₹5,000 at a time, after you tap approve.")
     #expect(agent.usage == "₹3,000 of ₹15,000 this month")
+    #expect(agent.needsPin)
 
     let person = Grant(
       try await read(Sample.delegation(mode: "partial", type: "person", monthly: nil))
         as Delegation)
     #expect(person.detail == "Can ask. You approve every payment with your PIN.")
     #expect(person.used == nil)
+    #expect(!person.needsPin)
 
     let mandate = Grant(try await read(Sample.mandate) as Mandate)
     #expect(mandate.detail == "₹999 monthly, never more than ₹1,200. Next on 1 Feb, 09:00 IST.")

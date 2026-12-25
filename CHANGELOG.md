@@ -25,7 +25,11 @@ Failures on purpose, a test pack, an iPhone app and a sandbox that can go online
 - Fixed: `check_payment_status` said that there is no such payment when it got a wrong ID together with the right order reference. It now looks up the reference.
 - Fixed: searching the shop in a category that does not exist gave an empty list. The answer now names the categories.
 - Changed: the first debit of an AutoPay mandate now asks for the PIN, whatever its amount, as RBI's e-mandate framework requires.
-- Five rules are now `verified` against RBI's own pages: the ₹1 lakh payment cap, the two AutoPay limits, the 24-hour notice and the first debit.
+- 31 of the 35 rules are now `verified`: they were compared with the original NPCI circulars and RBI pages. The other four say what they rest on.
+- Changed, because NPCI's Consolidated Circular says so, each with a new rule:
+  - Device, software and AI profiles can hold only full delegation (`circle.software.full_only`).
+  - Ending a full delegation needs the PIN: send `pin` to `POST /circle/delegations/{id}/revoke` (`circle.full.lifecycle_requires_pin`). Blocks and partial delegations still stop without one.
+  - People cannot send each other collect requests, only merchants can (`upi.collect.p2m_only`).
 
 ## 0.2.0
 

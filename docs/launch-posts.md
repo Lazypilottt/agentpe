@@ -20,7 +20,7 @@ Every claim here can be checked in the repository. Three things to keep in every
 >
 > A real agent, on the free model gpt-oss:20b, passed 7, 9 and 10 of 15 in three runs. Every payment went to the right shop and within the limits, but 10 of the 27 orders it paid for were wrong, and seven of its reports claimed something that had not happened. It also found a bug in my own tool: after a lost answer, it could say that the payment did not exist.
 >
-> Known gaps: 5 of the 32 rules are checked against RBI's own documents. The rest come from notes that quote NPCI's circulars, or from press reports, and each rule says which. It is much simpler than real UPI, and it is not affiliated with NPCI or any bank.
+> Known gaps: 31 of the 35 rules are checked against the original NPCI and RBI documents. The other four rest on a report of an NPCI web page and on press reports about a plan for registering agents, and each rule says so. It is much simpler than real UPI, and it is not affiliated with NPCI or any bank.
 >
 > I would most like to hear about a trap your agent fell into that is not on the list.
 

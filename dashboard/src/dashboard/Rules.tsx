@@ -27,8 +27,8 @@ export function Rules() {
     <section>
       <h1>Rulebook</h1>
       <p>
-        The switch reads every limit from here. “Secondary” means the number comes from notes that
-        quote the circular, and has not yet been checked against the circular itself.
+        The switch reads every limit from here. “Verified” means it was checked against the NPCI or
+        RBI document. “Secondary” means it comes from notes or press reports about one.
       </p>
       {error && <p role="alert">{error}</p>}
       <input

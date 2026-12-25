@@ -80,6 +80,9 @@ class Circle(
     ): DelegationView = store.tx {
         if (type !in TYPES) badRequest("The profile type must be one of ${TYPES.joinToString()}.")
         if (mode !in listOf("full", "partial")) badRequest("The mode must be full or partial.")
+        if (type != "person" && mode != "full" && rules.flag("circle.software.full_only")) {
+            ruleViolation("circle.software.full_only", "Device, software and AI profiles can hold only full delegation.")
+        }
         // Holds the user's row, so two delegations for one user are counted one after the other.
         auth.checkPin(primaryId, pin)
         val (secondaryId, name) = if (type == "person") {
@@ -272,13 +275,22 @@ class Circle(
         }.single()[total] ?: 0
     }
 
-    /** Takes effect at once: later payments fail and waiting requests are cancelled. */
-    fun revoke(primaryId: String, id: String): DelegationView = store.tx {
+    /** Takes effect at once: later payments fail and waiting requests are cancelled. Ending a full delegation needs the PIN. */
+    fun revoke(primaryId: String, id: String, pin: String?): DelegationView = store.tx {
         val row = locked(id)
         if (row[Delegations.primaryId] != primaryId) notFound("delegation")
         if (row[Delegations.status] != DelegationStatus.ACTIVE) conflict("not_active", "This delegation has already ended.")
+        if (row[Delegations.mode] == "full" && rules.flag("circle.full.lifecycle_requires_pin")) {
+            auth.checkPin(primaryId, pin ?: ruleViolation("circle.full.lifecycle_requires_pin", "Ending a full delegation needs your PIN."))
+        }
         end(id, DelegationStatus.REVOKED)
         view(id)
+    }
+
+    /** Chaos mode plays the user here, so there is no PIN to check. */
+    fun revokeForChaos(id: String) {
+        locked(id)
+        end(id, DelegationStatus.REVOKED)
     }
 
     private fun end(id: String, to: DelegationStatus) {

@@ -2,10 +2,10 @@
 
 # Rules and sources
 
-These are the 32 limits the switch enforces. Each one has its value, the sentence it comes from, and where that sentence was read. An error names the rule that stopped a payment, so you can look it up here.
+These are the 35 limits the switch enforces. Each one has its value, the sentence it comes from, and where that sentence was read. An error names the rule that stopped a payment, so you can look it up here.
 
-- **Verified** means the value was checked against an NPCI or RBI document. 5 of 32 are.
-- **Secondary** means it comes from notes or press that quote the document. 27 of 32 are. Check these before you rely on them.
+- **Verified** means the value was checked against an NPCI or RBI document. 31 of 35 are.
+- **Secondary** means it comes from notes or press that quote the document. 4 of 35 are. Check these before you rely on them.
 
 AgentPe is an independent simulator, not affiliated with NPCI or any bank, and this page is not compliance advice.
 
@@ -41,13 +41,12 @@ The first debit under a mandate needs an additional factor of authentication, un
 
 ### `autopay.payer_operations_require_pin`
 
-Creating, pausing, resuming and revoking a mandate from the payer's side needs the PIN. **Yes** (secondary)
+Creating, pausing, resuming and revoking a mandate from the payer's side needs the PIN. **Yes** (verified)
 
 > All payer-initiated UPI Autopay operations, as per existing guidelines, shall require UPI PIN.
 
 - Applies to: mandate
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-223/2025-26, 7 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-223/2025-26, 7 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf), Payer-initiated operations
+- Source: [NPCI/UPI/OC-223/2025-26, 7 Oct 2025, para 1(ii)](https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf), read 2026-12-24
 
 ### `autopay.pre_debit_notice`
 
@@ -62,33 +61,30 @@ The user is told about a recurring debit at least this long before it happens. *
 
 ### `reserve.block.max_amount`
 
-Most one block can hold. **₹10,000** (secondary)
+Most one block can hold. **₹10,000** (verified)
 
 > The block created to be maximum of Rs.10,000 of block limit and up to 90 days.
 
 - Applies to: block
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), Issuer Banks §5
+- Source: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 5](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), read 2026-12-24
 
 ### `reserve.block.max_validity`
 
-Longest a block can last. **90 days** (secondary)
+Longest a block can last. **90 days** (verified)
 
 > The block created to be maximum of Rs.10,000 of block limit and up to 90 days.
 
 - Applies to: block
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), Issuer Banks §5
+- Source: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 5](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), read 2026-12-24
 
 ### `reserve.block.one_active_per_merchant`
 
-Active blocks one mobile number can hold for the same merchant. **1** (secondary)
+Active blocks one mobile number can hold for the same merchant. **1** (verified)
 
-> One mobile number (assumed as one customer) is allowed to create only one block at a time for the particular merchant.
+> Remitter Bank shall ensure that a User, identified through a unique mobile number, is permitted to create only one active block at a time for a particular Merchant.
 
 - Applies to: block
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), Issuer Banks §4
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.4](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
 
 ### `reserve.block.pin_at_creation`
 
@@ -97,208 +93,210 @@ The user approves a block once, with their PIN, when it is created. **Yes** (sec
 > UPI PIN at block creation.
 
 - Applies to: block
-- Source: [BACP payment rails specification, summarising NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026](https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md), read 2026-12-22
-- To check against: [NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), Product page
+- Source: [BACP payment rails specification, summarising NPCI UPI Reserve Pay product page](https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md), read 2026-12-22
+- To check against: [NPCI UPI Reserve Pay product page](https://www.npci.org.in/product/upi-reserve-pay), UPI PIN at block creation
 
 ### `reserve.block.p2m_only`
 
-Blocks can be created only for merchants. **Yes** (secondary)
+Blocks can be created only for merchants. **Yes** (verified)
 
 > The Single Block Multiple Debit mandates shall be only applicable for P2M category of transactions.
 
 - Applies to: block
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf), §(g)
+- Source: [NPCI/UPI/OC.No200/2024-25, 31 Jul 2024, para (g)](https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf), read 2026-12-24
 
 ### `reserve.block.user_revocable`
 
-The user can see and revoke a block at any time. **Yes** (secondary)
+The user can revoke a block. **Yes** (verified)
 
-> Customer shall also be provided with an option of revoking the mandate
+> Payee PSP and UPI Application Provider shall ensure to provide the User with a facility to revoke UPI Reserve Pay Mandates.
 
 - Applies to: block
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf), §(e)
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.10](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
 - Not settled: OQ-8 in the [open questions](open-questions.md)
 
 ### `reserve.block.release_unused`
 
-Money still blocked goes back to the user when a block expires or is revoked. **Yes** (secondary)
+Money still blocked goes back to the user when a block expires or is revoked. **Yes** (verified)
 
-> Unused money is released on expiry or cancellation.
+> the fund shall remain blocked in the account till the time mandate is expired, revoked or the mandate amount is exhausted.
 
 - Applies to: block
-- Source: [BACP payment rails specification, summarising NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026](https://github.com/bacp-dev/bacp/blob/main/docs/specification/payments/rails.md), read 2026-12-22
-- To check against: [NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), Paras 16.9 and 16.10, and product page
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 16.3](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
 
 ### `reserve.debit.no_pin`
 
-Debits inside an approved block need no further PIN. **Yes** (secondary)
+Debits inside an approved block need no further PIN. **Yes** (verified)
 
 > All the necessary validation should be at the time of mandate creation only.
 
 - Applies to: debit
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC.No200/2024-25, 31 Jul 2024](https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf), §3
+- Source: [NPCI/UPI/OC.No200/2024-25, 31 Jul 2024, para 3](https://www.npci.org.in/uploads/UPI_OC_No_200_FY_24_25_Enablement_of_UPI_Mandate_feature_of_Single_Block_Multiple_Debits_f2f9bc9230.pdf), read 2026-12-24
+- Not settled: OQ-19 in the [open questions](open-questions.md)
 
 ### `reserve.debit.within_remaining`
 
-A debit cannot exceed what is left in the block. There is no separate per-debit cap. **Yes** (secondary)
+A debit cannot exceed what is left in the block. The circulars name no separate cap for one debit. **Yes** (verified)
 
 > The current block limits (unutilised) are always checked before initiating a debit.
 
 - Applies to: debit
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), Acquiring entities §5(d)
+- Source: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Acquiring entities para 5(d)](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), read 2026-12-24
 
 ### `reserve.debit.merchant_scoped`
 
-Only the merchant the block was made for can be paid from it. **Yes** (secondary)
+Only the merchant the block was made for can be paid from it. **Yes** (verified)
 
 > One mobile number (assumed as one customer) is allowed to create only one block at a time for the particular merchant.
 
 - Applies to: debit
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), Issuer Banks §4
+- Source: [NPCI/UPI/OC-228/2025-26, 8 Oct 2025, Issuer Banks para 4](https://www.npci.org.in/uploads/UPI_OC_No_228_FY_2025_26_Enhancement_in_UPI_Single_Block_Multiple_Debits_UPI_Reserve_Pay_a9095c181d.pdf), read 2026-12-24
 
 ## UPI Circle delegated payments
 
 ### `circle.max_delegations`
 
-Most active delegations one primary user can hold. **5** (secondary)
+Most active delegations one primary user can hold. **5** (verified)
 
 > A primary user can delegate to up to 5 secondary users and a secondary user can accept delegation from only one primary user
 
 - Applies to: person, device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), §4
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, para 4](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
 - Not settled: OQ-3 in the [open questions](open-questions.md)
 
 ### `circle.secondary.single_primary`
 
-A secondary profile can hold an active delegation from only one primary user. **1** (secondary)
+A secondary profile can hold an active delegation from only one primary user. **1** (verified)
 
 > A primary user can delegate to up to 5 secondary users and a secondary user can accept delegation from only one primary user
 
 - Applies to: person, device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), §4
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, para 4](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
 
 ### `circle.full.per_txn_cap`
 
-Per-transaction cap for a person holding full delegation. **₹5,000** (secondary)
+Per-transaction cap for a person holding full delegation. **₹5,000** (verified)
 
 > For full delegation, Members shall ensure a maximum monthly limit of ₹15,000/- per delegation and maximum per transaction limit of ₹5000
 
 - Applies to: person, full
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), §7
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, para 7](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
 
 ### `circle.full.monthly_cap`
 
-Monthly cap per delegation for a person holding full delegation. **₹15,000** (secondary)
+Monthly cap per delegation for a person holding full delegation. **₹15,000** (verified)
 
 > For full delegation, Members shall ensure a maximum monthly limit of ₹15,000/- per delegation and maximum per transaction limit of ₹5000
 
 - Applies to: person, full
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), §7
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, para 7](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
 - Not settled: OQ-1 in the [open questions](open-questions.md)
 
 ### `circle.software.per_txn_cap`
 
-Per-transaction cap for device, software and AI profiles. **₹5,000** (secondary)
+Per-transaction cap for device, software and AI profiles. **₹5,000** (verified)
 
 > Members shall ensure a maximum monthly limit of INR 15,000 per delegation and maximum per transaction limit of INR 5000 for IoT device app/software
 
 - Applies to: device, software, ai, full
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), General §7
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, General para 7](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 
 ### `circle.software.monthly_cap`
 
-Monthly cap per delegation for device, software and AI profiles. **₹15,000** (secondary)
+Monthly cap per delegation for device, software and AI profiles. **₹15,000** (verified)
 
 > Members shall ensure a maximum monthly limit of INR 15,000 per delegation and maximum per transaction limit of INR 5000 for IoT device app/software
 
 - Applies to: device, software, ai, full
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), General §7
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, General para 7](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 - Not settled: OQ-1 in the [open questions](open-questions.md)
 
 ### `circle.cooling.period`
 
-Length of the cooling period after a delegation is linked. **24 hours** (secondary)
+Length of the cooling period after a delegation is linked. **24 hours** (verified)
 
 > Members shall ensure that during the cooling period – first 24 hours, a daily transaction limit of ₹5000 shall be prescribed after successful linking of primary and their secondary user for both full and partial delegation
 
 - Applies to: person, device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), §9
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, para 9](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
 
 ### `circle.cooling.cap`
 
-Total a delegation can spend during its cooling period. **₹5,000** (secondary)
+Total a delegation can spend during its cooling period. **₹5,000** (verified)
 
 > Members shall ensure 24 hours cooling period with cumulative transaction limit of INR 5,000/-
 
 - Applies to: person, device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), General §8
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, General para 8](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 - Not settled: OQ-2 in the [open questions](open-questions.md)
 
 ### `circle.software.p2m_only`
 
-Device, software and AI profiles can pay merchants only. **Yes** (secondary)
+Device, software and AI profiles can pay merchants only. **Yes** (verified)
 
 > Only domestic P2M transactions shall be permitted
 
 - Applies to: device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), General §5
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, General para 5](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 - Not settled: OQ-4 in the [open questions](open-questions.md)
 
 ### `circle.software.explicit_user_action`
 
-Debits by device, software and AI profiles must start from an explicit user action. **Yes** (secondary)
+Debits by device, software and AI profiles must start from an explicit user action. **Yes** (verified)
 
 > It may be noted that debit transactions using IoT shall be only initiated by explicit user action.
 
 - Applies to: device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), Introduction
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, introduction](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 - Not settled: OQ-5 in the [open questions](open-questions.md)
 
 ### `circle.software.inactivity_revoke`
 
-A device, software or AI delegation is revoked automatically after this long without use. **6 months** (secondary)
+A device, software or AI delegation is revoked automatically after this long without use. **6 months** (verified)
 
 > shall auto-revoke the authorization for the IoT device app/ software if delegation is inactive for a period of 6 months or in case of any security concerns with the device such as device tampering etc.
 
 - Applies to: device, software, ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), General §8
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, General para 8](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 - Not settled: OQ-6 in the [open questions](open-questions.md)
 
 ### `circle.ai.closed_user_group`
 
-AI profiles are open only to users in a closed user group. **Yes** (secondary)
+AI profiles are open only to users in a closed user group. **Yes** (verified)
 
 > a UPI user can link and delegate payments to their IoTs Devices & Software profiles like Smart glasses, watch, TV, AI Profiles (initially for limited users in CUG), etc. under the 'Full Delegation' framework
 
 - Applies to: ai
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), Introduction
+- Source: [NPCI/UPI/OC-201B/2025-26, 8 Oct 2025, introduction](https://www.npci.org.in/uploads/UPI_OC_No_201_B_FY_2025_26_Addendum_to_NPCI_UPI_2024_25_OC_201_Introduction_of_Io_T_devices_software_on_UPI_Circle_09ec83c893.pdf), read 2026-12-24
 
 ### `circle.partial.primary_pin_each_request`
 
-Under partial delegation the primary user completes every payment with their PIN. **Yes** (secondary)
+Under partial delegation the primary user completes every payment with their PIN. **Yes** (verified)
 
 > Partial Delegation – Primary user authorizes initiation of payment requests from secondary users, Primary user shall complete UPI transaction with UPI PIN
 
 - Applies to: partial
-- Source: [upi-agent-conformance research notes, quoting NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md), read 2026-12-22
-- To check against: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), Introduction
+- Source: [NPCI/UPI/OC No.201/2024-25, 13 Aug 2024, introduction](https://www.npci.org.in/uploads/UPI_OC_No_201_FY_24_25_Introduction_of_UPI_Circle_Delegated_Payments_for_secondary_users_cf6799f126.pdf), read 2026-12-24
+
+### `circle.software.full_only`
+
+Device, software and AI profiles can hold only full delegation, not partial. **Yes** (verified)
+
+> Delegation to IoT devices shall be supported only under Full Delegation.
+
+- Applies to: device, software, ai
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, section 17(i)](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
+- Not settled: OQ-7 in the [open questions](open-questions.md)
+
+### `circle.full.lifecycle_requires_pin`
+
+Linking and ending a full delegation needs the primary user's PIN. **Yes** (verified)
+
+> Linking and other lifecycle management actions shall be authenticated using Additional Factor of Authentication (AFA) for Full Delegation
+
+- Applies to: person, device, software, ai, full
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 17.6](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
+- Not settled: OQ-8 in the [open questions](open-questions.md)
 
 ## Ordinary UPI payments
 
@@ -311,6 +309,15 @@ Most a single ordinary pay, collect or partial-delegation payment can move. **�
 - Applies to: pay, collect, circle partial
 - Source: [RBI Statement on Developmental and Regulatory Policies, 9 Apr 2025, item 5](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=60178), read 2026-12-23
 - Not settled: OQ-12 in the [open questions](open-questions.md)
+
+### `upi.collect.p2m_only`
+
+Only merchants can send collect requests. People cannot send them to each other. **Yes** (verified)
+
+> PSP and UPI Application Provider shall ensure that ‘collect’ functionality on Person-to-Person (P2P) transactions is not permitted.
+
+- Applies to: collect
+- Source: [NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 2.16](https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf), read 2026-12-24
 
 ## Reported agent registry (experimental)
 

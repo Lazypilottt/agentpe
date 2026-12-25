@@ -35,15 +35,11 @@ rules:
     description: "Creating, pausing, resuming and revoking a mandate from the payer's side needs the PIN."
     value: { flag: true, unit: boolean }
     scope: [mandate]
-    source_url: https://github.com/NithishaVenkatesh/upi-agent-conformance/blob/main/research/01_razorpay_signals/india_rails_delegated_payments.md
-    source_title: 'upi-agent-conformance research notes, quoting NPCI/UPI/OC-223/2025-26, 7 Oct 2025'
+    source_url: https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf
+    source_title: 'NPCI/UPI/OC-223/2025-26, 7 Oct 2025, para 1(ii)'
     quote: 'All payer-initiated UPI Autopay operations, as per existing guidelines, shall require UPI PIN.'
-    retrieved: '2026-12-22'
-    confidence: secondary
-    primary_ref:
-      document: 'NPCI/UPI/OC-223/2025-26, 7 Oct 2025'
-      clause: 'Payer-initiated operations'
-      url: https://www.npci.org.in/uploads/UPI_OC_No_223_FY_2025_26_Enhancement_of_UPI_Autopay_88b38535cb.pdf
+    retrieved: '2026-12-24'
+    confidence: verified
   - id: autopay.pre_debit_notice
     description: 'The user is told about a recurring debit at least this long before it happens.'
     value: { amount: 24, unit: hours }

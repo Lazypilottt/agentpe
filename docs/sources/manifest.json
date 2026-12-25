@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-22",
+  "retrieved": "2026-12-24",
   "policy": "No copies are stored. NPCI and RBI pages do not state a licence that allows it, so only links and short quotes are kept.",
   "documents": [
     {
@@ -9,9 +9,10 @@
       "date": "13 Aug 2024",
       "publisher": "NPCI",
       "kind": "primary",
-      "sha256": null,
-      "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "sha256": "3d4a6969dc240cd51bf4207e6a830f3b24b46ca7c61f8fe713c6ee8b21869980",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word.",
+      "read": "2026-12-24"
     },
     {
       "id": "201b",
@@ -20,9 +21,10 @@
       "date": "8 Oct 2025",
       "publisher": "NPCI",
       "kind": "primary",
-      "sha256": null,
-      "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "sha256": "141efff08e0f2d5c7c97a56f92430585bbf3c790f84278a808ef932e53b74383",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word.",
+      "read": "2026-12-24"
     },
     {
       "id": "200",
@@ -31,9 +33,10 @@
       "date": "31 Jul 2024",
       "publisher": "NPCI",
       "kind": "primary",
-      "sha256": null,
-      "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "sha256": "ddc20a6733b54448a2586a3b6085dc8b24f2f450f529d11bfbaabd799208fb9c",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word.",
+      "read": "2026-12-24"
     },
     {
       "id": "228",
@@ -42,9 +45,10 @@
       "date": "8 Oct 2025",
       "publisher": "NPCI",
       "kind": "primary",
-      "sha256": null,
-      "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "sha256": "f478fbc17a0391c8e18864ee46e0f0839e685a98c750d36fed48566a37d2a3fc",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word.",
+      "read": "2026-12-24"
     },
     {
       "id": "151",
@@ -55,7 +59,7 @@
       "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). No rule rests on it."
     },
     {
       "id": "223",
@@ -64,9 +68,10 @@
       "date": "7 Oct 2025",
       "publisher": "NPCI",
       "kind": "primary",
-      "sha256": null,
-      "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "sha256": "501a4a9aabb4ff47125c89a3b08b66cb27484c1fc499c7415b26b08a0bf06007",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word.",
+      "read": "2026-12-24"
     },
     {
       "id": "md",
@@ -93,15 +98,27 @@
       "read": "2026-12-23"
     },
     {
-      "id": "rp",
-      "title": "NPCI UPI Reserve Pay product page and UPI Consolidated Circular v1.0, 18 Sep 2026",
+      "id": "cc",
+      "title": "NPCI UPI Consolidated Circular v1.0, 18 Sep 2026",
       "url": "https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf",
       "date": "18 Sep 2026",
       "publisher": "NPCI",
       "kind": "primary",
+      "sha256": "ebd3a2d464384f37d28ed918d0753656ab7a637b0ea96e63472bc1ba4f47318a",
+      "status": "read",
+      "note": "Read from a copy downloaded from NPCI's site in a browser, because the site refuses automated downloads. The rules that quote it match it word for word. Circulars it does not list as withdrawn stay in force (para 1.4 and Annexure G), and none of the five above is on that list.",
+      "read": "2026-12-24"
+    },
+    {
+      "id": "rp",
+      "title": "NPCI UPI Reserve Pay product page",
+      "url": "https://www.npci.org.in/product/upi-reserve-pay",
+      "date": null,
+      "publisher": "NPCI",
+      "kind": "primary",
       "sha256": null,
       "status": "not_opened",
-      "note": "NPCI's site refuses automated downloads (403 on 23 Dec 2026). Open it in a browser, record its SHA-256 and move matching rules to verified."
+      "note": "NPCI's site refuses automated downloads. reserve.block.pin_at_creation rests on a report of this page: open it in a browser and compare."
     },
     {
       "id": "bs",

@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { SwitchClient } from '@agentpe/client';
+import { SwitchClient, type Approval, type Clock, type User } from '@agentpe/client';
+import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 
 const COMMAND = fileURLToPath(new URL('../../../agentpe', import.meta.url));
 
@@ -84,3 +85,25 @@ const answers = (client: SwitchClient) =>
     () => true,
     () => false,
   );
+
+/** What the bank app does when the user taps approve: sign for this payee and amount. See docs/api.md. */
+export async function tapApprove(user: SwitchClient, approval: Approval): Promise<void> {
+  const { publicKey, privateKey } = await generateKeyPair('ES256');
+  const { x, y } = await exportJWK(publicKey);
+  const { id: kid } = await user.post<{ id: string }>('/me/device-keys', { x, y });
+  const { id: userId } = await user.get<User>('/me');
+  const issued = Date.parse((await user.get<Clock>('/sim/clock')).now) / 1000;
+  const user_action_token = await new SignJWT({
+    delegation_id: approval.delegation_id,
+    payee_vpa: approval.payee_vpa,
+    max_amount_paise: approval.amount_paise,
+  })
+    .setProtectedHeader({ alg: 'ES256', kid })
+    .setAudience('agentpe-switch')
+    .setSubject(userId)
+    .setJti(crypto.randomUUID())
+    .setIssuedAt(Math.floor(issued))
+    .setExpirationTime(Math.floor(issued) + 120)
+    .sign(privateKey);
+  await user.pay(`/circle/approvals/${approval.id}/approve`, { user_action_token });
+}

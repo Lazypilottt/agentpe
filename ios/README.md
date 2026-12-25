@@ -1,6 +1,6 @@
 # iPhone bank app
 
-A SwiftUI version of the test bank app. Sign in as a made-up user, see what you have allowed, approve what agents ask for, watch their payments arrive, and stop an agent with one tap.
+A SwiftUI version of the test bank app. Sign in as a made-up user, see what you have allowed, approve what agents ask for, watch their payments arrive, and stop an agent. Money set aside for a shop is stopped with one tap, and a full delegation with your PIN.
 
 Independent simulator, not affiliated with NPCI or any bank. No real money.
 

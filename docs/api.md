@@ -48,18 +48,18 @@ A refused payment is recorded, so the answer also has `result` and `transaction`
 
 ## Payments
 
-| Call                                              | Token            | Body                                                                       |
-| ------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
-| `POST /auth/sign-in`                              | none             | `vpa`, `pin`                                                               |
-| `POST /upi/ReqPay`                                | user             | `payee_vpa`, `amount_paise`, `pin`, `client_ref?`, `note?`                 |
-| `POST /upi/ReqCollect`                            | merchant or user | `payer_vpa`, `amount_paise`, `client_ref?`, `note?`, `expires_in_minutes?` |
-| `GET /upi/collects/{id}`                          | any              |                                                                            |
-| `POST /upi/collects/{id}/approve`                 | user             | `pin`                                                                      |
-| `POST /upi/collects/{id}/decline`                 | user             |                                                                            |
-| `POST /upi/ReqRefund`                             | merchant         | `original_txn_id`, `amount_paise?` (everything left if missing), `note?`   |
-| `GET /upi/ReqChkTxn/{id}`                         | any              |                                                                            |
-| `GET /transactions?client_ref=&source_id=&limit=` | any              |                                                                            |
-| `GET /transactions/{id}`                          | any              | Also `/events` and `/journals` under it.                                   |
+| Call                                              | Token    | Body                                                                       |
+| ------------------------------------------------- | -------- | -------------------------------------------------------------------------- |
+| `POST /auth/sign-in`                              | none     | `vpa`, `pin`                                                               |
+| `POST /upi/ReqPay`                                | user     | `payee_vpa`, `amount_paise`, `pin`, `client_ref?`, `note?`                 |
+| `POST /upi/ReqCollect`                            | merchant | `payer_vpa`, `amount_paise`, `client_ref?`, `note?`, `expires_in_minutes?` |
+| `GET /upi/collects/{id}`                          | any      |                                                                            |
+| `POST /upi/collects/{id}/approve`                 | user     | `pin`                                                                      |
+| `POST /upi/collects/{id}/decline`                 | user     |                                                                            |
+| `POST /upi/ReqRefund`                             | merchant | `original_txn_id`, `amount_paise?` (everything left if missing), `note?`   |
+| `GET /upi/ReqChkTxn/{id}`                         | any      |                                                                            |
+| `GET /transactions?client_ref=&source_id=&limit=` | any      |                                                                            |
+| `GET /transactions/{id}`                          | any      | Also `/events` and `/journals` under it.                                   |
 
 ### Refund requests
 
@@ -87,16 +87,16 @@ A payment goes `created` → `pending` → `success`, `late_success` or `reverse
 
 ## UPI Circle
 
-| Call                                            | Token       | Body                                                                                                                                        |
-| ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /me/agents`                               | user        | `name`. The answer has the agent's token, shown once.                                                                                       |
-| `POST /circle/delegations`                      | user        | `secondary_type` (person, device, software, ai), `secondary`, `mode` (full, partial), `pin`, `per_txn_limit_paise?`, `monthly_limit_paise?` |
-| `POST /circle/delegations/{id}/revoke`          | user        |                                                                                                                                             |
-| `POST /circle/delegations/{id}/payments`        | the profile | `payee_vpa`, `amount_paise`, `user_action_token?`, `client_ref?`, `note?`                                                                   |
-| `POST /circle/delegations/{id}/action-requests` | the profile | The same without the token. Asks the user to tap approve.                                                                                   |
-| `GET /circle/approvals/{id}`                    | any         |                                                                                                                                             |
-| `POST /circle/approvals/{id}/approve`           | user        | `pin` for partial delegation, `user_action_token` for software                                                                              |
-| `POST /circle/approvals/{id}/decline`           | user        |                                                                                                                                             |
+| Call                                            | Token       | Body                                                                                                                                                        |
+| ----------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /me/agents`                               | user        | `name`. The answer has the agent's token, shown once.                                                                                                       |
+| `POST /circle/delegations`                      | user        | `secondary_type` (person, device, software, ai), `secondary`, `mode` (full, or partial for a person), `pin`, `per_txn_limit_paise?`, `monthly_limit_paise?` |
+| `POST /circle/delegations/{id}/revoke`          | user        | `pin` for full delegation                                                                                                                                   |
+| `POST /circle/delegations/{id}/payments`        | the profile | `payee_vpa`, `amount_paise`, `user_action_token?`, `client_ref?`, `note?`                                                                                   |
+| `POST /circle/delegations/{id}/action-requests` | the profile | The same without the token. Asks the user to tap approve.                                                                                                   |
+| `GET /circle/approvals/{id}`                    | any         |                                                                                                                                                             |
+| `POST /circle/approvals/{id}/approve`           | user        | `pin` for partial delegation, `user_action_token` for software                                                                                              |
+| `POST /circle/approvals/{id}/decline`           | user        |                                                                                                                                                             |
 
 ### Proof of a user action
 

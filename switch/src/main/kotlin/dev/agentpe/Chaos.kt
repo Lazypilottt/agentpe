@@ -243,7 +243,7 @@ class Chaos(
                 }
                 Circle.SOURCE -> if (circle.view(id).status == "active") {
                     fire(plan, target = id)
-                    circle.revoke(order.payer.id, id)
+                    circle.revokeForChaos(id)
                 }
             }
         }

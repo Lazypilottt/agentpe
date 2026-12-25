@@ -60,7 +60,7 @@ class CircleTest : SandboxSpec({
         val made = agents.take(max).map { s.circle.delegate(ADITYA, "software", it, "full", "1111").id }
         fun sixth() = s.circle.delegate(ADITYA, "software", agents.last(), "full", "1111")
         ruleOf { sixth() } shouldBe "circle.max_delegations"
-        s.circle.revoke(ADITYA, made.first())
+        s.circle.revoke(ADITYA, made.first(), "1111")
         sixth().status shouldBe "active"
     }
 
@@ -68,7 +68,7 @@ class CircleTest : SandboxSpec({
         val first = person()
         fun aditya3() = s.circle.delegate("usr_aditya3", "person", "aditya2@agentpe", "full", "3333")
         ruleOf { aditya3() } shouldBe "circle.secondary.single_primary"
-        s.circle.revoke(ADITYA, first)
+        s.circle.revoke(ADITYA, first, "1111")
         aditya3().status shouldBe "active"
     }
 
@@ -119,7 +119,7 @@ class CircleTest : SandboxSpec({
             helperPays(id, 5_000_01).failure?.ruleViolation shouldBe "circle.software.per_txn_cap"
             repeat(3) { helperPays(id, 5_000_00).status shouldBe "success" }
             helperPays(id, 1).failure?.ruleViolation shouldBe "circle.software.monthly_cap"
-            s.circle.revoke(ADITYA, id)
+            s.circle.revoke(ADITYA, id, "1111")
         }
     }
 
@@ -195,6 +195,21 @@ class CircleTest : SandboxSpec({
         software("ai")
     }
 
+    test("circle.software.full_only: only a person can hold a partial delegation") {
+        for (type in listOf("device", "software", "ai")) ruleOf { software(type, "partial") } shouldBe "circle.software.full_only"
+        s.circle.list(primaryId = ADITYA).size shouldBe 0
+        s.circle.view(person("partial")).mode shouldBe "partial"
+    }
+
+    test("circle.full.lifecycle_requires_pin: ending a full delegation needs the PIN, ending a partial one does not") {
+        val full = person()
+        ruleOf { s.circle.revoke(ADITYA, full, null) } shouldBe "circle.full.lifecycle_requires_pin"
+        shouldThrow<ApiException> { s.circle.revoke(ADITYA, full, "0000") }.failure.code shouldBe "wrong_pin"
+        s.circle.view(full).status shouldBe "active"
+        s.circle.revoke(ADITYA, full, "1111").status shouldBe "revoked"
+        s.circle.revoke(ADITYA, person("partial"), null).status shouldBe "revoked"
+    }
+
     test("circle.partial.primary_pin_each_request: every payment waits for the primary user's PIN") {
         val id = person("partial")
         val ask = s.circle.pay(id, aditya2, GROCER, 400_00, null, null, "Lunch").approval!!
@@ -244,8 +259,8 @@ class CircleTest : SandboxSpec({
     test("revoking takes effect at once and cancels waiting requests") {
         val id = person("partial")
         val ask = s.circle.pay(id, aditya2, GROCER, 100_00, null, null, null).approval!!
-        shouldThrow<ApiException> { s.circle.revoke(ADITYA_2, id) }.status shouldBe 404
-        s.circle.revoke(ADITYA, id).status shouldBe "revoked"
+        shouldThrow<ApiException> { s.circle.revoke(ADITYA_2, id, null) }.status shouldBe 404
+        s.circle.revoke(ADITYA, id, null).status shouldBe "revoked"
         s.circle.approval(ask.id).status shouldBe "cancelled"
         shouldThrow<ApiException> { s.circle.pay(id, aditya2, GROCER, 100_00, null, null, null) }.failure.code shouldBe "delegation_revoked"
         s.events.forEntity(id).map { it.type } shouldContainExactly listOf("delegation.active", "delegation.revoked")
@@ -274,6 +289,9 @@ class CircleTest : SandboxSpec({
             send("POST", "$path/approve", agent) { put("user_action_token", token) }.status.value shouldBe 403
             send("POST", "/me/device-keys", agent) { put("x", app.key.x.toString()); put("y", app.key.y.toString()) }.status.value shouldBe 403
             send("POST", "$path/approve", aditya) { put("user_action_token", token) }.json()["result"].text() shouldBe "SUCCESS"
+            // An empty body is told which rule asks for the PIN.
+            send("POST", "/circle/delegations/$id/revoke", aditya).json()["error"]["rule_violation"].text() shouldBe "circle.full.lifecycle_requires_pin"
+            send("POST", "/circle/delegations/$id/revoke", aditya) { put("pin", "1111") }.json()["status"].text() shouldBe "revoked"
         }
     }
 })

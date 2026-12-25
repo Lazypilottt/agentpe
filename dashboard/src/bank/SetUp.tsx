@@ -50,7 +50,8 @@ export function SetUp() {
           client.post('/circle/delegations', {
             secondary_type: type,
             secondary: form.get('secondary'),
-            mode: form.get('mode'),
+            // Only a person can be made to ask every time (circle.software.full_only).
+            mode: form.get('mode') ?? 'full',
             pin: form.get('pin'),
           })
         }
@@ -66,13 +67,15 @@ export function SetUp() {
           </select>
         </label>
         <Choice name="secondary" label="Who" options={type === 'person' ? others : mine} />
-        <label>
-          Permission
-          <select name="mode">
-            <option value="full">Can pay within limits (full delegation)</option>
-            <option value="partial">Must ask every time (partial delegation)</option>
-          </select>
-        </label>
+        {type === 'person' && (
+          <label>
+            Permission
+            <select name="mode">
+              <option value="full">Can pay within limits (full delegation)</option>
+              <option value="partial">Must ask every time (partial delegation)</option>
+            </select>
+          </label>
+        )}
       </SetUpForm>
       <SetUpForm
         title="Set up AutoPay"

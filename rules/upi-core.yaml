@@ -13,3 +13,12 @@ rules:
     retrieved: '2026-12-23'
     confidence: verified
     open_question: OQ-12
+  - id: upi.collect.p2m_only
+    description: 'Only merchants can send collect requests. People cannot send them to each other.'
+    value: { flag: true, unit: boolean }
+    scope: [collect]
+    source_url: https://www.npci.org.in/uploads/UPI_Consolidated_Circular_0641e910f7.pdf
+    source_title: 'NPCI UPI Consolidated Circular v1.0, 18 Sep 2026, para 2.16'
+    quote: 'PSP and UPI Application Provider shall ensure that ‘collect’ functionality on Person-to-Person (P2P) transactions is not permitted.'
+    retrieved: '2026-12-24'
+    confidence: verified

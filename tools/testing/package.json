@@ -9,6 +9,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@agentpe/client": "workspace:*"
+    "@agentpe/client": "workspace:*",
+    "jose": "^6.3.1"
   }
 }

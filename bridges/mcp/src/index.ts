@@ -371,7 +371,7 @@ const showBlock = (block: Block) => ({
 
 const showDelegation = (delegation: Delegation) => ({
   delegation_id: delegation.id,
-  user_approves_each_payment: delegation.needs_user_action || delegation.mode === 'partial',
+  user_approves_each_payment: delegation.needs_user_action,
   ...money('limit_per_payment', delegation.per_txn_limit_paise),
   ...(delegation.monthly_limit_paise !== undefined &&
     money(
