@@ -13,7 +13,13 @@ protocol Transport: Sendable {
 
 struct WebTransport: Transport {
   func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-    let (data, response) = try await URLSession.shared.data(for: request)
+    #if canImport(FoundationNetworking)
+      // On Linux, cancelling a request just as it ends can hang the process. A task of its own is
+      // never cancelled.
+      let (data, response) = try await Task { try await URLSession.shared.data(for: request) }.value
+    #else
+      let (data, response) = try await URLSession.shared.data(for: request)
+    #endif
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
     return (data, response)
   }
